@@ -66,8 +66,8 @@ const StyledMarkdown = styled.div<{
     background-color: ${vscEditorBackground};
     border-radius: ${defaultBorderRadius};
 
-    max-width: calc(100vw - 24px);
-    overflow-x: scroll;
+    max-width: 100%;
+    overflow-x: auto;
     overflow-y: hidden;
 
     padding: 8px;
@@ -106,6 +106,12 @@ const StyledMarkdown = styled.div<{
 
   code:not(pre > code) {
     font-family: var(--vscode-editor-font-family);
+    /* The pair VS Code themes define for inline code, readable in high contrast */
+    color: var(--vscode-textPreformat-foreground, inherit);
+    background-color: var(
+      --vscode-textPreformat-background,
+      ${vscEditorBackground}
+    );
   }
 
   background-color: ${(props) => props.bgColor};
@@ -126,6 +132,9 @@ const StyledMarkdown = styled.div<{
   padding-left: 8px;
   padding-right: 8px;
   color: ${vscForeground};
+  /* Long unbroken text wraps instead of widening the chat */
+  min-width: 0;
+  overflow-wrap: anywhere;
 
   p,
   li,
