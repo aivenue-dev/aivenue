@@ -223,4 +223,51 @@ describe("Ollama", () => {
       expect(result[1].role).toBe("tool");
     });
   });
+
+  describe("_streamChat tools", () => {
+    const tools = [
+      {
+        type: "function" as const,
+        function: { name: "read_file", parameters: { type: "object" } },
+      },
+    ];
+
+    async function requestBody(messages: ChatMessage[]) {
+      const ollama = createOllama();
+      (ollama as any).modelInfoPromise = Promise.resolve();
+      (ollama as any).modelMap = {};
+      (ollama as any).apiBase = "http://localhost:11434/";
+      (ollama as any).fetch = jest.fn().mockRejectedValue(new Error("stop"));
+      await expect(
+        (ollama as any)
+          ._streamChat(messages, new AbortController().signal, { tools })
+          .next(),
+      ).rejects.toThrow("stop");
+      return JSON.parse((ollama as any).fetch.mock.calls[0][1].body);
+    }
+
+    it("sends tools after a user message", async () => {
+      const body = await requestBody([{ role: "user", content: "hi" }]);
+      expect(body.tools).toHaveLength(1);
+    });
+
+    it("sends tools after a tool result, so the agent can call another", async () => {
+      const body = await requestBody([
+        { role: "user", content: "read a.ts" },
+        {
+          role: "assistant",
+          content: "",
+          toolCalls: [
+            {
+              id: "call_1",
+              type: "function",
+              function: { name: "read_file", arguments: "{}" },
+            },
+          ],
+        },
+        { role: "tool", content: "contents", toolCallId: "call_1" },
+      ]);
+      expect(body.tools).toHaveLength(1);
+    });
+  });
 });

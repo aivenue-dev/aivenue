@@ -511,7 +511,9 @@ class Ollama extends BaseLLM implements ModelInstaller {
       stream: options.stream,
       // format: options.format, // Not currently in base completion options
     };
-    if (options.tools?.length && ollamaMessages.at(-1)?.role === "user") {
+    // Tools stay available after a tool result, so the agent can call the next one
+    const lastRole = ollamaMessages.at(-1)?.role;
+    if (options.tools?.length && (lastRole === "user" || lastRole === "tool")) {
       chatOptions.tools = options.tools.map((tool) => ({
         type: "function",
         function: {
