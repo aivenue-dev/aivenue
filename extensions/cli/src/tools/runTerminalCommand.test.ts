@@ -1,7 +1,22 @@
+import fs from "fs";
+import os from "os";
+import path from "path";
+
 import {
+  appendOutputTail,
   isRunningInWsl,
   runTerminalCommandTool,
 } from "./runTerminalCommand.js";
+
+function nodeScript(source: string): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bash-tool-"));
+  const file = path.join(dir, "script.cjs");
+  fs.writeFileSync(file, source);
+  const quote = process.platform === "win32" ? "'" : '"';
+  // PowerShell needs & to run a quoted executable path
+  const run = process.platform === "win32" ? "& " : "";
+  return `${run}${quote}${process.execPath}${quote} ${quote}${file}${quote}`;
+}
 
 describe("runTerminalCommandTool", () => {
   const isWindows = process.platform === "win32";
@@ -76,6 +91,45 @@ describe("runTerminalCommandTool", () => {
       await expect(runTerminalCommandTool.run({ command })).rejects.toMatch(
         /Error \(exit code|Command timed out|not found|not recognized/,
       );
+    });
+  });
+
+  describe("output and process lifetime", () => {
+    it("returns when the command exits but leaves a background process holding its output", async () => {
+      const command = nodeScript(`
+        const { spawn } = require("child_process");
+        spawn(process.execPath, ["-e", "setTimeout(() => {}, 20000)"], {
+          stdio: "inherit",
+          detached: true,
+        }).unref();
+        console.log("started");
+      `);
+
+      const startedAt = Date.now();
+      const result = await runTerminalCommandTool.run({ command });
+
+      expect(result).toContain("started");
+      expect(Date.now() - startedAt).toBeLessThan(10000);
+    }, 30000);
+
+    it("truncates the error result of a failing command", async () => {
+      const command = nodeScript(`
+        process.stderr.write("x".repeat(400000) + "\\nlast line\\n");
+        process.exitCode = 1;
+      `);
+
+      const error = await runTerminalCommandTool.run({ command }).then(
+        () => "",
+        (e: string) => e,
+      );
+
+      expect(error).toContain("last line");
+      expect(error.length).toBeLessThan(60000);
+    }, 30000);
+
+    it("keeps only the end of the output in memory", () => {
+      expect(appendOutputTail("abc", "def", 4)).toBe("cdef");
+      expect(appendOutputTail("ab", "c", 4)).toBe("abc");
     });
   });
 

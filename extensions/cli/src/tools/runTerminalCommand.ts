@@ -26,6 +26,26 @@ import { Tool, ToolRunContext } from "./types.js";
 const DEFAULT_BASH_MAX_CHARS = 50000; // ~12.5k tokens
 const DEFAULT_BASH_MAX_LINES = 1000;
 
+// After the shell exits, how long to wait for its output pipes to close. A
+// command that leaves a background process running (`server &`) passes the
+// pipes on to it, so they may stay open long after the command finished.
+const OUTPUT_DRAIN_MS = 250;
+
+/**
+ * Appends a chunk of output, keeping only the end: the result is truncated
+ * from the start anyway, so earlier output never has to stay in memory.
+ */
+export function appendOutputTail(
+  buffer: string,
+  chunk: string,
+  limit: number,
+): string {
+  const combined = buffer + chunk;
+  return combined.length > limit
+    ? combined.slice(combined.length - limit)
+    : combined;
+}
+
 /**
  * When running on Windows, but inside WSL, shell commands need to run using the WSL environment.
  */
@@ -193,7 +213,10 @@ IMPORTANT: To edit files, use Edit/MultiEdit tools instead of bash commands (sed
       let stdout = "";
       let stderr = "";
       let timeoutId: NodeJS.Timeout;
+      let drainTimeoutId: NodeJS.Timeout | undefined;
       let isResolved = false;
+      // Twice the limit, so truncation still has whole lines to cut at
+      const bufferLimit = maxChars * 2;
 
       // Determine timeout: use provided timeout (capped at 600s), test env variable, or default 120s
       let TIMEOUT_MS = 180000; // 180 seconds default
@@ -222,6 +245,16 @@ IMPORTANT: To edit files, use Edit/MultiEdit tools instead of bash commands (sed
         return output;
       };
 
+      const truncate = (output: string) => {
+        const truncationResult = truncateOutputFromStart(output, {
+          maxChars,
+          maxLines,
+        });
+        return truncationResult.wasTruncated
+          ? appendParallelLimitNote(truncationResult.output)
+          : truncationResult.output;
+      };
+
       const moveToBackground = () => {
         if (isResolved) return;
         isResolved = true;
@@ -244,19 +277,13 @@ IMPORTANT: To edit files, use Edit/MultiEdit tools instead of bash commands (sed
         );
 
         if (job) {
-          const truncationResult = truncateOutputFromStart(stdout, {
-            maxChars,
-            maxLines,
-          });
-          const outputSoFar = truncationResult.wasTruncated
-            ? appendParallelLimitNote(truncationResult.output)
-            : truncationResult.output;
+          const outputSoFar = truncate(stdout);
           resolve(
             `Command moved to background. Job ID: ${job.id}\nOutput so far:\n${outputSoFar}\nUse CheckBackgroundJob("${job.id}") to check status.`,
           );
         } else {
           resolve(
-            `Failed to move to background (job limit reached). Command continues in foreground.\nOutput so far: ${stdout}`,
+            `Failed to move to background (job limit reached). Command continues in foreground.\nOutput so far: ${truncate(stdout)}`,
           );
         }
       };
@@ -273,15 +300,7 @@ IMPORTANT: To edit files, use Edit/MultiEdit tools instead of bash commands (sed
           child.kill();
           let output = stdout + (stderr ? `\nStderr: ${stderr}` : "");
           output += `\n\n[Command timed out after ${TIMEOUT_MS / 1000} seconds of no output]`;
-
-          const truncationResult = truncateOutputFromStart(output, {
-            maxChars,
-            maxLines,
-          });
-          const finalOutput = truncationResult.wasTruncated
-            ? appendParallelLimitNote(truncationResult.output)
-            : truncationResult.output;
-          resolve(finalOutput);
+          resolve(truncate(output));
         }, TIMEOUT_MS);
       };
 
@@ -303,13 +322,13 @@ IMPORTANT: To edit files, use Edit/MultiEdit tools instead of bash commands (sed
       resetTimeout();
 
       const onStdout = (data: Buffer) => {
-        stdout += data.toString();
+        stdout = appendOutputTail(stdout, data.toString(), bufferLimit);
         resetTimeout();
         showCurrentOutput();
       };
 
       const onStderr = (data: Buffer) => {
-        stderr += data.toString();
+        stderr = appendOutputTail(stderr, data.toString(), bufferLimit);
         resetTimeout();
         showCurrentOutput();
       };
@@ -317,12 +336,15 @@ IMPORTANT: To edit files, use Edit/MultiEdit tools instead of bash commands (sed
       child.stdout.on("data", onStdout);
       child.stderr.on("data", onStderr);
 
-      child.on("close", (code) => {
+      const finish = (code: number | null) => {
         if (isResolved) return;
         isResolved = true;
 
         if (timeoutId) {
           clearTimeout(timeoutId);
+        }
+        if (drainTimeoutId) {
+          clearTimeout(drainTimeoutId);
         }
 
         backgroundSignalManager.removeListener(
@@ -332,7 +354,7 @@ IMPORTANT: To edit files, use Edit/MultiEdit tools instead of bash commands (sed
 
         // Only reject on non-zero exit code if there's also stderr
         if (code !== 0 && stderr) {
-          reject(`Error (exit code ${code}): ${stderr}`);
+          reject(truncate(`Error (exit code ${code}): ${stderr}`));
           return;
         }
 
@@ -350,14 +372,19 @@ IMPORTANT: To edit files, use Edit/MultiEdit tools instead of bash commands (sed
           output = stdout + `\nStderr: ${stderr}`;
         }
 
-        const truncationResult = truncateOutputFromStart(output, {
-          maxChars,
-          maxLines,
-        });
-        const finalOutput = truncationResult.wasTruncated
-          ? appendParallelLimitNote(truncationResult.output)
-          : truncationResult.output;
-        resolve(finalOutput);
+        resolve(truncate(output));
+      };
+
+      child.on("close", finish);
+
+      child.on("exit", (code) => {
+        if (isResolved) return;
+        drainTimeoutId = setTimeout(() => {
+          // Stop reading pipes a background process still holds open
+          child.stdout.destroy();
+          child.stderr.destroy();
+          finish(code);
+        }, OUTPUT_DRAIN_MS);
       });
 
       child.on("error", (error) => {
