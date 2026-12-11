@@ -1094,9 +1094,11 @@ function isSafeCommand(baseCommand: string, args: string[]): boolean {
     baseCommand === "yarn" ||
     baseCommand === "pnpm"
   ) {
-    const safeOps = ["test", "build", "start", "run"];
-    if (args.length > 0 && safeOps.includes(args[0])) {
-      // Check for suspicious script names
+    if (["test", "build", "start"].includes(args[0])) {
+      return true;
+    }
+    if (args[0] === "run") {
+      // Lifecycle scripts can run arbitrary install-time code
       const suspiciousScripts = [
         "preinstall",
         "postinstall",
@@ -1107,6 +1109,45 @@ function isSafeCommand(baseCommand: string, args: string[]): boolean {
         return true;
       }
     }
+  }
+
+  // Changing into a folder inside the current one
+  if (["cd", "pushd", "set-location", "sl"].includes(baseCommand)) {
+    const target = args[0];
+    if (
+      args.length === 1 &&
+      !/^([/\\~]|[a-z]:)/i.test(target) &&
+      !target.split(/[/\\]/).includes("..")
+    ) {
+      return true;
+    }
+  }
+  if (baseCommand === "popd") {
+    return true;
+  }
+
+  // Read-only PowerShell cmdlets and their built-in aliases
+  const powerShellReadCommands = [
+    "get-childitem",
+    "gci",
+    "get-content",
+    "gc",
+    "get-location",
+    "gl",
+    "get-item",
+    "gi",
+    "test-path",
+    "resolve-path",
+    "select-string",
+    "sls",
+    "measure-object",
+    "get-command",
+    "gcm",
+    "write-output",
+    "write-host",
+  ];
+  if (powerShellReadCommands.includes(baseCommand)) {
+    return true;
   }
 
   // Safe build commands

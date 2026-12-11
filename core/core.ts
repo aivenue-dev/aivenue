@@ -20,6 +20,7 @@ import Ollama from "./llm/llms/Ollama";
 import { EditAggregator } from "./nextEdit/context/aggregateEdits";
 import { createNewPromptFileV2 } from "./promptFiles/createNewPromptFile";
 import { callTool } from "./tools/callTool";
+import { BuiltInToolNames } from "./tools/builtIn";
 import { ChatDescriber } from "./util/chatDescriber";
 import { compactConversation } from "./util/conversationCompaction";
 import { GlobalContext } from "./util/GlobalContext";
@@ -1063,7 +1064,10 @@ export class Core {
 
         // Extract display value for specific tools
         let displayValue: string | undefined;
-        if (toolName === "runTerminalCommand" && parsedArgs.command) {
+        if (
+          toolName === BuiltInToolNames.RunTerminalCommand &&
+          parsedArgs.command
+        ) {
           displayValue = parsedArgs.command as string;
         }
 
