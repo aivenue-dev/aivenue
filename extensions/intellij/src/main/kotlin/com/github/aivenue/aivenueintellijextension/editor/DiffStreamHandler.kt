@@ -44,6 +44,9 @@ class DiffStreamHandler(
     private var isRunning: Boolean = false
     private var hasAcceptedOrRejectedBlock: Boolean = false
     private val unfinishedHighlighters: MutableList<RangeHighlighter> = mutableListOf()
+    // Undo steps this handler added to the document, so rejecting all of
+    // them undoes exactly our edits and none of the user's.
+    private var undoSteps: Int = 0
     private val virtualFile = FileDocumentManager.getInstance().getFile(editor.document)
 
 
@@ -159,7 +162,7 @@ class DiffStreamHandler(
             
             ApplicationManager.getApplication().invokeLater {
                 WriteCommandAction.runWriteCommandAction(project) {
-                    applyAllDiffLines(diffLines)
+                    countUndoStep { applyAllDiffLines(diffLines) }
                 
                     createDiffBlocksFromDiffLines(diffLines)
 
@@ -400,28 +403,42 @@ class DiffStreamHandler(
         diffBlocks.clear()
         curLine = CurLineState(startLine)
         isRunning = false
+        undoSteps = 0
 
         // Close the Edit input if editing
         onClose()
     }
 
 
+    /** Runs one write command's worth of edits and counts it if it changed the document. */
+    private fun countUndoStep(edit: () -> Unit) {
+        val stampBefore = editor.document.modificationStamp
+        edit()
+        if (editor.document.modificationStamp != stampBefore) {
+            undoSteps++
+        }
+    }
+
     private fun undoChanges() {
         if (virtualFile == null) {
             return
         }
 
-        WriteCommandAction.runWriteCommandAction(project) {
+        val stepsToUndo = undoSteps
+        undoSteps = 0
+
+        // UndoManager.undo starts its own command. Calling it inside a write
+        // command (as this used to) fails an assertion in UndoManagerImpl.
+        ApplicationManager.getApplication().invokeLater {
             val undoManager = UndoManager.getInstance(project)
             val fileEditor = FileEditorManager.getInstance(project).getSelectedEditor(virtualFile) as? TextEditor
-                ?: return@runWriteCommandAction
+                ?: return@invokeLater
 
-            if (undoManager.isUndoAvailable(fileEditor)) {
-                val numChanges = diffBlocks.sumOf { it.deletedLines.size + it.addedLines.size }
-
-                repeat(numChanges) {
-                    undoManager.undo(fileEditor)
+            repeat(stepsToUndo) {
+                if (!undoManager.isUndoAvailable(fileEditor)) {
+                    return@invokeLater
                 }
+                undoManager.undo(fileEditor)
             }
         }
     }
@@ -455,8 +472,10 @@ class DiffStreamHandler(
         val lineText = data["line"] as String
 
         ApplicationManager.getApplication().invokeLater {
+            // The edit may have been rejected while this line was queued
+            if (!isRunning) return@invokeLater
             WriteCommandAction.runWriteCommandAction(project) {
-                handleDiffLine(diffLineType, lineText)
+                countUndoStep { handleDiffLine(diffLineType, lineText) }
             }
         }
     }
