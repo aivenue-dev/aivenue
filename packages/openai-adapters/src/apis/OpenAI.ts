@@ -159,19 +159,22 @@ export class OpenAIApi implements BaseLlmApi {
         signal,
       },
     );
+    // Usage is reported once, after all content. Some OpenAI-compatible
+    // servers (e.g. Gemini) put usage on every chunk, next to content that
+    // must still be passed on.
     let lastChunkWithUsage: ChatCompletionChunk | undefined;
     for await (const result of response) {
-      // Check if this chunk contains usage information
-      if (result.usage) {
-        // Store it to emit after all content chunks
-        lastChunkWithUsage = result;
-      } else {
+      if (!result.usage) {
         yield result;
+        continue;
+      }
+      lastChunkWithUsage = result;
+      if (result.choices?.length) {
+        yield { ...result, usage: undefined };
       }
     }
-    // Emit the usage chunk at the end if we have one
     if (lastChunkWithUsage) {
-      yield lastChunkWithUsage;
+      yield { ...lastChunkWithUsage, choices: [] };
     }
   }
   async completionNonStream(
