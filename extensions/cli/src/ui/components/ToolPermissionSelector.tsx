@@ -39,7 +39,7 @@ const getPermissionOptions = (): PermissionOption[] => {
     { id: "approve", name: "Continue", color: "green", approved: true },
     {
       id: "approve_policy",
-      name: "Aivenue + don't ask again",
+      name: "Continue + don't ask again",
       color: "cyan",
       approved: true,
       createPolicy: true,

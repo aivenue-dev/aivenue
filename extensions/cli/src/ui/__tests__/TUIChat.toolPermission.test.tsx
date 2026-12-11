@@ -41,7 +41,7 @@ describe("TUIChat - Tool Permission Tests", () => {
     expect(frame).toContain("Edit");
     expect(frame).toContain("Would you like to continue?");
     expect(frame).toContain("Continue");
-    expect(frame).toContain("Aivenue + don't ask again");
+    expect(frame).toContain("Continue + don't ask again");
     expect(frame).toContain("No, and tell Aivenue what to do differently");
     expect(frame).toContain("(tab)");
     expect(frame).toContain("(shift+tab)");
@@ -154,9 +154,9 @@ describe("TUIChat - Tool Permission Tests", () => {
 
     await vi.advanceTimersByTimeAsync(50);
 
-    // Initial state should show "> Aivenue" selected
+    // Initial state should show "> Continue" selected
     const frame = lastFrame();
-    expect(frame).toMatch(/>\s+Aivenue/);
+    expect(frame).toMatch(/>\s+Continue/);
 
     // Test that pressing Enter on default selection triggers approval
     stdin.write("\r");
@@ -224,7 +224,7 @@ describe("TUIChat - Tool Permission Tests", () => {
 
     // Verify all 3 options are present
     expect(frame).toContain("Continue");
-    expect(frame).toContain("Aivenue + don't ask again");
+    expect(frame).toContain("Continue + don't ask again");
     expect(frame).toContain("No, and tell Aivenue what to do differently");
     // Verify old Cancel option is not shown
     expect(frame).not.toContain("Cancel");
