@@ -9,6 +9,13 @@
     <depends>com.intellij.modules.platform</depends>
     <depends>org.jetbrains.plugins.terminal</depends>
 
+    <!-- From 2026.2, JCEF (the tool window's browser) is a separate plugin whose
+         classes are visible only to plugins that depend on it. Optional, because
+         IDEs before 2025.3.1 have JCEF in the core and no such plugin id. -->
+    <depends optional="true" config-file="aivenueintellijextension-withJCEF.xml">
+        com.intellij.modules.jcef
+    </depends>
+
     <!-- See here for why this is optional:  https://github.com/continuedev/continue/issues/2775#issuecomment-2535620877-->
     <depends optional="true" config-file="aivenueintellijextension-withJSON.xml">
         com.intellij.modules.json
