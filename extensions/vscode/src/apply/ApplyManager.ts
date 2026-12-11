@@ -288,43 +288,38 @@ export class ApplyManager {
     const abortManager = ApplyAbortManager.getInstance();
     const abortController = abortManager.get(fileUri);
 
-    try {
-      const streamedLines: string[] = [];
+    const streamedLines: string[] = [];
 
-      // Use streamDiffLines to get the LLM output
-      const stream = streamDiffLines(
-        {
-          highlighted: rangeContent,
-          prefix,
-          suffix,
-          input: prompt,
-          language: getMarkdownLanguageTagForFile(fileUri),
-          type: "apply",
-          newCode,
-          includeRulesInSystemMessage: false,
-          modelTitle: llm.title ?? llm.model,
-        },
-        llm,
-        abortController,
-        undefined,
-        undefined,
-      );
+    // Use streamDiffLines to get the LLM output
+    const stream = streamDiffLines(
+      {
+        highlighted: rangeContent,
+        prefix,
+        suffix,
+        input: prompt,
+        language: getMarkdownLanguageTagForFile(fileUri),
+        type: "apply",
+        newCode,
+        includeRulesInSystemMessage: false,
+        modelTitle: llm.title ?? llm.model,
+      },
+      llm,
+      abortController,
+      undefined,
+      undefined,
+    );
 
-      // Accumulate all the streamed content
-      for await (const line of stream) {
-        if (abortController.signal.aborted) {
-          return undefined;
-        }
-        if (line.type === "new" || line.type === "same") {
-          streamedLines.push(line.line);
-        }
+    // Accumulate all the streamed content
+    for await (const line of stream) {
+      if (abortController.signal.aborted) {
+        return undefined;
       }
-
-      // Return the complete file content
-      return `${prefix}${streamedLines.join("\n")}${suffix}`;
-    } catch (error) {
-      console.error("Error generating applied content:", error);
-      return undefined;
+      if (line.type === "new" || line.type === "same") {
+        streamedLines.push(line.line);
+      }
     }
+
+    // Return the complete file content
+    return `${prefix}${streamedLines.join("\n")}${suffix}`;
   }
 }

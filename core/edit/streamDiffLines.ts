@@ -15,14 +15,18 @@ import {
   filterLeadingAndTrailingNewLineInsertion,
   removeTrailingWhitespace,
   skipLines,
+  LINES_TO_STOP_AT,
   stopAtLines,
 } from "../autocomplete/filtering/streamTransforms/lineStream";
 import { streamDiff } from "../diff/streamDiff";
-import { streamLines } from "../diff/util";
+import { generateLines, streamLines } from "../diff/util";
 import { getSystemMessageWithRules } from "../llm/rules/getSystemMessageWithRules";
 import { gptEditPrompt } from "../llm/templates/edit";
 import { defaultApplyPrompt } from "../llm/templates/edit/gpt";
 import { findLast } from "../util/findLast";
+import { collectAllLines } from "../utils/markdownUtils";
+
+import { extractAppliedFile, validateAppliedFile } from "./applyOutput";
 
 import { recursiveStream } from "./recursiveStream";
 
@@ -69,6 +73,11 @@ export async function* addIndentation(
     };
   }
 }
+
+// The apply output is a whole file: a ``` line can belong to it.
+const APPLY_LINES_TO_STOP_AT = LINES_TO_STOP_AT.filter(
+  (line) => line !== "```",
+);
 
 function modelIsInept(model: string): boolean {
   return !(model.includes("gpt") || model.includes("claude"));
@@ -167,13 +176,26 @@ export async function* streamDiffLines(
   let lines = streamLines(completion);
 
   lines = filterEnglishLinesAtStart(lines);
-  lines = filterCodeBlockLines(lines);
-  lines = stopAtLines(lines, () => {});
-  lines = skipLines(lines);
-  lines = removeTrailingWhitespace(lines);
-  if (inept) {
-    // lines = fixCodeLlamaFirstLineIndentation(lines);
-    lines = filterEnglishLinesAtEnd(lines);
+  if (type === "apply") {
+    lines = extractAppliedFile(lines, oldLines);
+    lines = stopAtLines(lines, () => {}, APPLY_LINES_TO_STOP_AT);
+    lines = skipLines(lines);
+    lines = removeTrailingWhitespace(lines);
+    const newLines = await collectAllLines(lines);
+    validateAppliedFile({
+      originalLines: oldLines,
+      newLines,
+      newCode: options.newCode,
+    });
+    lines = generateLines(newLines);
+  } else {
+    lines = filterCodeBlockLines(lines);
+    lines = stopAtLines(lines, () => {});
+    lines = skipLines(lines);
+    lines = removeTrailingWhitespace(lines);
+    if (inept) {
+      lines = filterEnglishLinesAtEnd(lines);
+    }
   }
 
   let diffLines = streamDiff(oldLines, lines);
