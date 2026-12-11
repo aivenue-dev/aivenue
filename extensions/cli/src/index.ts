@@ -377,15 +377,18 @@ export async function runCli(): Promise<void> {
     return;
   }
 
-  // Parse arguments and handle errors
-  try {
-    program.parse();
-  } catch (error) {
-    console.error(error);
-    process.exit(1);
-  }
-
   process.on("SIGTERM", async () => {
     await gracefulExit(0);
   });
+
+  // parseAsync so a failing async command reaches the catch below. With
+  // parse() the rejection was only logged and the CLI exited with 0.
+  try {
+    await program.parseAsync();
+  } catch (error) {
+    console.error(
+      `Error: ${error instanceof Error ? error.message : String(error)}`,
+    );
+    await gracefulExit(1);
+  }
 }
