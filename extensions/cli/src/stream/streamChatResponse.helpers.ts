@@ -1,6 +1,8 @@
 // Helper functions extracted from streamChatResponse.ts to reduce file size
 /* eslint-disable max-lines */
 
+import { randomUUID } from "crypto";
+
 import type { ToolStatus, Usage } from "core/index.js";
 import { calculateRequestCost } from "core/llm/utils/calculateRequestCost.js";
 import { AivenueError, AivenueErrorReason } from "core/util/errors.js";
@@ -194,16 +196,15 @@ export function processToolCallDelta(
     if (toolCallDelta.index !== undefined && toolCallId) {
       indexToIdMap.set(toolCallDelta.index, toolCallId);
     }
-  } else if (toolCallDelta.index !== undefined) {
-    // No ID, but we have an index - look up the ID from our map
-    toolCallId = indexToIdMap.get(toolCallDelta.index);
-  }
-
-  if (!toolCallId) {
-    logger.warn("Tool call delta without ID or valid index mapping", {
-      toolCallDelta,
-    });
-    return;
+  } else {
+    // No ID: the index says which call this continues. Some providers
+    // (e.g. Ollama) never send an ID, so make one up for a new index.
+    const index = toolCallDelta.index ?? 0;
+    toolCallId = indexToIdMap.get(index);
+    if (!toolCallId) {
+      toolCallId = `call_${index}_${randomUUID()}`;
+      indexToIdMap.set(index, toolCallId);
+    }
   }
 
   // Create tool call entry if it doesn't exist

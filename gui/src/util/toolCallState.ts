@@ -65,6 +65,7 @@ export function addToolCallDeltaToState(
       },
     },
     toolCallId: callId,
+    streamIndex: currentState?.streamIndex ?? toolCallDelta.index,
     parsedArgs,
   };
 }

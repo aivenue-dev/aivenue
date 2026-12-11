@@ -364,6 +364,8 @@ export interface ToolCall {
 
 export interface ToolCallDelta {
   id?: string;
+  /** Position of the call in a streamed response; fragments after the first may carry only this */
+  index?: number;
   type?: "function";
   function?: {
     name?: string;
@@ -516,6 +518,8 @@ interface McpUiState {
 interface ToolCallState {
   toolCallId: string;
   toolCall: ToolCall;
+  /** ToolCallDelta.index of the streamed call, to match fragments without an id */
+  streamIndex?: number;
   status: ToolStatus;
   parsedArgs: any;
   processedArgs?: Record<string, any>; // Added in preprocesing step

@@ -1,4 +1,8 @@
-import { toResponsesInput, isItemType } from "./openaiTypeConverters";
+import {
+  fromChatCompletionChunk,
+  isItemType,
+  toResponsesInput,
+} from "./openaiTypeConverters";
 import { ChatMessage } from "..";
 import type {
   EasyInputMessage,
@@ -845,6 +849,33 @@ describe("openaiTypeConverters", () => {
         const devMessages = getMessagesByRole(result, "developer");
         expect(devMessages.length).toBe(1);
       });
+    });
+  });
+});
+
+describe("fromChatCompletionChunk", () => {
+  it("keeps the index of a streamed tool call fragment", () => {
+    const message = fromChatCompletionChunk({
+      id: "chunk",
+      object: "chat.completion.chunk",
+      created: 0,
+      model: "gpt",
+      choices: [
+        {
+          index: 0,
+          finish_reason: null,
+          delta: {
+            tool_calls: [{ index: 1, function: { arguments: '{"a":1}' } }],
+          },
+        },
+      ],
+    });
+
+    expect(message?.role === "assistant" && message.toolCalls?.[0]).toEqual({
+      id: undefined,
+      index: 1,
+      type: "function",
+      function: { name: undefined, arguments: '{"a":1}' },
     });
   });
 });
