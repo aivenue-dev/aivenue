@@ -115,9 +115,8 @@ function parseSseLine(line: string): { done: boolean; data: any } {
   if (line.startsWith("data:")) {
     return { done: false, data: parseDataLine(line) };
   }
-  if (line.startsWith(": ping")) {
-    return { done: true, data: undefined };
-  }
+  // Anything else, including ": ping" heartbeats and other comments, is
+  // skipped. Treating a heartbeat as the end dropped the events after it.
   return { done: false, data: undefined };
 }
 

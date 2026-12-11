@@ -61,6 +61,24 @@ describe("streamSse", () => {
     const iterator = streamSse(response)[Symbol.asyncIterator]();
     await expect(iterator.next()).rejects.toThrow(/Malformed JSON/);
   });
+
+  // upstream Continue issue 13347: a ": ping" heartbeat ended the read of
+  // its chunk, so the events after it in the same chunk were lost.
+  it("skips ping comments without dropping the events after them", async () => {
+    const response = createMockResponse([
+      ": ping",
+      'data: {"text": "hello"}',
+      ": ping",
+      'data: {"text": "world"}',
+    ]);
+
+    const results = [];
+    for await (const data of streamSse(response)) {
+      results.push(data);
+    }
+
+    expect(results).toEqual([{ text: "hello" }, { text: "world" }]);
+  });
 });
 
 describe("parseDataLine", () => {
