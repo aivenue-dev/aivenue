@@ -62,3 +62,14 @@ describe("OpenAI stream with usage", () => {
     expect(out[1]).toEqual(expect.objectContaining({ choices: [], usage }));
   });
 });
+
+describe("OpenAI request timeout", () => {
+  it("reads requestOptions.timeout as seconds", () => {
+    const api = new OpenAIApi({
+      provider: "openai",
+      apiKey: "k",
+      requestOptions: { timeout: 600 },
+    });
+    expect(api.openai.timeout).toBe(600_000);
+  });
+});
