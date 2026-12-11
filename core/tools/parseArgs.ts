@@ -25,6 +25,14 @@ export function safeParseToolCallArgs(
 }
 
 /**
+ * Turns a JSON value the model sent for a string argument back into text,
+ * indented the way a person writes a JSON file.
+ */
+export function stringifyParsedArg(value: unknown): string {
+  return JSON.stringify(value, null, 2);
+}
+
+/**
  * Coerce parsed args to match the tool's input schema types.
  * JSON.parse() deeply parses all values, so string-typed parameters
  * that contain valid JSON (e.g. file content for a .json file) get
@@ -52,7 +60,7 @@ export function coerceArgsToSchema(
       value !== null
     ) {
       try {
-        coerced[key] = JSON.stringify(value);
+        coerced[key] = stringifyParsedArg(value);
       } catch {
         // leave as-is if stringify fails
       }
@@ -81,8 +89,7 @@ export function getStringArg(
   // If that has happened, convert back to string.
   if (typeof value === "object" && value !== null) {
     try {
-      value = JSON.stringify(value);
-      return value;
+      return stringifyParsedArg(value);
     } catch (e) {
       //Swallow this, because it might be fine later.
     }

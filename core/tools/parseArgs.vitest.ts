@@ -150,7 +150,7 @@ describe("getStringArg", () => {
     // This simulates the case where JSON.parse() has converted a JSON string into an object
     const args = { contents: { key: "value", number: 123 } };
     const result = getStringArg(args, "contents");
-    expect(result).toBe('{"key":"value","number":123}');
+    expect(result).toBe('{\n  "key": "value",\n  "number": 123\n}');
   });
 
   it("should convert nested JSON object to string for contents parameter", () => {
@@ -166,15 +166,14 @@ describe("getStringArg", () => {
       },
     };
     const result = getStringArg(args, "contents");
-    const expected =
-      '{"user":{"name":"John","details":{"age":30,"preferences":["coding","reading"]}}}';
-    expect(result).toBe(expected);
+    expect(result).toBe(JSON.stringify(args.contents, null, 2));
+    expect(result).toContain('\n    "name": "John",\n');
   });
 
   it("should convert JSON array to string for contents parameter", () => {
     const args = { contents: ["item1", "item2", { key: "value" }] };
     const result = getStringArg(args, "contents");
-    expect(result).toBe('["item1","item2",{"key":"value"}]');
+    expect(result).toBe(JSON.stringify(args.contents, null, 2));
   });
 
   it("should handle contents parameter that is already a string", () => {
@@ -303,7 +302,7 @@ describe("coerceArgsToSchema", () => {
       },
     };
     const result = coerceArgsToSchema(args, schema);
-    expect(result.content).toBe('{"key":"value","number":123}');
+    expect(result.content).toBe('{\n  "key": "value",\n  "number": 123\n}');
   });
 
   it("should stringify array values when schema expects string", () => {
@@ -315,7 +314,7 @@ describe("coerceArgsToSchema", () => {
       },
     };
     const result = coerceArgsToSchema(args, schema);
-    expect(result.content).toBe('["item1","item2"]');
+    expect(result.content).toBe('[\n  "item1",\n  "item2"\n]');
   });
 
   it("should leave string values as-is", () => {
@@ -372,7 +371,7 @@ describe("coerceArgsToSchema", () => {
     };
     const result = coerceArgsToSchema(args, schema);
     expect(result.filePath).toBe("/path/to/file.json");
-    expect(result.content).toBe('{"key":"value"}');
+    expect(result.content).toBe('{\n  "key": "value"\n}');
     expect(result.overwrite).toBe(true);
   });
 
