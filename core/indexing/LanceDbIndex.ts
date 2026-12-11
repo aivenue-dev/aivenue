@@ -38,6 +38,14 @@ type ItemWithChunks = { item: PathAndCacheKey; chunks: Chunk[] };
 
 type ChunkMap = Map<string, ItemWithChunks>;
 
+/**
+ * Quotes a value for a LanceDB SQL predicate. Paths can contain
+ * apostrophes, which would otherwise end the string literal.
+ */
+export function lanceSqlString(value: string): string {
+  return `'${value.replaceAll("'", "''")}'`;
+}
+
 export class LanceDbIndex implements CodebaseIndex {
   private static lance: typeof LanceType | null = null;
 
@@ -364,7 +372,7 @@ export class LanceDbIndex implements CodebaseIndex {
 
       for (const { path, cacheKey } of toDel) {
         await lanceTable.delete(
-          `cachekey = '${cacheKey}' AND path = '${path}'`,
+          `cachekey = ${lanceSqlString(cacheKey)} AND path = ${lanceSqlString(path)}`,
         );
 
         accumulatedProgress += 1 / toDel.length / 3;
@@ -419,7 +427,9 @@ export class LanceDbIndex implements CodebaseIndex {
     const table = await db.openTable(tableName);
     let query = table.search(vector);
     if (directory) {
-      query = query.where(`path LIKE '${directory}%'`).limit(300);
+      query = query
+        .where(`path LIKE ${lanceSqlString(`${directory}%`)}`)
+        .limit(300);
     } else {
       query = query.limit(n);
     }
