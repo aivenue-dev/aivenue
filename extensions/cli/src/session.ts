@@ -10,6 +10,7 @@ import type {
   Usage,
 } from "core/index.js";
 import historyManager from "core/util/history.js";
+import { getSessionFilePath as getSavedSessionFilePath } from "core/util/paths.js";
 import { v4 as uuidv4 } from "uuid";
 
 import { DEFAULT_SESSION_TITLE } from "./constants/session.js";
@@ -503,6 +504,10 @@ export async function listSessions(
  * Load session by ID
  */
 export function loadSessionById(sessionId: string): Session | null {
+  // historyManager.load returns an empty session for an unknown ID
+  if (!fs.existsSync(getSavedSessionFilePath(sessionId))) {
+    return null;
+  }
   try {
     const session = historyManager.load(sessionId);
     return session;

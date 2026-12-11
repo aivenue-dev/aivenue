@@ -11,6 +11,7 @@ import {
   getCurrentSession,
   hasSession,
   loadOrCreateSessionById,
+  loadSessionById,
   loadSession,
   saveSession,
   startNewSession,
@@ -593,6 +594,29 @@ describe("SessionManager", () => {
       expect(session2.history.length).toBe(0);
       expect(session2.title).toBe("Untitled Session");
       expect(getCurrentSession().sessionId).toBe("fresh-session-2");
+    });
+  });
+
+  describe("loadSessionById", () => {
+    it("returns null for an ID with no saved session", () => {
+      mockFs.existsSync.mockReturnValue(false);
+
+      expect(loadSessionById("nosuchsession123")).toBeNull();
+      expect(mockHistoryManager.load).not.toHaveBeenCalledWith(
+        "nosuchsession123",
+      );
+    });
+
+    it("loads a saved session", () => {
+      mockFs.existsSync.mockReturnValue(true);
+      mockHistoryManager.load.mockReturnValue({
+        sessionId: "saved-id",
+        title: "Saved",
+        workspaceDirectory: "/w",
+        history: [],
+      });
+
+      expect(loadSessionById("saved-id")?.title).toBe("Saved");
     });
   });
 });

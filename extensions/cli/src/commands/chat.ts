@@ -550,6 +550,17 @@ export async function chat(prompt?: string, options: ChatOptions = {}) {
   // Configure headless-aware logging system
   logging.configureLogger({ headless: options.headless ?? false });
 
+  // Check --fork before either mode starts: an unknown ID must not quietly
+  // become a fresh session without the history the user asked for
+  if (options.fork) {
+    const { loadSessionById } = await import("../session.js");
+    if (!loadSessionById(options.fork)) {
+      console.error(chalk.red(`Session with ID "${options.fork}" not found.`));
+      await gracefulExit(1);
+      return;
+    }
+  }
+
   try {
     // Record session start
     telemetryService.recordSessionStart();
