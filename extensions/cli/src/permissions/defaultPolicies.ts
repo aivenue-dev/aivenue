@@ -39,14 +39,15 @@ export function getDefaultToolPolicies(
   return policies;
 }
 
-// Plan mode: Complete override - exclude all write operations, allow only reads and bash
+// Plan mode: Complete override - exclude all write operations and allow only
+// reads. Shell commands and MCP tools can change anything, so they need
+// confirmation (and are denied in headless mode, where nobody can confirm).
 export const PLAN_MODE_POLICIES: ToolPermissionPolicy[] = [
   { tool: "Edit", permission: "exclude" },
   { tool: "MultiEdit", permission: "exclude" },
   { tool: "Write", permission: "exclude" },
 
-  // TODO address bash read only concerns, maybe make permissions more granular
-  { tool: "Bash", permission: "allow" },
+  { tool: "Bash", permission: "ask" },
   { tool: "CheckBackgroundJob", permission: "allow" },
   { tool: "AskQuestion", permission: "allow" },
   { tool: "Checklist", permission: "allow" },
@@ -61,8 +62,8 @@ export const PLAN_MODE_POLICIES: ToolPermissionPolicy[] = [
   { tool: "Status", permission: "allow" },
   { tool: "UploadArtifact", permission: "allow" },
 
-  // Allow MCP tools
-  { tool: "*", permission: "allow" },
+  // MCP tools may have side effects
+  { tool: "*", permission: "ask" },
 ];
 
 // Auto mode: Complete override - allow everything without asking

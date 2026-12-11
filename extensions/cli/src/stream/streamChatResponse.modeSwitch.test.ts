@@ -45,17 +45,24 @@ describe("streamChatResponse - Mode Switch During Streaming", () => {
     serviceContainer.set(SERVICE_NAMES.TOOL_PERMISSIONS, updatedState);
 
     // Recompute tools - should now exclude write tools
-    tools = await getRequestTools(true);
+    tools = await getRequestTools(false);
     toolNames = tools.map((t) => t.function.name);
 
     // Should exclude write tools in plan mode
     expect(toolNames).not.toContain("Write");
     expect(toolNames).not.toContain("MultiEdit");
 
-    // Should still include read-only tools
+    // Should still include read-only tools, and Bash (which asks first)
     expect(toolNames).toContain("Read");
     expect(toolNames).toContain("Bash");
     expect(toolNames).toContain("List");
+
+    // Headless runs can't confirm, so plan mode offers no Bash there
+    const headlessToolNames = (await getRequestTools(true)).map(
+      (t) => t.function.name,
+    );
+    expect(headlessToolNames).toContain("Read");
+    expect(headlessToolNames).not.toContain("Bash");
   });
 
   test("getRequestTools reflects current mode immediately", async () => {
