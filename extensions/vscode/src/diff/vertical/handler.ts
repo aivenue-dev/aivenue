@@ -36,6 +36,8 @@ export class VerticalDiffHandler implements vscode.Disposable {
   private addedLineDecorations: AddedLineDecorationManager;
   private _diffLinesQueue: DiffLine[] = [];
   private _queueLock = false;
+  // Edits this handler is making to the document right now
+  private ownEditsInFlight = 0;
 
   constructor(
     private startLine: number,
@@ -188,6 +190,26 @@ export class VerticalDiffHandler implements vscode.Disposable {
   async run(diffLineGenerator: AsyncGenerator<DiffLine>) {
     let diffLines = [];
 
+    // Streamed lines go to tracked line positions, so any other change to
+    // the file while they stream (like the user typing) would mix into them.
+    let changedByOthers = false;
+    const changeListener = vscode.workspace.onDidChangeTextDocument((e) => {
+      if (
+        this.ownEditsInFlight === 0 &&
+        e.contentChanges.length > 0 &&
+        URI.equal(e.document.uri.toString(), this.fileUri)
+      ) {
+        changedByOthers = true;
+      }
+    });
+    const throwIfChangedByOthers = () => {
+      if (changedByOthers) {
+        throw new Error(
+          "The file was edited while the change was being written to it, so the change was stopped and undone. Try again without editing the file until it finishes.",
+        );
+      }
+    };
+
     try {
       // As an indicator of loading
       this.updateIndexLineDecorations();
@@ -196,9 +218,11 @@ export class VerticalDiffHandler implements vscode.Disposable {
         if (this.isCancelled) {
           return;
         }
+        throwIfChangedByOthers();
         diffLines.push(diffLine);
         await this.queueDiffLine(diffLine);
       }
+      throwIfChangedByOthers();
 
       // Clear deletion buffer
       await this.insertDeletionBuffer();
@@ -227,8 +251,22 @@ export class VerticalDiffHandler implements vscode.Disposable {
     } catch (e) {
       this.clearForFileUri(this.fileUri, false);
       throw e;
+    } finally {
+      changeListener.dispose();
     }
     return diffLines;
+  }
+
+  private async editDocument(
+    callback: (editBuilder: vscode.TextEditorEdit) => void,
+    options?: { undoStopBefore: boolean; undoStopAfter: boolean },
+  ) {
+    this.ownEditsInFlight++;
+    try {
+      return await this.editor.edit(callback, options);
+    } finally {
+      this.ownEditsInFlight--;
+    }
   }
 
   async acceptRejectBlock(
@@ -373,7 +411,7 @@ export class VerticalDiffHandler implements vscode.Disposable {
         .join("\n") + (originalContentEndsWithNewline ? "\n" : "");
 
     // Then, we insert our diff lines
-    await this.editor.edit((editBuilder) => {
+    await this.editDocument((editBuilder) => {
       editBuilder.replace(this.range, replaceContent),
         { undoStopAfter: false, undoStopBefore: false };
     });
@@ -475,7 +513,7 @@ export class VerticalDiffHandler implements vscode.Disposable {
 
   private async insertTextAboveLine(index: number, text: string) {
     await this.ensureCurrentFileIsFocused();
-    await this.editor.edit(
+    await this.editDocument(
       (editBuilder) => {
         const lineCount = this.editor.document.lineCount;
         if (index >= lineCount) {
@@ -504,7 +542,7 @@ export class VerticalDiffHandler implements vscode.Disposable {
   private async deleteLinesAt(index: number, numLines = 1) {
     const startLine = new vscode.Position(index, 0);
     await this.ensureCurrentFileIsFocused();
-    await this.editor.edit(
+    await this.editDocument(
       (editBuilder) => {
         editBuilder.delete(
           new vscode.Range(startLine, startLine.translate(numLines)),
@@ -516,7 +554,7 @@ export class VerticalDiffHandler implements vscode.Disposable {
 
   private async deleteRangeLines(ranges: vscode.Range[]) {
     await this.ensureCurrentFileIsFocused();
-    await this.editor.edit(
+    await this.editDocument(
       (editBuilder) => {
         for (const range of ranges) {
           editBuilder.delete(
@@ -650,7 +688,7 @@ export class VerticalDiffHandler implements vscode.Disposable {
 
     const finalContent = lines.join("\n");
 
-    await this.editor.edit(
+    await this.editDocument(
       (editBuilder) => {
         const fullRange = new vscode.Range(0, 0, document.lineCount, 0);
         editBuilder.replace(fullRange, finalContent);
