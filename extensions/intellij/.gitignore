@@ -7,3 +7,4 @@ video
 .intellijPlatform
 src/testIntegration/kotlin/com/github/itslowis/aivenueintellijextension/test-aivenue/*
 !src/testIntegration/kotlin/com/github/itslowis/aivenueintellijextension/test-aivenue/config.json
+.kotlin/
