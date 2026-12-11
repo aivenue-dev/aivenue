@@ -1,6 +1,7 @@
 import { ChildProcess, spawn } from "child_process";
 import fs from "fs";
 
+import { getWindowsPowerShell } from "core/util/windowsPowerShell.js";
 import {
   evaluateTerminalCommandSecurity,
   type ToolPolicy,
@@ -85,9 +86,9 @@ function getBashMaxLines(): number {
 // Helper function to use login shell on Unix/macOS and PowerShell on Windows and available shell in WSL
 function getShellCommand(command: string): { shell: string; args: string[] } {
   if (process.platform === "win32") {
-    // Windows: Use PowerShell
+    // Windows: PowerShell 7 (pwsh) when installed, else Windows PowerShell
     return {
-      shell: "powershell.exe",
+      shell: getWindowsPowerShell(),
       args: ["-NoLogo", "-ExecutionPolicy", "Bypass", "-Command", command],
     };
   }

@@ -1,5 +1,6 @@
 import os from "os";
 import { Tool } from "../..";
+import { getWindowsPowerShell } from "../../util/windowsPowerShell";
 import { BUILT_IN_GROUP_NAME, BuiltInToolNames } from "../builtIn";
 import {
   evaluateTerminalCommandSecurity,
@@ -14,7 +15,7 @@ function getPreferredShell(): string {
   const platform = os.platform();
 
   if (platform === "win32") {
-    return "powershell.exe";
+    return getWindowsPowerShell();
   } else if (platform === "darwin") {
     return process.env.SHELL || "/bin/zsh";
   } else {
