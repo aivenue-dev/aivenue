@@ -59,6 +59,9 @@ try {
         __dirname,
         "../../packages/openai-adapters/dist/index.js",
       ),
+      // A folder, not dist/index.js: the CLI also imports subpaths such as
+      // @aivenue/sdk/dist/api/dist/index.js
+      "@aivenue/sdk": resolve(__dirname, "../../packages/aivenue-sdk/typescript"),
       "@aivenue/config-types": resolve(
         __dirname,
         "../../packages/config-types/dist/index.js",
