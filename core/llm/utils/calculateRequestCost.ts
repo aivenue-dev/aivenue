@@ -156,10 +156,15 @@ function calculateOpenAICost(
   const normalizedModel = model.toLowerCase();
 
   // Define pricing per million tokens (MTok) by model family prefix
-  const pricing: Record<string, { input: number; output: number }> = {
+  // cachedInput: rate for prompt tokens served from OpenAI's prompt cache,
+  // for models that have one
+  const pricing: Record<
+    string,
+    { input: number; output: number; cachedInput?: number }
+  > = {
     // GPT-4o models (most specific first)
-    "gpt-4o-mini": { input: 0.15, output: 0.6 },
-    "gpt-4o": { input: 2.5, output: 10 },
+    "gpt-4o-mini": { input: 0.15, output: 0.6, cachedInput: 0.075 },
+    "gpt-4o": { input: 2.5, output: 10, cachedInput: 1.25 },
 
     // GPT-4 Turbo models
     "gpt-4-turbo": { input: 10, output: 30 },
@@ -188,16 +193,31 @@ function calculateOpenAICost(
     return null; // Unknown model
   }
 
+  // OpenAI counts cached prompt tokens inside promptTokens
+  const cachedTokens = Math.min(
+    usage.promptTokensDetails?.cachedTokens ?? 0,
+    usage.promptTokens,
+  );
+  const cachedRate = modelPricing.cachedInput ?? modelPricing.input;
+  const uncachedTokens = usage.promptTokens - cachedTokens;
+
   // Calculate costs
-  const inputCost = (usage.promptTokens / 1_000_000) * modelPricing.input;
+  const inputCost = (uncachedTokens / 1_000_000) * modelPricing.input;
+  const cachedCost = (cachedTokens / 1_000_000) * cachedRate;
   const outputCost = (usage.completionTokens / 1_000_000) * modelPricing.output;
 
   // Build breakdown components
   const breakdownParts: string[] = [];
 
-  if (usage.promptTokens > 0) {
+  if (uncachedTokens > 0) {
     breakdownParts.push(
-      `Input: ${usage.promptTokens.toLocaleString()} tokens × $${modelPricing.input}/MTok = $${inputCost.toFixed(6)}`,
+      `Input: ${uncachedTokens.toLocaleString()} tokens × $${modelPricing.input}/MTok = $${inputCost.toFixed(6)}`,
+    );
+  }
+
+  if (cachedTokens > 0) {
+    breakdownParts.push(
+      `Cached Input: ${cachedTokens.toLocaleString()} tokens × $${cachedRate}/MTok = $${cachedCost.toFixed(6)}`,
     );
   }
 
@@ -207,7 +227,7 @@ function calculateOpenAICost(
     );
   }
 
-  const totalCost = inputCost + outputCost;
+  const totalCost = inputCost + cachedCost + outputCost;
 
   // Build final breakdown string
   let breakdown = `Model: ${model}\n`;

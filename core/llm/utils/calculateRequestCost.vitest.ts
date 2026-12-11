@@ -153,6 +153,26 @@ describe("calculateRequestCost", () => {
       description: "GPT-4o-mini",
     },
 
+    {
+      provider: "openai",
+      model: "gpt-4o",
+      promptTokens: 1000,
+      completionTokens: 500,
+      cachedTokens: 600,
+      // 400 × $2.5 + 600 × $1.25 + 500 × $10, per million tokens
+      expectedCost: 0.00675,
+      description: "GPT-4o with cached input",
+    },
+    {
+      provider: "openai",
+      model: "gpt-4",
+      promptTokens: 1000,
+      completionTokens: 500,
+      cachedTokens: 600,
+      expectedCost: 0.06,
+      description: "GPT-4 has no cache discount",
+    },
+
     // OpenAI GPT-3.5
     {
       provider: "openai",
