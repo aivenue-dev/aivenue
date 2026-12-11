@@ -98,7 +98,7 @@ MCP components include a few additional properties specific to MCP servers.
 - `type`: The type of the MCP server: `sse`, `stdio`, `streamable-http`
 - `command`: The command to run to start the MCP server.
 - `args`: Arguments to pass to the command.
-- `env`: Secrets to be injected into the command as environment variables.
+- `env`: Secrets to be injected into the command as environment variables. A `stdio` server only gets these plus a small default set (`PATH`, `HOME` and the user's name, and on Windows also `SYSTEMROOT`, `APPDATA`, `TEMP` and similar). Other variables from your shell are not passed on, so list each one the server needs, for example `HTTP_PROXY: ${{ secrets.HTTP_PROXY }}`.
 
 ### How to Choose MCP Transport Types
 

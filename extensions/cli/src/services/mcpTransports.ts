@@ -74,19 +74,13 @@ export function constructStdioTransport(
   serverConfig: StdioMcpServer,
   connection: MCPConnectionInfo,
 ): StdioClientTransport {
-  const env: Record<string, string> = serverConfig.env || {};
-  if (process.env) {
-    for (const [key, value] of Object.entries(process.env)) {
-      if (!(key in env) && !!value) {
-        env[key] = value;
-      }
-    }
-  }
-
+  // Only the server's own env block. The SDK adds a safe default set
+  // (PATH, HOME, and on Windows SYSTEMROOT, APPDATA, TEMP, ...). Anything
+  // else, such as API keys in the shell, must be passed explicitly.
   const transport = new StdioClientTransport({
     command: serverConfig.command,
     args: serverConfig.args || [],
-    env,
+    env: serverConfig.env ? { ...serverConfig.env } : undefined,
     cwd: serverConfig.cwd,
     stderr: "pipe",
   });
