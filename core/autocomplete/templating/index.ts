@@ -5,7 +5,10 @@ import { AutocompleteLanguageInfo } from "../constants/AutocompleteLanguageInfo"
 import { HelperVars } from "../util/HelperVars";
 
 import { ILLM } from "../../index.js";
-import { DEFAULT_MAX_TOKENS } from "../../llm/constants.js";
+import {
+  DEFAULT_MAX_TOKENS,
+  MIN_RESPONSE_TOKENS,
+} from "../../llm/constants.js";
 import {
   countTokens,
   getTokenCountingBufferSafety,
@@ -202,7 +205,10 @@ function buildPrompt(
 
 function pruneLength(llm: ILLM, prompt: string): number {
   const contextLength = llm.contextLength;
-  const reservedTokens = llm.completionOptions.maxTokens ?? DEFAULT_MAX_TOKENS;
+  const reservedTokens = Math.min(
+    MIN_RESPONSE_TOKENS,
+    llm.completionOptions.maxTokens ?? DEFAULT_MAX_TOKENS,
+  );
   const safetyBuffer = getTokenCountingBufferSafety(contextLength);
   const maxAllowedPromptTokens = contextLength - reservedTokens - safetyBuffer;
   const promptTokenCount = countTokens(prompt, llm.model);

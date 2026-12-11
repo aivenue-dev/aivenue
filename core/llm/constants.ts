@@ -3,6 +3,10 @@ const DEFAULT_CONTEXT_LENGTH = 32_768;
 const DEFAULT_TEMPERATURE = 0.5;
 const DEFAULT_PRUNING_LENGTH = 128000;
 const DEFAULT_REASONING_TOKENS = 2048;
+// Tokens kept free for the reply when the prompt is pruned. Reserving the
+// full maxTokens would leave no room for a prompt when maxTokens is close
+// to the context length.
+const MIN_RESPONSE_TOKENS = 1000;
 
 const DEFAULT_ARGS = {
   maxTokens: DEFAULT_MAX_TOKENS,
@@ -33,5 +37,6 @@ export {
   DEFAULT_MAX_TOKENS,
   DEFAULT_PRUNING_LENGTH,
   DEFAULT_REASONING_TOKENS,
+  MIN_RESPONSE_TOKENS,
   PROXY_URL,
 };

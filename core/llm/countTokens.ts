@@ -17,7 +17,7 @@ import {
 
 import { renderChatMessage } from "../util/messageContent.js";
 import { AsyncEncoder, LlamaAsyncEncoder } from "./asyncEncoder.js";
-import { DEFAULT_PRUNING_LENGTH } from "./constants.js";
+import { DEFAULT_PRUNING_LENGTH, MIN_RESPONSE_TOKENS } from "./constants.js";
 import { getAdjustedTokenCountFromModel } from "./getAdjustedTokenCount.js";
 import llamaTokenizer from "./llamaTokenizer.js";
 interface Encoding {
@@ -373,8 +373,6 @@ export function getTokenCountingBufferSafety(contextLength: number) {
     contextLength * TOKEN_SAFETY_PROPORTION,
   );
 }
-
-const MIN_RESPONSE_TOKENS = 1000;
 
 function pruneRawPromptFromTop(
   modelName: string,

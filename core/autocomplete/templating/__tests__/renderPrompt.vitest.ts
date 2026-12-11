@@ -254,6 +254,28 @@ describe("renderPromptWithTokenLimit parity & pruning", () => {
 
     expect(compiledPrefix.length).toBeLessThan(120);
   });
+
+  it("keeps the prompt when maxTokens equals the context length", () => {
+    // upstream Continue issue 13038: Ollama num_ctx 4096 with the default
+    // maxTokens 4096 pruned the whole prompt away.
+    const prefix = "def hello():\n    ";
+    const helper = makeHelper({ prunedPrefix: prefix });
+
+    const llmStub = {
+      contextLength: 4096,
+      completionOptions: { maxTokens: 4096 },
+      model: "test-model",
+    } as any;
+
+    const { prefix: compiledPrefix } = renderPromptWithTokenLimit({
+      snippetPayload: emptySnippetPayload,
+      workspaceDirs: ["file:///workspace"],
+      helper,
+      llm: llmStub,
+    });
+
+    expect(compiledPrefix.endsWith(prefix)).toBe(true);
+  });
 });
 
 describe("stop-token merging", () => {
