@@ -98,13 +98,14 @@ export class AiSdkApi implements BaseLlmApi {
     });
   }
 
-  async chatCompletionNonStream(
-    body: ChatCompletionCreateParamsNonStreaming,
+  /** Options shared by generateText and streamText for a chat request */
+  private async callOptions(
+    body:
+      | ChatCompletionCreateParamsNonStreaming
+      | ChatCompletionCreateParamsStreaming,
     signal: AbortSignal,
-  ): Promise<ChatCompletion> {
+  ) {
     this.initializeProvider();
-
-    const { generateText } = await import("ai");
     const { convertOpenAIMessagesToVercel } = await import(
       "../openaiToVercelMessages.js"
     );
@@ -129,22 +130,35 @@ export class AiSdkApi implements BaseLlmApi {
     const model = this.provider!(modelId);
     const vercelTools = await convertToolsToVercelFormat(body.tools);
 
-    const result = await generateText({
-      model,
-      system: systemText,
-      messages: nonSystemMessages as any,
-      temperature: body.temperature ?? undefined,
-      maxOutputTokens: body.max_tokens ?? undefined,
-      topP: body.top_p ?? undefined,
-      stopSequences: body.stop
-        ? Array.isArray(body.stop)
-          ? body.stop
-          : [body.stop]
-        : undefined,
-      tools: vercelTools,
-      toolChoice: convertToolChoiceToVercel(body.tool_choice),
-      abortSignal: signal,
-    });
+    return {
+      modelId,
+      options: {
+        model,
+        system: systemText,
+        messages: nonSystemMessages as any,
+        temperature: body.temperature ?? undefined,
+        maxOutputTokens: body.max_tokens ?? undefined,
+        topP: body.top_p ?? undefined,
+        stopSequences: body.stop
+          ? Array.isArray(body.stop)
+            ? body.stop
+            : [body.stop]
+          : undefined,
+        tools: vercelTools,
+        toolChoice: convertToolChoiceToVercel(body.tool_choice),
+        abortSignal: signal,
+        providerOptions: this.config.providerOptions as any,
+      },
+    };
+  }
+
+  async chatCompletionNonStream(
+    body: ChatCompletionCreateParamsNonStreaming,
+    signal: AbortSignal,
+  ): Promise<ChatCompletion> {
+    const { generateText } = await import("ai");
+    const { modelId, options } = await this.callOptions(body, signal);
+    const result = await generateText(options);
 
     const toolCalls = result.toolCalls?.map((tc) => ({
       id: tc.toolCallId,
@@ -187,50 +201,10 @@ export class AiSdkApi implements BaseLlmApi {
     body: ChatCompletionCreateParamsStreaming,
     signal: AbortSignal,
   ): AsyncGenerator<ChatCompletionChunk> {
-    this.initializeProvider();
-
     const { streamText } = await import("ai");
-    const { convertOpenAIMessagesToVercel } = await import(
-      "../openaiToVercelMessages.js"
-    );
-    const { convertToolsToVercelFormat } = await import(
-      "../convertToolsToVercel.js"
-    );
     const { convertVercelStream } = await import("../vercelStreamConverter.js");
-    const { convertToolChoiceToVercel } = await import(
-      "../convertToolChoiceToVercel.js"
-    );
-
-    const vercelMessages = convertOpenAIMessagesToVercel(body.messages);
-    const systemMsg = vercelMessages.find((msg) => msg.role === "system");
-    const systemText =
-      systemMsg && typeof systemMsg.content === "string"
-        ? systemMsg.content
-        : undefined;
-    const nonSystemMessages = vercelMessages.filter(
-      (msg) => msg.role !== "system",
-    );
-
-    const modelId = this.modelId ?? body.model;
-    const model = this.provider!(modelId);
-    const vercelTools = await convertToolsToVercelFormat(body.tools);
-
-    const result = streamText({
-      model,
-      system: systemText,
-      messages: nonSystemMessages as any,
-      temperature: body.temperature ?? undefined,
-      maxOutputTokens: body.max_tokens ?? undefined,
-      topP: body.top_p ?? undefined,
-      stopSequences: body.stop
-        ? Array.isArray(body.stop)
-          ? body.stop
-          : [body.stop]
-        : undefined,
-      tools: vercelTools,
-      toolChoice: convertToolChoiceToVercel(body.tool_choice),
-      abortSignal: signal,
-    });
+    const { modelId, options } = await this.callOptions(body, signal);
+    const result = streamText(options);
 
     yield* convertVercelStream(result.fullStream as any, { model: modelId });
   }
