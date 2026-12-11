@@ -94,7 +94,6 @@ describe("isSecurityConcern", () => {
     it("should detect secret directories as security concerns", () => {
       expect(isSecurityConcern("secrets/")).toBe(true);
       expect(isSecurityConcern(".secrets/")).toBe(true);
-      expect(isSecurityConcern("private/")).toBe(true);
       expect(isSecurityConcern(".private/")).toBe(true);
       expect(isSecurityConcern("certs/")).toBe(true);
       expect(isSecurityConcern("certificates/")).toBe(true);
@@ -102,6 +101,16 @@ describe("isSecurityConcern", () => {
       expect(isSecurityConcern(".ssh/")).toBe(true);
       expect(isSecurityConcern(".gnupg/")).toBe(true);
       expect(isSecurityConcern(".gpg/")).toBe(true);
+    });
+
+    it("allows source files in a private folder, but not keys", () => {
+      expect(
+        isSecurityConcern("Source/Module/Private/ExampleActor.cpp"),
+      ).toBe(false);
+      expect(isSecurityConcern("/repo/Source/Module/Private/Actor.cpp")).toBe(
+        false,
+      );
+      expect(isSecurityConcern("Source/Private/server.key")).toBe(true);
     });
 
     it("should detect continue directory as security concern", () => {

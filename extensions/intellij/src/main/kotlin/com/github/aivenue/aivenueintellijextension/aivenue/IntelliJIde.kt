@@ -80,7 +80,8 @@ class IntelliJIDE(
         ".aws/", ".gcp/", ".azure/", ".kube/", ".docker/",
         
         // Secret directories
-        "secrets/", ".secrets/", "private/", ".private/", "certs/",
+        // Not "private/": many projects keep ordinary source there
+        "secrets/", ".secrets/", ".private/", "certs/",
         "certificates/", "keys/", ".ssh/", ".gnupg/", ".gpg/",
         
         // Temporary directories that might contain sensitive data

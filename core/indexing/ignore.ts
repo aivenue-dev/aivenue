@@ -75,7 +75,8 @@ export const DEFAULT_SECURITY_IGNORE_DIRS = [
   // Secret directories
   "secrets/",
   ".secrets/",
-  "private/",
+  // Not "private/": many projects keep ordinary source there (e.g. Unreal
+  // Engine's Private/ module folders); key files in it are caught by type
   ".private/",
   "certs/",
   "certificates/",
