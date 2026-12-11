@@ -1,4 +1,4 @@
-import { ToolCallDelta } from "..";
+import type { ToolCallDelta } from "../index.js";
 
 export function safeParseToolCallArgs(
   toolCall: ToolCallDelta,
@@ -37,7 +37,8 @@ export function stringifyParsedArg(value: unknown): string {
  * JSON.parse() deeply parses all values, so string-typed parameters
  * that contain valid JSON (e.g. file content for a .json file) get
  * converted to objects. This checks the schema and re-stringifies
- * any values that should be strings.
+ * any values that should be strings, and parses JSON text sent for
+ * array, object, boolean and number parameters.
  */
 export function coerceArgsToSchema(
   args: Record<string, any>,
@@ -64,10 +65,47 @@ export function coerceArgsToSchema(
       } catch {
         // leave as-is if stringify fails
       }
+    } else if (typeof value === "string") {
+      // The opposite slip: an array, object, boolean or number sent as its
+      // JSON text, e.g. paths: "[\"a.ts\"]" or dryRun: "false"
+      const parsed = parseJsonAsType(value, propSchema.type);
+      if (parsed !== undefined) {
+        coerced[key] = parsed;
+      }
     }
   }
 
   return coerced;
+}
+
+function jsonType(value: unknown): string {
+  if (Array.isArray(value)) {
+    return "array";
+  }
+  if (value === null) {
+    return "null";
+  }
+  if (typeof value === "number") {
+    return Number.isInteger(value) ? "integer" : "number";
+  }
+  return typeof value;
+}
+
+function parseJsonAsType(text: string, type: unknown): unknown {
+  const types = Array.isArray(type) ? type : [type];
+  if (types.includes("string") || types.every((t) => t === undefined)) {
+    return undefined;
+  }
+  try {
+    const parsed = JSON.parse(text);
+    const parsedType = jsonType(parsed);
+    const matches = types.some(
+      (t) => t === parsedType || (t === "number" && parsedType === "integer"),
+    );
+    return matches ? parsed : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export function getStringArg(

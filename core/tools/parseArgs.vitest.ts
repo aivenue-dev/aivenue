@@ -497,3 +497,48 @@ describe("getNumberArg", () => {
     );
   });
 });
+
+describe("coerceArgsToSchema with JSON text for non-string parameters", () => {
+  const schema = {
+    type: "object",
+    properties: {
+      paths: { type: "array", items: { type: "string" } },
+      dryRun: { type: "boolean" },
+      limit: { type: "integer" },
+      ratio: { type: "number" },
+      options: { type: "object" },
+      name: { type: "string" },
+    },
+  };
+
+  it("parses JSON text sent for array, boolean, number and object parameters", () => {
+    const result = coerceArgsToSchema(
+      {
+        paths: '["a.ts", "b.ts"]',
+        dryRun: "false",
+        limit: "3",
+        ratio: "0.5",
+        options: '{"x": 1}',
+      },
+      schema,
+    );
+    expect(result).toEqual({
+      paths: ["a.ts", "b.ts"],
+      dryRun: false,
+      limit: 3,
+      ratio: 0.5,
+      options: { x: 1 },
+    });
+  });
+
+  it("leaves strings that are not JSON of the expected type", () => {
+    const args = {
+      paths: "a.ts",
+      dryRun: "maybe",
+      limit: "1.5",
+      options: "[1]",
+      name: '["kept as text"]',
+    };
+    expect(coerceArgsToSchema(args, schema)).toEqual(args);
+  });
+});

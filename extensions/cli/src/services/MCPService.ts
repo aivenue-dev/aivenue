@@ -1,6 +1,7 @@
 import { decodeFQSN, getTemplateVariables } from "@aivenue/config-yaml";
 import { type AssistantConfig } from "@aivenue/sdk";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { coerceArgsToSchema } from "core/tools/parseArgs.js";
 
 import { getErrorString } from "../util/error.js";
 import { logger } from "../util/logger.js";
@@ -193,7 +194,7 @@ export class MCPService
             }
             return await conn.client.callTool({
               name,
-              arguments: args,
+              arguments: coerceArgsToSchema(args, tool.inputSchema),
             });
           });
         }
