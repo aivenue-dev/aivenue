@@ -216,7 +216,7 @@ export class VerticalDiffManager {
     // Get the current editor fileUri/range
     let editor = vscode.window.activeTextEditor;
     if (!editor) {
-      return;
+      throw new Error("No active editor to show the diff in");
     }
     const fileUri = editor.document.uri.toString();
     const startLine = 0;
@@ -253,8 +253,9 @@ export class VerticalDiffManager {
     );
 
     if (!diffHandler) {
-      console.warn("Issue occurred while creating new vertical diff handler");
-      return;
+      throw new Error(
+        "Could not show the diff: the file is no longer the active editor",
+      );
     }
 
     if (editor.selection) {
@@ -265,11 +266,7 @@ export class VerticalDiffManager {
       );
     }
 
-    vscode.commands.executeCommand(
-      "setContext",
-      "aivenue.streamingDiff",
-      true,
-    );
+    vscode.commands.executeCommand("setContext", "aivenue.streamingDiff", true);
 
     try {
       this.logDiffs = await diffHandler.run(diffStream);
@@ -384,7 +381,7 @@ export class VerticalDiffManager {
     let editor = vscode.window.activeTextEditor;
 
     if (!editor) {
-      return undefined;
+      throw new Error("No active editor to show the diff in");
     }
 
     const fileUri = editor.document.uri.toString();
@@ -461,8 +458,9 @@ export class VerticalDiffManager {
     );
 
     if (!diffHandler) {
-      console.warn("Issue occurred while creating new vertical diff handler");
-      return undefined;
+      throw new Error(
+        "Could not show the diff: the file is no longer the active editor",
+      );
     }
 
     let selectedRange = diffHandler.range;

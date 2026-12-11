@@ -38,8 +38,7 @@ export class ApplyManager {
 
     const { activeTextEditor } = vscode.window;
     if (!activeTextEditor) {
-      void vscode.window.showErrorMessage("No active editor to apply edits to");
-      return;
+      throw new Error("No active editor to apply edits to");
     }
 
     // Capture the original file content before applying changes
@@ -122,17 +121,13 @@ export class ApplyManager {
   ) {
     const { config } = await this.configHandler.loadConfig();
     if (!config) {
-      void vscode.window.showErrorMessage("Config not loaded");
-      return;
+      throw new Error("Config not loaded");
     }
 
     const llm =
       config.selectedModelByRole.apply ?? config.selectedModelByRole.chat;
     if (!llm) {
-      void vscode.window.showErrorMessage(
-        `No model with roles "apply" or "chat" found in config.`,
-      );
-      return;
+      throw new Error(`No model with roles "apply" or "chat" found in config.`);
     }
 
     const fileUri = editor.document.uri.toString();
@@ -216,8 +211,7 @@ export class ApplyManager {
   ) {
     const { config } = await this.configHandler.loadConfig();
     if (!config) {
-      void vscode.window.showErrorMessage("Config not loaded");
-      return;
+      throw new Error("Config not loaded");
     }
 
     const prompt = this.getApplyPrompt(text);
