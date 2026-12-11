@@ -188,21 +188,21 @@ export function processToolCallDelta(
   toolCallsMap: Map<string, ToolCall>,
   indexToIdMap: Map<number, string>,
 ): void {
-  let toolCallId: string | undefined;
+  let toolCallId: string;
 
   // If we have an ID, use it and map the index
   if (toolCallDelta.id) {
     toolCallId = toolCallDelta.id;
-    if (toolCallDelta.index !== undefined && toolCallId) {
+    if (toolCallDelta.index !== undefined) {
       indexToIdMap.set(toolCallDelta.index, toolCallId);
     }
   } else {
     // No ID: the index says which call this continues. Some providers
     // (e.g. Ollama) never send an ID, so make one up for a new index.
     const index = toolCallDelta.index ?? 0;
-    toolCallId = indexToIdMap.get(index);
-    if (!toolCallId) {
-      toolCallId = `call_${index}_${randomUUID()}`;
+    const knownId = indexToIdMap.get(index);
+    toolCallId = knownId ?? `call_${index}_${randomUUID()}`;
+    if (!knownId) {
       indexToIdMap.set(index, toolCallId);
     }
   }
@@ -302,7 +302,10 @@ export function recordStreamTelemetry(options: {
       completionTokens: fullUsage.completion_tokens,
       promptTokensDetails: fullUsage.prompt_tokens_details
         ? {
-            cachedTokens: fullUsage.prompt_tokens_details.cache_read_tokens,
+            // cache_read_tokens from the Anthropic adapter, cached_tokens from OpenAI
+            cachedTokens:
+              fullUsage.prompt_tokens_details.cache_read_tokens ??
+              fullUsage.prompt_tokens_details.cached_tokens,
             cacheWriteTokens:
               fullUsage.prompt_tokens_details.cache_write_tokens,
           }
