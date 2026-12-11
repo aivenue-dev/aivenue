@@ -2,6 +2,15 @@ import { parse } from "shell-quote";
 import { ToolPolicy } from "./types.js";
 
 /**
+ * Parse without expanding variables. By default shell-quote replaces `$HOME`
+ * with an empty string, which hides the target of a recursive delete of
+ * `$HOME` from the checks below even though the shell expands it at execution.
+ */
+function parseCommand(command: string) {
+  return parse(command, (name) => `$${name}`);
+}
+
+/**
  * Token types from shell-quote
  */
 interface ShellOperator {
@@ -67,7 +76,7 @@ export function evaluateTerminalCommandSecurity(
         }
 
         // Parse and evaluate this line
-        const tokens = parse(trimmedLine);
+        const tokens = parseCommand(trimmedLine);
         const linePolicy = evaluateTokensSecurity(
           tokens,
           basePolicy,
@@ -90,7 +99,7 @@ export function evaluateTerminalCommandSecurity(
     }
 
     // Single line command - parse and evaluate normally
-    const tokens = parse(normalizedCommand);
+    const tokens = parseCommand(normalizedCommand);
 
     // Evaluate security of the parsed tokens
     return evaluateTokensSecurity(tokens, basePolicy, normalizedCommand);
@@ -130,44 +139,15 @@ function evaluateTokensSecurity(
   basePolicy: ToolPolicy,
   originalCommand: string,
 ): ToolPolicy {
-  // Check for empty strings that might indicate variable expansion
-  const hasEmptyStrings = tokens.some((t) => typeof t === "string" && t === "");
+  const policy = evaluateTokens(tokens, basePolicy, originalCommand);
 
-  if (hasEmptyStrings) {
-    // Check if original command has legitimate empty quotes
-    const hasEmptyQuotes =
-      originalCommand.includes('""') || originalCommand.includes("''");
-    // Check for variable patterns
-    const hasVariablePatterns = /\$[\w{]/.test(originalCommand);
-
-    if (!hasEmptyQuotes || hasVariablePatterns) {
-      // Variable expansion detected - evaluate both interpretations
-
-      // 1. Evaluate with empty strings as-is
-      const policyWithEmpty = evaluateTokens(
-        tokens,
-        basePolicy,
-        originalCommand,
-      );
-
-      // 2. Evaluate without empty strings
-      const tokensWithoutEmpty = tokens.filter((t) => t !== "");
-      const policyWithoutEmpty =
-        tokensWithoutEmpty.length > 0
-          ? evaluateTokens(tokensWithoutEmpty, basePolicy, originalCommand)
-          : basePolicy;
-
-      // Variable expansion always requires at least permission
-      return getMostRestrictive(
-        policyWithEmpty,
-        policyWithoutEmpty,
-        "allowedWithPermission",
-      );
-    }
-  }
-
-  // Normal evaluation for commands without variable expansion
-  return evaluateTokens(tokens, basePolicy, originalCommand);
+  // Variables are kept as "$NAME" tokens (see parseCommand), so dangerous
+  // targets such as $HOME are still checked above. Their runtime value is
+  // unknown, so any expansion requires at least permission.
+  const hasVariableExpansion = /\$[\w{]/.test(originalCommand);
+  return hasVariableExpansion
+    ? getMostRestrictive(policy, "allowedWithPermission")
+    : policy;
 }
 
 /**
@@ -396,6 +376,53 @@ function evaluateSingleCommand(
   return "allowedWithPermission";
 }
 
+// Directories whose recursive deletion destroys the system or user data
+const DANGEROUS_DELETION_ROOTS = new Set([
+  "",
+  "~",
+  "$HOME",
+  "/usr",
+  "/etc",
+  "/bin",
+  "/sbin",
+  "/boot",
+  "/lib",
+  "/lib64",
+  "/home",
+  "/root",
+  "/var",
+  "/opt",
+  "/srv",
+  "/Users",
+  "/System",
+  "/Library",
+  "/Applications",
+  "/private",
+]);
+
+/**
+ * Whether recursively deleting this path would wipe the system, a home
+ * directory, or a top-level data directory.
+ */
+function isDangerousDeletionTarget(arg: string): boolean {
+  if (arg === "") {
+    return false;
+  }
+  // "/", "/*", "~/", "~/*", "$HOME/" etc. all reduce to the root itself
+  const target = arg.replace(/\/\*?$/, "").replace(/\/+$/, "");
+  if (DANGEROUS_DELETION_ROOTS.has(target)) {
+    return true;
+  }
+  // The home directory of any user: /home/alice, /Users/alice
+  if (/^\/(home|Users)\/[^/]+$/.test(target)) {
+    return true;
+  }
+  // Anything inside core system directories
+  return ["/usr/", "/etc/", "/bin/", "/sbin/"].some((prefix) =>
+    arg.startsWith(prefix),
+  );
+}
+
 /**
  * Checks if a command is critical and should always be disabled
  */
@@ -418,21 +445,7 @@ function isCriticalCommand(baseCommand: string, args: string[]): boolean {
     (allTokens.includes("-r") && allTokens.includes("-f")) ||
     (allTokens.includes("--recursive") && allTokens.includes("--force"));
 
-  const hasDangerousPath = allTokens.some(
-    (arg) =>
-      arg === "/" ||
-      arg === "/*" ||
-      arg === "~" ||
-      arg === "~/*" ||
-      arg === "/usr" ||
-      arg === "/etc" ||
-      arg === "/bin" ||
-      arg === "/sbin" ||
-      arg.startsWith("/usr/") ||
-      arg.startsWith("/etc/") ||
-      arg.startsWith("/bin/") ||
-      arg.startsWith("/sbin/"),
-  );
+  const hasDangerousPath = allTokens.some(isDangerousDeletionTarget);
 
   // If we have rm flags with dangerous paths, it's critical regardless of command
   if (hasRf && hasDangerousPath) {
@@ -459,6 +472,33 @@ function isCriticalCommand(baseCommand: string, args: string[]): boolean {
       "/lib64/",
     ];
     if (args.some((arg) => criticalPaths.some((path) => arg.includes(path)))) {
+      return true;
+    }
+  }
+
+  // find that deletes (directly or via rm) starting from a dangerous root
+  if (baseCommand === "find") {
+    const deletes =
+      args.includes("-delete") ||
+      (args.some((arg) => arg === "-exec" || arg === "-execdir") &&
+        args.includes("rm"));
+    const firstFlag = args.findIndex((arg) => arg.startsWith("-"));
+    const roots = firstFlag === -1 ? args : args.slice(0, firstFlag);
+    if (deletes && roots.some(isDangerousDeletionTarget)) {
+      return true;
+    }
+  }
+
+  // Disk and filesystem wiping
+  if (baseCommand === "wipefs" || baseCommand === "blkdiscard") {
+    return true;
+  }
+  if (baseCommand === "shred" || baseCommand === "truncate") {
+    if (
+      args.some(
+        (arg) => arg.startsWith("/dev/") || isDangerousDeletionTarget(arg),
+      )
+    ) {
       return true;
     }
   }
@@ -493,7 +533,15 @@ function isCriticalCommand(baseCommand: string, args: string[]): boolean {
   }
 
   // Privilege escalation
-  const privEscCommands = ["sudo", "su", "doas", "runas", "gsudo", "psexec"];
+  const privEscCommands = [
+    "sudo",
+    "su",
+    "doas",
+    "pkexec",
+    "runas",
+    "gsudo",
+    "psexec",
+  ];
   if (privEscCommands.includes(baseCommand)) {
     return true;
   }
