@@ -19,52 +19,75 @@ export interface PermissionsYamlConfig {
 }
 
 /**
+ * Thrown when permissions.yaml exists but cannot be read or parsed.
+ * Callers must fail closed: an unreadable policy file is not the same as
+ * having no policy file.
+ */
+export class InvalidPermissionsYamlError extends Error {
+  constructor(reason: string) {
+    super(`Invalid ${PERMISSIONS_YAML_PATH}: ${reason}`);
+    this.name = "InvalidPermissionsYamlError";
+  }
+}
+
+const VALID_KEYS = ["allow", "ask", "exclude"] as const;
+
+/**
  * Loads permissions from ~/.aivenue/permissions.yaml
- * Returns null if file doesn't exist or can't be parsed
+ * Returns null if the file doesn't exist.
+ * Throws InvalidPermissionsYamlError if it exists but can't be read or parsed.
  */
 export function loadPermissionsYaml(): PermissionsYamlConfig | null {
-  try {
-    if (!fs.existsSync(PERMISSIONS_YAML_PATH)) {
-      logger.debug("Permissions YAML file does not exist", {
-        path: PERMISSIONS_YAML_PATH,
-      });
-      return null;
-    }
-
-    const content = fs.readFileSync(PERMISSIONS_YAML_PATH, "utf-8");
-    const parsed = YAML.parse(content) as PermissionsYamlConfig;
-
-    // Validate the structure
-    if (parsed && typeof parsed === "object") {
-      const validKeys = ["allow", "ask", "exclude"];
-      const hasValidStructure = Object.keys(parsed).every(
-        (key) =>
-          validKeys.includes(key) &&
-          (!parsed[key as keyof PermissionsYamlConfig] ||
-            Array.isArray(parsed[key as keyof PermissionsYamlConfig])),
-      );
-
-      if (hasValidStructure) {
-        logger.debug("Loaded permissions from YAML", {
-          allow: parsed.allow?.length || 0,
-          ask: parsed.ask?.length || 0,
-          exclude: parsed.exclude?.length || 0,
-        });
-        return parsed;
-      }
-    }
-
-    logger.warn("Invalid permissions YAML structure", {
-      path: PERMISSIONS_YAML_PATH,
-    });
-    return null;
-  } catch (error) {
-    logger.error("Failed to load permissions YAML", {
-      error,
+  if (!fs.existsSync(PERMISSIONS_YAML_PATH)) {
+    logger.debug("Permissions YAML file does not exist", {
       path: PERMISSIONS_YAML_PATH,
     });
     return null;
   }
+
+  let parsed: unknown;
+  try {
+    parsed = YAML.parse(fs.readFileSync(PERMISSIONS_YAML_PATH, "utf-8"));
+  } catch (error) {
+    throw new InvalidPermissionsYamlError(
+      error instanceof Error ? error.message : String(error),
+    );
+  }
+
+  // An empty file (or one with only comments) is an empty policy
+  if (parsed === null || parsed === undefined) {
+    return {};
+  }
+
+  if (typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new InvalidPermissionsYamlError(
+      "expected a mapping with allow/ask/exclude keys",
+    );
+  }
+
+  for (const [key, value] of Object.entries(parsed)) {
+    if (!(VALID_KEYS as readonly string[]).includes(key)) {
+      throw new InvalidPermissionsYamlError(
+        `unknown key "${key}" (expected one of ${VALID_KEYS.join(", ")})`,
+      );
+    }
+    const isStringList =
+      value === null ||
+      (Array.isArray(value) && value.every((v) => typeof v === "string"));
+    if (!isStringList) {
+      throw new InvalidPermissionsYamlError(
+        `"${key}" must be a list of strings`,
+      );
+    }
+  }
+
+  const config = parsed as PermissionsYamlConfig;
+  logger.debug("Loaded permissions from YAML", {
+    allow: config.allow?.length || 0,
+    ask: config.ask?.length || 0,
+    exclude: config.exclude?.length || 0,
+  });
+  return config;
 }
 
 /**

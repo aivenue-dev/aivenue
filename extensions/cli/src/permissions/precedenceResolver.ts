@@ -1,5 +1,8 @@
 import { getDefaultToolPolicies } from "./defaultPolicies.js";
+import { logger } from "../util/logger.js";
+
 import {
+  InvalidPermissionsYamlError,
   loadPermissionsYaml,
   yamlConfigToPolicies,
 } from "./permissionsYamlLoader.js";
@@ -43,10 +46,24 @@ export function resolvePermissionPrecedence(
 
   // Layer 2: Personal settings from ~/.aivenue/permissions.yaml
   if (sources.personalSettings !== false) {
-    const yamlConfig = loadPermissionsYaml();
-    if (yamlConfig) {
-      const yamlPolicies = yamlConfigToPolicies(yamlConfig);
-      policies.push(...yamlPolicies);
+    try {
+      const yamlConfig = loadPermissionsYaml();
+      if (yamlConfig) {
+        policies.push(...yamlConfigToPolicies(yamlConfig));
+      }
+    } catch (error) {
+      if (!(error instanceof InvalidPermissionsYamlError)) {
+        throw error;
+      }
+      // Fail closed: the user's rules can't be read, so require confirmation
+      // for every tool rather than falling through to the (possibly
+      // permissive) defaults. In headless mode "ask" means "deny".
+      logger.error(
+        "Could not load permissions.yaml; every tool now requires confirmation until it is fixed",
+        error,
+      );
+      policies.push({ tool: "*", permission: "ask" });
+      return policies;
     }
   }
 

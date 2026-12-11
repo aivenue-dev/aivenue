@@ -18,6 +18,7 @@ export {
 export type { PermissionRequestResult } from "./permissionManager.js";
 export {
   ensurePermissionsYamlExists,
+  InvalidPermissionsYamlError,
   loadPermissionsYaml,
   PERMISSIONS_YAML_PATH,
   yamlConfigToPolicies,
