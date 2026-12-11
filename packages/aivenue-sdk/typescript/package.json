@@ -13,6 +13,7 @@
   "author": "Continue Dev, Inc.",
   "license": "Apache-2.0",
   "dependencies": {
+    "@aivenue/config-yaml": "file:../../config-yaml",
     "openai": "^4.104.0"
   },
   "devDependencies": {

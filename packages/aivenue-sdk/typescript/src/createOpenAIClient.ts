@@ -1,7 +1,4 @@
-import {
-  AssistantUnrolled,
-  AivenueProperties,
-} from "@aivenue/config-yaml";
+import { AssistantUnrolled } from "@aivenue/config-yaml";
 import fetch, { Response } from "node-fetch";
 import OpenAI from "openai";
 
@@ -80,9 +77,13 @@ export function createOpenAIClient({
             );
           }
 
-          const aivenueProperties: AivenueProperties = {
-            apiKeyLocation: modelConfig.apiKeyLocation,
-            envSecretLocations: modelConfig.envSecretLocations,
+          const { apiKeyLocation, envSecretLocations } = modelConfig as {
+            apiKeyLocation?: string;
+            envSecretLocations?: Record<string, string>;
+          };
+          const aivenueProperties = {
+            apiKeyLocation,
+            envSecretLocations,
             orgScopeId: organizationId ?? null,
           };
 
