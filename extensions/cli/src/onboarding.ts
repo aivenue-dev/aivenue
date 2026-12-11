@@ -17,6 +17,12 @@ import { updateAnthropicModelInYaml } from "./util/yamlConfigUpdater.js";
 
 const CONFIG_PATH = path.join(env.aivenueHome, "config.yaml");
 
+/**
+ * Written to config.yaml when the key comes from the environment, so the raw
+ * key is never persisted to disk. It is resolved from process.env at load time.
+ */
+export const ANTHROPIC_API_KEY_SECRET_REF = "${{ secrets.ANTHROPIC_API_KEY }}";
+
 export async function checkHasAcceptableModel(
   configPath: string,
 ): Promise<boolean> {
@@ -76,7 +82,7 @@ export async function runOnboardingFlow(
     // In test/CI environment, check for ANTHROPIC_API_KEY first
     if (process.env.ANTHROPIC_API_KEY) {
       console.log(chalk.blue("✓ Using ANTHROPIC_API_KEY from environment"));
-      await createOrUpdateConfig(process.env.ANTHROPIC_API_KEY);
+      await createOrUpdateConfig(ANTHROPIC_API_KEY_SECRET_REF);
       console.log(chalk.gray(`  Config saved to: ${CONFIG_PATH}`));
       return false;
     }

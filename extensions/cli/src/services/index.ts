@@ -82,12 +82,14 @@ export async function initializeServices(initOptions: ServiceInitOptions = {}) {
     !commandOptions.config &&
     process.env.ANTHROPIC_API_KEY
   ) {
-    const { createOrUpdateConfig } = await import("../onboarding.js");
+    const { createOrUpdateConfig, ANTHROPIC_API_KEY_SECRET_REF } = await import(
+      "../onboarding.js"
+    );
     const { env } = await import("../env.js");
     const path = await import("path");
 
     const CONFIG_PATH = path.join(env.aivenueHome, "config.yaml");
-    await createOrUpdateConfig(process.env.ANTHROPIC_API_KEY);
+    await createOrUpdateConfig(ANTHROPIC_API_KEY_SECRET_REF);
 
     // Update options to use the created config
     commandOptions.config = CONFIG_PATH;
