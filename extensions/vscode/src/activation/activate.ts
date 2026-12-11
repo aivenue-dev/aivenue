@@ -48,20 +48,24 @@ export async function activateExtension(context: vscode.ExtensionContext) {
     "config-yaml-schema.json",
   ).toString();
 
-  try {
-    await yamlConfig.update(
-      "schemas",
-      {
-        ...yamlSchemas,
-        [newPath]: [yamlMatcher],
-      },
-      vscode.ConfigurationTarget.Global,
+  // yaml.schemas exists only when a YAML extension (e.g. Red Hat's) is installed
+  if (yamlConfig.inspect("schemas")?.defaultValue === undefined) {
+    console.info(
+      "No YAML extension installed, so config.yaml is not schema-checked",
     );
-  } catch (error) {
-    console.error(
-      "Failed to register Aivenue config.yaml schema, most likely, YAML extension is not installed",
-      error,
-    );
+  } else {
+    try {
+      await yamlConfig.update(
+        "schemas",
+        {
+          ...yamlSchemas,
+          [newPath]: [yamlMatcher],
+        },
+        vscode.ConfigurationTarget.Global,
+      );
+    } catch (error) {
+      console.error("Failed to register Aivenue config.yaml schema", error);
+    }
   }
 
   const api = new VsCodeAivenueApi(vscodeExtension);

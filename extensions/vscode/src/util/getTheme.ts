@@ -167,6 +167,8 @@ export function getTheme() {
       string,
       any
     > = convertTheme(parsed);
+    // Themes defined only by token colors (e.g. a .tmTheme) have no colors map
+    convertedTheme.colors ??= {};
 
     convertedTheme.base = (
       ["vs", "hc-black"].includes(convertedTheme.base)

@@ -235,10 +235,8 @@ export class InlineTipManager {
   }
 
   private createSvgTooltipDecoration() {
-    var backgroundColour = "#333333";
-    if (this.theme) {
-      backgroundColour = this.theme.colors["editor.background"];
-    }
+    const backgroundColour =
+      this.theme?.colors["editor.background"] ?? "#333333";
     return vscode.window.createTextEditorDecorationType({
       after: {
         contentIconPath: this.svgTooltip,

@@ -24,7 +24,8 @@ export function activate(context: vscode.ExtensionContext) {
       )
       .then((selection) => {
         if (selection === "View Logs") {
-          vscode.commands.executeCommand("aivenue.viewLogs");
+          // Not aivenue.viewLogs: activation failed, so it was never registered
+          vscode.commands.executeCommand("workbench.action.toggleDevTools");
         } else if (selection === "Retry") {
           // Reload VS Code window
           vscode.commands.executeCommand("workbench.action.reloadWindow");
