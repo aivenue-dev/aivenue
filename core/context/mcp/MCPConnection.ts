@@ -71,7 +71,7 @@ class MCPConnection {
   public tools: MCPTool[] = [];
   public resources: MCPResource[] = [];
   public resourceTemplates: MCPResourceTemplate[] = [];
-  private transport: Transport;
+  private transport: Transport | undefined;
   private connectionPromise: Promise<unknown> | null = null;
   private stdioOutput: { stdout: string; stderr: string } = {
     stdout: "",
@@ -82,9 +82,6 @@ class MCPConnection {
     public options: InternalMcpOptions,
     public extras?: MCPExtras,
   ) {
-    // Don't construct transport in constructor to avoid blocking
-    this.transport = {} as Transport; // Will be set in connectClient
-
     this.client = new Client(
       {
         name: "aivenue-client",
@@ -101,8 +98,18 @@ class MCPConnection {
   async disconnect(disable = false) {
     this.abortController.abort();
     await this.client.close();
-    await this.transport.close();
+    await this.closeTransport();
     this.status = disable ? "disabled" : "not-connected";
+  }
+
+  private async closeTransport() {
+    const transport = this.transport;
+    this.transport = undefined;
+    try {
+      await transport?.close();
+    } catch (e) {
+      console.warn(`Error closing MCP transport for ${this.options.name}`, e);
+    }
   }
 
   getStatus(): MCPServerStatus {
@@ -186,15 +193,27 @@ Org-level secrets can only be used for MCP by Background Agents (https://docs.ai
       );
     }
 
+    // A stdio transport spawns the server process: one left behind by an
+    // unfinished handshake has to be closed, or the process stays running.
+    let handshakeDone = false;
+    const abandonHandshake = () => {
+      if (!handshakeDone) {
+        handshakeDone = true;
+        void this.closeTransport();
+      }
+    };
+
     this.connectionPromise = Promise.race([
       // If aborted by a refresh or other, cancel and don't do anything
       new Promise((resolve) => {
         externalSignal.addEventListener("abort", () => {
+          abandonHandshake();
           resolve(undefined);
         });
       }),
       new Promise((resolve) => {
         this.abortController.signal.addEventListener("abort", () => {
+          abandonHandshake();
           resolve(undefined);
         });
       }),
@@ -219,8 +238,8 @@ Org-level secrets can only be used for MCP by Background Agents (https://docs.ai
                   this.options,
                 );
                 try {
-                  await this.client.connect(transport, {});
                   this.transport = transport;
+                  await this.client.connect(transport, {});
                 } catch (error) {
                   // Allow the case where for whatever reason is already connected
                   if (
@@ -230,8 +249,8 @@ Org-level secrets can only be used for MCP by Background Agents (https://docs.ai
                     )
                   ) {
                     await this.client.close();
-                    await this.client.connect(transport);
                     this.transport = transport;
+                    await this.client.connect(transport);
                   } else {
                     throw error;
                   }
@@ -240,18 +259,18 @@ Org-level secrets can only be used for MCP by Background Agents (https://docs.ai
                 // SSE/HTTP: if type isn't explicit: try http and fall back to sse
                 if (this.options.type === "sse") {
                   const transport = this.constructSseTransport(this.options);
-                  await this.client.connect(transport, {});
                   this.transport = transport;
+                  await this.client.connect(transport, {});
                 } else if (this.options.type === "streamable-http") {
                   const transport = this.constructHttpTransport(this.options);
-                  await this.client.connect(transport, {});
                   this.transport = transport;
+                  await this.client.connect(transport, {});
                 } else if (this.options.type === "websocket") {
                   const transport = this.constructWebsocketTransport(
                     this.options,
                   );
-                  await this.client.connect(transport, {});
                   this.transport = transport;
+                  await this.client.connect(transport, {});
                 } else if (this.options.type) {
                   throw new Error(
                     `Unsupported transport type: ${this.options.type}`,
@@ -262,16 +281,17 @@ Org-level secrets can only be used for MCP by Background Agents (https://docs.ai
                       ...this.options,
                       type: "streamable-http",
                     });
-                    await this.client.connect(transport, {});
                     this.transport = transport;
+                    await this.client.connect(transport, {});
                   } catch (e) {
+                    await this.closeTransport();
                     try {
                       const transport = this.constructSseTransport({
                         ...this.options,
                         type: "sse",
                       });
-                      await this.client.connect(transport, {});
                       this.transport = transport;
+                      await this.client.connect(transport, {});
                     } catch (e) {
                       throw new Error(
                         `MCP config with URL and no type specified failed both SSE and HTTP connection: ${e instanceof Error ? e.message : String(e)}`,
@@ -356,10 +376,12 @@ Org-level secrets can only be used for MCP by Background Agents (https://docs.ai
                 }
               }
 
+              handshakeDone = true;
               this.status = "connected";
             })(),
           ]);
         } catch (error) {
+          abandonHandshake();
           // Otherwise it's a connection error
           let errorMessage = `Failed to connect to "${this.options.name}"\n`;
           if (error instanceof Error) {
