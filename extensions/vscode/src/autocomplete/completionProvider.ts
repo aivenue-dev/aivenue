@@ -37,6 +37,19 @@ interface VsCodeCompletionInput {
   context: vscode.InlineCompletionContext;
 }
 
+/**
+ * Input boxes that are text documents but not code: the SCM commit box,
+ * comment inputs and chat inputs (VS Code's own and other extensions').
+ * Autocomplete there makes no sense and still costs a model request.
+ */
+const NON_EDITOR_INPUT_SCHEMES = new Set([
+  "vscode-scm",
+  "comment",
+  "chatSessionInput",
+  "sessions-chat",
+  "vscode-chat-editor",
+]);
+
 export class AivenueCompletionProvider
   implements vscode.InlineCompletionItemProvider
 {
@@ -183,7 +196,7 @@ export class AivenueCompletionProvider
       return null;
     }
 
-    if (document.uri.scheme === "vscode-scm") {
+    if (NON_EDITOR_INPUT_SCHEMES.has(document.uri.scheme)) {
       return null;
     }
 

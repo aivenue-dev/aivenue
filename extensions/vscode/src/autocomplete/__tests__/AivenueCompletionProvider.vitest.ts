@@ -104,6 +104,29 @@ describe("AivenueCompletionProvider with inline suggestions turned off", () => {
   });
 });
 
+describe("AivenueCompletionProvider in chat inputs", () => {
+  it("doesn't complete in the Copilot chat input", async () => {
+    const document = createDocument();
+    (document as any).uri = {
+      scheme: "chatSessionInput",
+      toString: () => "chatSessionInput:input-0",
+    };
+    setActiveEditor(document);
+
+    const result = await buildProvider().provideInlineCompletionItems(
+      document,
+      createPosition(),
+      createContext(),
+      createToken(),
+    );
+
+    expect(result).toBeNull();
+    expect(
+      mockNextEditProvider.provideInlineCompletionItems,
+    ).not.toHaveBeenCalled();
+  });
+});
+
 describe("AivenueCompletionProvider triggering logic", () => {
   it("starts a new chain when none exists", async () => {
     const document = createDocument();
