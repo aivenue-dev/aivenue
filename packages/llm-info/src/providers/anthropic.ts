@@ -5,6 +5,36 @@ export const Anthropic: ModelProvider = {
   displayName: "Anthropic",
   models: [
     {
+      model: "claude-opus-5-5",
+      displayName: "Claude Opus 5.5",
+      contextLength: 1000000,
+      maxCompletionTokens: 128000,
+      description:
+        "Anthropic's current Opus model for long-running agentic coding and complex reasoning.",
+      regex: /claude-(?:5[.-]5-opus|opus-5[.-]5).*/i,
+      recommendedFor: ["chat"],
+    },
+    {
+      model: "claude-sonnet-5-5",
+      displayName: "Claude Sonnet 5.5",
+      contextLength: 1000000,
+      maxCompletionTokens: 128000,
+      description:
+        "Anthropic's current Sonnet model, balancing speed and capability for everyday coding and agent work.",
+      regex: /claude-(?:5[.-]5-sonnet|sonnet-5[.-]5).*/i,
+      recommendedFor: ["chat"],
+    },
+    {
+      model: "claude-haiku-5-5",
+      displayName: "Claude Haiku 5.5",
+      contextLength: 1000000,
+      maxCompletionTokens: 128000,
+      description:
+        "Anthropic's fast, low-cost model for quick responses and high-volume tasks.",
+      regex: /claude-(?:5[.-]5-haiku|haiku-5[.-]5).*/i,
+      recommendedFor: ["chat"],
+    },
+    {
       model: "claude-sonnet-4-6",
       displayName: "Claude Sonnet 4.6",
       contextLength: 200000,

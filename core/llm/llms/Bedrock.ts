@@ -22,9 +22,14 @@ import { ChatMessage, Chunk, LLMOptions, MessageContent } from "../../index.js";
 import { safeParseToolCallArgs } from "../../tools/parseArgs.js";
 import { renderChatMessage, stripImages } from "../../util/messageContent.js";
 import { parseDataUrl } from "../../util/url.js";
+import { DEFAULT_REASONING_TOKENS } from "../constants.js";
 import { BaseLLM } from "../index.js";
 import { PROVIDER_TOOL_SUPPORT } from "../toolSupport.js";
 import { getSecureID } from "../utils/getSecureID.js";
+import {
+  getAnthropicThinking,
+  usesAdaptiveThinking,
+} from "./anthropicModelSupport.js";
 
 interface ModelConfig {
   formatPayload: (text: string) => any;
@@ -315,6 +320,8 @@ class Bedrock extends BaseLLM {
     }
 
     const convertedMessages = this._convertMessages(messages, availableTools);
+    // Claude Opus 4.7 and later reject sampling parameters
+    const adaptive = usesAdaptiveThinking(options.model);
 
     return {
       modelId: options.model,
@@ -327,8 +334,8 @@ class Bedrock extends BaseLLM {
       messages: convertedMessages,
       inferenceConfig: {
         maxTokens: options.maxTokens,
-        temperature: options.temperature,
-        topP: options.topP,
+        temperature: adaptive ? undefined : options.temperature,
+        topP: adaptive ? undefined : options.topP,
         // TODO: The current approach selects the first 4 items from the list to comply with Bedrock's requirement
         // of having at most 4 stop sequences, as per the AWS documentation:
         // https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_InferenceConfiguration.html
@@ -342,12 +349,11 @@ class Bedrock extends BaseLLM {
           .slice(0, 4),
       },
       additionalModelRequestFields: {
-        thinking: options.reasoning
-          ? {
-              type: "enabled",
-              budget_tokens: options.reasoningBudgetTokens,
-            }
-          : undefined,
+        thinking: getAnthropicThinking(
+          options.model,
+          options.reasoning,
+          options.reasoningBudgetTokens ?? DEFAULT_REASONING_TOKENS,
+        ),
         anthropic_beta: options.model.includes("claude")
           ? ["fine-grained-tool-streaming-2025-05-14"]
           : undefined,

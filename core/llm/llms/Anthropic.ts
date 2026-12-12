@@ -31,6 +31,11 @@ import { renderChatMessage, stripImages } from "../../util/messageContent.js";
 import { extractBase64FromDataUrl } from "../../util/url.js";
 import { DEFAULT_REASONING_TOKENS } from "../constants.js";
 import { BaseLLM } from "../index.js";
+import {
+  getAnthropicThinking,
+  rejectsForcedToolChoice,
+  usesAdaptiveThinking,
+} from "./anthropicModelSupport.js";
 
 class Anthropic extends BaseLLM {
   static providerName = "anthropic";
@@ -58,27 +63,30 @@ class Anthropic extends BaseLLM {
   public convertArgs(
     options: CompletionOptions,
   ): Omit<MessageCreateParams, "messages"> {
+    const adaptive = usesAdaptiveThinking(options.model);
     const finalOptions = {
-      top_k: options.topK,
-      top_p: options.topP,
-      temperature: options.temperature,
+      // Claude Opus 4.7 and later reject sampling parameters
+      top_k: adaptive ? undefined : options.topK,
+      top_p: adaptive ? undefined : options.topP,
+      temperature: adaptive ? undefined : options.temperature,
       max_tokens: options.maxTokens ?? 2048,
       model: options.model === "claude-2" ? "claude-2.1" : options.model,
       stop_sequences: options.stop?.filter((x) => x.trim() !== ""),
       stream: options.stream ?? true,
       tools: options.tools?.map(this.convertToolToAnthropicTool),
-      thinking: options.reasoning
-        ? {
-            type: "enabled" as const,
-            budget_tokens:
-              options.reasoningBudgetTokens ?? DEFAULT_REASONING_TOKENS,
-          }
-        : undefined,
+      // The SDK types predate adaptive thinking
+      thinking: getAnthropicThinking(
+        options.model,
+        options.reasoning,
+        options.reasoningBudgetTokens ?? DEFAULT_REASONING_TOKENS,
+      ) as MessageCreateParams["thinking"],
       tool_choice: options.toolChoice
-        ? {
-            type: "tool" as const,
-            name: options.toolChoice.function.name,
-          }
+        ? rejectsForcedToolChoice(options.model)
+          ? { type: "auto" as const }
+          : {
+              type: "tool" as const,
+              name: options.toolChoice.function.name,
+            }
         : undefined,
     };
 
