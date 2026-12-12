@@ -98,14 +98,6 @@ class IdeProtocolClient(
                         respond(settings)
                     }
 
-                    "getControlPlaneSessionInfo" -> {
-                        respond(null)
-                    }
-
-                    "logoutOfControlPlane" -> {
-                        respond(null)
-                    }
-
                     "getIdeInfo" -> {
                         val ideInfo = ide.getIdeInfo()
                         respond(ideInfo)

@@ -38,8 +38,8 @@ export class ConfigYamlDocumentLinkProvider
           continue; // Skip empty slugs
         }
 
-        if (/^(https?:\/\/|file:\/\/)/.test(slug)) {
-          // VS Code already handles external links, so skip them
+        if (!slug.startsWith("./") && !slug.startsWith("../")) {
+          // Only local block files can be linked; VS Code handles URLs itself
           continue;
         }
         const startPos = line.text.indexOf(slug);
@@ -50,15 +50,9 @@ export class ConfigYamlDocumentLinkProvider
           startPos + slug.length,
         );
 
-        let linkUri: vscode.Uri;
-        if (slug.startsWith("./") || slug.startsWith("../")) {
-          const currentFilePath = document.uri.fsPath;
-          const parentPath = path.dirname(currentFilePath);
-          const resolvedPath = path.resolve(parentPath, slug);
-          linkUri = vscode.Uri.file(resolvedPath);
-        } else {
-          linkUri = vscode.Uri.parse(`https://aivenue.dev/${slug}`);
-        }
+        const linkUri = vscode.Uri.file(
+          path.resolve(path.dirname(document.uri.fsPath), slug),
+        );
 
         const link = new vscode.DocumentLink(range, linkUri);
         links.push(link);
