@@ -1,4 +1,4 @@
-import { AssistantConfig } from "@aivenue/sdk";
+import type { AssistantUnrolled as AssistantConfig } from "@aivenue/config-yaml";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MCPService } from "./MCPService.js";

@@ -74,7 +74,6 @@ async function runReviewInWorker(
           diffContext,
           options: {
             config: options.config,
-            org: options.org,
             rule: options.rule,
             verbose: options.verbose,
           },

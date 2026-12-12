@@ -1,8 +1,12 @@
 import { vi } from "vitest";
 
+import { writeLocalTestConfig } from "../test-helpers/localConfig.js";
+
 import { MCPService } from "./MCPService.js";
 
 import { initializeServices, services } from "./index.js";
+
+writeLocalTestConfig();
 
 describe("initializeServices", () => {
   describe("mode conversion", () => {

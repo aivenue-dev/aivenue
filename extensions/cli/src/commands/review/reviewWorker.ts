@@ -30,7 +30,6 @@ export interface WorkerConfig {
   /** CLI options passed through */
   options: {
     config?: string;
-    org?: string;
     rule?: string[];
     verbose?: boolean;
   };
@@ -120,7 +119,6 @@ export async function runReviewWorker(): Promise<void> {
       await initializeServices({
         options: {
           config: config.options.config,
-          org: config.options.org,
           rule: config.options.rule,
         },
         headless: true,

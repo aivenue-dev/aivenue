@@ -17,7 +17,6 @@ interface StartTUIChatOptions {
   resume?: boolean;
   fork?: string;
   config?: string;
-  org?: string;
   rule?: string[];
   prompt?: string[];
   toolPermissionOverrides?: {
@@ -37,7 +36,6 @@ export async function startTUIChat(
     resume,
     fork,
     config,
-    org,
     rule,
     prompt,
     toolPermissionOverrides,
@@ -65,7 +63,7 @@ export async function startTUIChat(
   // Initialize services only if not already done (skipOnboarding means already initialized)
   if (!skipOnboarding) {
     await initializeServices({
-      options: { config, org, rule, prompt },
+      options: { config, rule, prompt },
       headless: false,
       toolPermissionOverrides,
     });

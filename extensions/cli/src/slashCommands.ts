@@ -1,6 +1,6 @@
 import fs from "fs";
 
-import { type AssistantConfig } from "@aivenue/sdk";
+import type { AssistantUnrolled as AssistantConfig } from "@aivenue/config-yaml";
 import chalk from "chalk";
 import type { Session } from "core/index.js";
 import historyManager from "core/util/history.js";
@@ -281,9 +281,6 @@ const commandHandlers: Record<string, CommandHandler> = {
   rename: handleTitle,
   init: (args, assistant) => {
     return handleInit(args, assistant);
-  },
-  update: () => {
-    return { openUpdateSelector: true };
   },
   jobs: handleJobs,
   skills: () => handleSkills(),

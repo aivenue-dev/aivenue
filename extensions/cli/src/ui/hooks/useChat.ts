@@ -56,7 +56,6 @@ export function useChat({
   additionalPrompts,
   onShowConfigSelector,
   onShowModelSelector,
-  onShowUpdateSelector,
   onShowMCPSelector,
   onShowSessionSelector,
   onShowJobsSelector,
@@ -450,7 +449,6 @@ export function useChat({
       onShowMCPSelector,
       onShowSessionSelector,
       onShowJobsSelector,
-      onShowUpdateSelector,
       onShowExportSelector,
       onClear,
     });

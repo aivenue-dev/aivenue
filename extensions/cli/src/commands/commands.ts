@@ -1,4 +1,4 @@
-import { type AssistantConfig } from "@aivenue/sdk";
+import type { AssistantUnrolled as AssistantConfig } from "@aivenue/config-yaml";
 
 import {
   getSkillSlashCommandName,
@@ -31,11 +31,6 @@ export const SYSTEM_SLASH_COMMANDS: SystemCommand[] = [
   {
     name: "clear",
     description: "Clear the chat history",
-    category: "system",
-  },
-  {
-    name: "update",
-    description: "Update the Aivenue CLI",
     category: "system",
   },
   {

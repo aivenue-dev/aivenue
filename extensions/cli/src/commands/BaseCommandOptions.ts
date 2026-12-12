@@ -5,8 +5,6 @@
 export interface BaseCommandOptions {
   /** Path to configuration file (--config) */
   config?: string;
-  /** Organization slug to use for this session (--org) */
-  org?: string;
   /** Array of rule specifications (--rule) */
   rule?: string[];
   /** Array of MCP server slugs from the hub (--mcp) */
@@ -23,8 +21,6 @@ export interface BaseCommandOptions {
   exclude?: string[];
   /** Agent file slug from the hub (--agent) */
   agent?: string;
-  /** Enable beta UploadArtifact tool */
-  betaUploadArtifactTool?: boolean;
   /** Enable beta Subagent tool */
   betaSubagentTool?: boolean;
 }

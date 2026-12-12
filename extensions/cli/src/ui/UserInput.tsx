@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 
-import { type AssistantConfig } from "@aivenue/sdk";
+import type { AssistantUnrolled as AssistantConfig } from "@aivenue/config-yaml";
 import { Box, Text, useApp, useInput, useStdin } from "ink";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 

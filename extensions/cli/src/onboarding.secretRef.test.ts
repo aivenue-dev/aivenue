@@ -47,7 +47,7 @@ describe("ANTHROPIC_API_KEY from the environment (#13528)", () => {
         currentUserSlug: "",
         alwaysUseProxy: false,
         renderSecrets: true,
-        platformClient: new CLIPlatformClient(null, {} as any),
+        platformClient: new CLIPlatformClient(),
       },
     );
 

@@ -4,7 +4,6 @@ import {
   mergeUnrolledAssistants,
   PackageIdentifier,
 } from "@aivenue/config-yaml";
-import { DefaultApiInterface } from "@aivenue/sdk/dist/api/dist/index.js";
 
 import { isStringRule } from "src/hubLoader.js";
 import { loadMarkdownRulesWithMetadata } from "src/systemMessage.js";
@@ -12,10 +11,7 @@ import { getErrorString } from "src/util/error.js";
 
 import { AuthConfig, loadAuthConfig } from "../auth/workos.js";
 import { BaseCommandOptions } from "../commands/BaseCommandOptions.js";
-import {
-  loadConfiguration,
-  unrollPackageIdentifiersAsConfigYaml,
-} from "../configLoader.js";
+import { loadConfiguration } from "../configLoader.js";
 import { logger } from "../util/logger.js";
 
 import { BaseService, ServiceWithDependencies } from "./BaseService.js";
@@ -23,24 +19,13 @@ import { serviceContainer } from "./ServiceContainer.js";
 import { ToolPermissionServiceState } from "./ToolPermissionService.js";
 import {
   AgentFileServiceState,
-  ApiClientServiceState,
   ConfigServiceState,
   SERVICE_NAMES,
 } from "./types.js";
 
-const DEFAULT_MODEL_IDENTIFIER: PackageIdentifier = {
-  uriType: "slug",
-  fullSlug: {
-    ownerSlug: "anthropic",
-    packageSlug: "claude-sonnet-4-6",
-    versionSlug: "1.0.0",
-  },
-};
-
 interface ConfigServiceInit {
   authConfig: AuthConfig;
   configPath: string | undefined;
-  apiClient: DefaultApiInterface;
   agentFileState: AgentFileServiceState;
   injectedConfigOptions?: BaseCommandOptions;
   isHeadless?: boolean;
@@ -66,7 +51,6 @@ export class ConfigService
   getDependencies(): string[] {
     return [
       SERVICE_NAMES.AUTH,
-      SERVICE_NAMES.API_CLIENT,
       SERVICE_NAMES.AGENT_FILE,
     ];
   }
@@ -212,40 +196,14 @@ export class ConfigService
     return value.startsWith("http://") || value.startsWith("https://");
   }
 
-  async addDefaultChatModelIfNone(
-    config: AssistantUnrolled,
-    apiClient: DefaultApiInterface,
-    authConfig: AuthConfig | undefined,
-    isHeadless?: boolean,
-  ): Promise<AssistantUnrolled> {
+  private requireChatModel(config: AssistantUnrolled): AssistantUnrolled {
     const hasChatModel = !!config.models?.find(
       (m) => !!m && (!m.roles || m.roles.includes("chat")),
     );
     if (!hasChatModel) {
-      try {
-        const modelConfig = await unrollPackageIdentifiersAsConfigYaml(
-          [DEFAULT_MODEL_IDENTIFIER],
-          null,
-          null,
-          apiClient,
-        );
-        const defaultModel = modelConfig?.models?.[0];
-        if (!defaultModel) {
-          throw new Error("Loaded default model contained no model block");
-        }
-        config.models = [...(config.models || []), defaultModel];
-      } catch (e) {
-        if (isHeadless) {
-          throw new Error(
-            "No model specified in headless mode (and failed to load default model)",
-          );
-        } else {
-          logger.error(
-            "Failed to load default model with no model specified",
-            e,
-          );
-        }
-      }
+      throw new Error(
+        "No chat model configured. Add a model to your config.yaml (Anthropic, OpenAI, xAI, a local Ollama or LM Studio, or any OpenAI-compatible endpoint with apiBase and apiKey).",
+      );
     }
     return config;
   }
@@ -253,13 +211,8 @@ export class ConfigService
   private async loadConfig(
     init: ConfigServiceInit,
   ): Promise<ConfigServiceState> {
-    const {
-      authConfig,
-      configPath,
-      apiClient,
-      injectedConfigOptions,
-      agentFileState,
-    } = init;
+    const { authConfig, configPath, injectedConfigOptions, agentFileState } =
+      init;
     const { injected, additional } = this.getAdditionalBlocksFromOptions(
       injectedConfigOptions,
       agentFileState,
@@ -268,7 +221,6 @@ export class ConfigService
     const result = await loadConfiguration(
       authConfig,
       configPath,
-      apiClient,
       injected,
       init.isHeadless,
     );
@@ -287,12 +239,7 @@ export class ConfigService
       merged.rules = [...(merged.rules ?? []), ...newRules];
     }
 
-    const withModel = await this.addDefaultChatModelIfNone(
-      merged,
-      apiClient,
-      authConfig,
-      init.isHeadless,
-    );
+    const withModel = this.requireChatModel(merged);
 
     // Config URI persistence is now handled by the streamlined loader
     logger.debug("ConfigService initialized successfully");
@@ -370,15 +317,7 @@ export class ConfigService
     });
 
     try {
-      // Get current auth and API client state needed for config loading
       const authConfig = loadAuthConfig();
-      const { apiClient } = await serviceContainer.get<ApiClientServiceState>(
-        SERVICE_NAMES.API_CLIENT,
-      );
-
-      if (!apiClient) {
-        throw new Error("API client not available");
-      }
 
       const agentFileState = await serviceContainer.get<AgentFileServiceState>(
         SERVICE_NAMES.AGENT_FILE,
@@ -391,7 +330,6 @@ export class ConfigService
 
       const result = await this.loadConfig({
         agentFileState,
-        apiClient,
         authConfig,
         configPath: newConfigPath,
         injectedConfigOptions: {},

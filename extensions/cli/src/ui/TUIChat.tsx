@@ -11,7 +11,6 @@ import { ToolPermissionServiceState } from "src/services/ToolPermissionService.j
 
 import { useServices } from "../hooks/useService.js";
 import {
-  ApiClientServiceState,
   AuthServiceState,
   ConfigServiceState,
   MCPServiceState,
@@ -92,7 +91,6 @@ function useTUIChatServices(remoteUrl?: string) {
     config: ConfigServiceState;
     model: ModelServiceState;
     mcp: MCPServiceState;
-    apiClient: ApiClientServiceState;
     update: UpdateServiceState;
     toolPermissions: ToolPermissionServiceState;
   }>([
@@ -100,7 +98,6 @@ function useTUIChatServices(remoteUrl?: string) {
     "config",
     "model",
     "mcp",
-    "apiClient",
     "update",
     "toolPermissions",
   ]);
@@ -241,7 +238,6 @@ const TUIChat: React.FC<TUIChatProps> = ({
     onShowConfigSelector: () => navigateTo("config"),
     onShowModelSelector: () => navigateTo("model"),
     onShowMCPSelector: () => navigateTo("mcp"),
-    onShowUpdateSelector: () => navigateTo("update"),
     onShowSessionSelector: () => navigateTo("session"),
     onShowJobsSelector: () => navigateTo("jobs"),
     onShowExportSelector: () => navigateTo("export"),

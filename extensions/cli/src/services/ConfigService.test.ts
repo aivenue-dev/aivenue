@@ -1,7 +1,6 @@
 import {
   decodePackageIdentifier,
   mergeUnrolledAssistants,
-  ModelRole,
 } from "@aivenue/config-yaml";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
@@ -15,7 +14,6 @@ import { AgentFileServiceState, SERVICE_NAMES } from "./types.js";
 vi.mock("../auth/workos.js");
 vi.mock("../configLoader.js", () => ({
   loadConfiguration: vi.fn(),
-  unrollPackageIdentifiersAsConfigYaml: vi.fn(),
 }));
 vi.mock("../util/logger.js");
 vi.mock("./ServiceContainer.js");
@@ -23,13 +21,6 @@ vi.mock("@aivenue/config-yaml");
 vi.mock("src/systemMessage.js", () => ({
   loadMarkdownRulesWithMetadata: vi.fn().mockReturnValue([]),
 }));
-
-const defaultModel = {
-  provider: "anthropic",
-  name: "claude-sonnet-4.5",
-  model: "claude-3-5-sonnet-20241022",
-  roles: ["chat"] as ModelRole[],
-};
 
 describe("ConfigService", () => {
   let service: ConfigService;
@@ -45,7 +36,6 @@ describe("ConfigService", () => {
     ],
     systemMessage: "Test system message",
   } as any;
-  const mockApiClient = { get: vi.fn(), post: vi.fn() };
   const mockAgentFileState: AgentFileServiceState = {
     slug: null,
     agentFile: null,
@@ -68,14 +58,6 @@ describe("ConfigService", () => {
       },
     }));
 
-    // Mock the default model loading function
-    vi.mocked(
-      configLoader.unrollPackageIdentifiersAsConfigYaml,
-    ).mockResolvedValue({
-      name: "default-chat-model",
-      version: "1.0.0",
-      models: [defaultModel],
-    });
   });
 
   describe("State Management", () => {
@@ -88,7 +70,6 @@ describe("ConfigService", () => {
       const state = await service.doInitialize({
         authConfig: null,
         configPath: "/path/to/config.yaml",
-        apiClient: mockApiClient as any,
         agentFileState: mockAgentFileState,
       });
 
@@ -117,7 +98,6 @@ describe("ConfigService", () => {
       const state = await service.doInitialize({
         authConfig: null,
         configPath: undefined,
-        apiClient: mockApiClient as any,
         agentFileState: mockAgentFileState,
       });
 
@@ -143,7 +123,6 @@ describe("ConfigService", () => {
       const state = await service.doInitialize({
         authConfig: null,
         configPath: "/config.yaml",
-        apiClient: mockApiClient as any,
         agentFileState: mockAgentFileState,
         injectedConfigOptions: { rule: ["rule1", "rule2"] },
       });
@@ -174,7 +153,6 @@ describe("ConfigService", () => {
       await service.doInitialize({
         authConfig: null,
         configPath: "/old.yaml",
-        apiClient: mockApiClient as any,
         agentFileState: mockAgentFileState,
       });
 
@@ -189,7 +167,6 @@ describe("ConfigService", () => {
       const state = await service.switchConfig({
         authConfig: null,
         configPath: "/new.yaml",
-        apiClient: mockApiClient as any,
         agentFileState: mockAgentFileState,
       });
 
@@ -204,7 +181,6 @@ describe("ConfigService", () => {
       await service.doInitialize({
         authConfig: null,
         configPath: "/old.yaml",
-        apiClient: mockApiClient as any,
         agentFileState: mockAgentFileState,
       });
 
@@ -216,7 +192,6 @@ describe("ConfigService", () => {
         service.switchConfig({
           authConfig: null,
           configPath: "/bad.yaml",
-          apiClient: mockApiClient as any,
           agentFileState: mockAgentFileState,
         }),
       ).rejects.toThrow("Config not found");
@@ -233,7 +208,6 @@ describe("ConfigService", () => {
       await service.doInitialize({
         authConfig: null,
         configPath: "/config.yaml",
-        apiClient: mockApiClient as any,
         agentFileState: mockAgentFileState,
       });
 
@@ -247,7 +221,6 @@ describe("ConfigService", () => {
 
       const state = await service.reload({
         authConfig: null,
-        apiClient: mockApiClient as any,
         agentFileState: mockAgentFileState,
       });
 
@@ -266,14 +239,12 @@ describe("ConfigService", () => {
       await service.doInitialize({
         authConfig: null,
         configPath: undefined,
-        apiClient: mockApiClient as any,
         agentFileState: mockAgentFileState,
       });
 
       await expect(
         service.reload({
           authConfig: null,
-          apiClient: mockApiClient as any,
           agentFileState: mockAgentFileState,
         }),
       ).rejects.toThrow("No configuration path available for reload");
@@ -290,14 +261,12 @@ describe("ConfigService", () => {
       await service.doInitialize({
         authConfig: null,
         configPath: "/old.yaml",
-        apiClient: mockApiClient as any,
         agentFileState: mockAgentFileState,
       });
 
       // Mock service container
       vi.mocked(workos.loadAuthConfig).mockReturnValue(null);
       vi.mocked(serviceContainer.get)
-        .mockResolvedValueOnce({ apiClient: mockApiClient })
         .mockResolvedValueOnce(mockAgentFileState)
         .mockResolvedValueOnce({
           isHeadless: false,
@@ -329,23 +298,6 @@ describe("ConfigService", () => {
       );
     });
 
-    test("should handle missing API client", async () => {
-      await service.doInitialize({
-        authConfig: null,
-        configPath: "/old.yaml",
-        apiClient: mockApiClient as any,
-        agentFileState: mockAgentFileState,
-      });
-
-      vi.mocked(workos.loadAuthConfig).mockReturnValue(null);
-      vi.mocked(serviceContainer.get).mockResolvedValue({
-        apiClient: null,
-      });
-
-      await expect(service.updateConfigPath("/new.yaml")).rejects.toThrow(
-        "API client not available",
-      );
-    });
   });
 
   describe("getAdditionalBlocksFromOptions()", () => {
@@ -426,10 +378,9 @@ describe("ConfigService", () => {
   });
 
   describe("getDependencies()", () => {
-    test("should declare auth, apiClient, and agentFile dependencies", () => {
+    test("should declare auth and agentFile dependencies", () => {
       expect(service.getDependencies()).toEqual([
         SERVICE_NAMES.AUTH,
-        SERVICE_NAMES.API_CLIENT,
         SERVICE_NAMES.AGENT_FILE,
       ]);
     });
@@ -444,7 +395,6 @@ describe("ConfigService", () => {
       await service.doInitialize({
         authConfig: null,
         configPath: "/old.yaml",
-        apiClient: mockApiClient as any,
         agentFileState: mockAgentFileState,
       });
 
@@ -461,7 +411,6 @@ describe("ConfigService", () => {
       await service.switchConfig({
         authConfig: null,
         configPath: "/new.yaml",
-        apiClient: mockApiClient as any,
         agentFileState: mockAgentFileState,
       });
 
@@ -478,7 +427,6 @@ describe("ConfigService", () => {
       await service.doInitialize({
         authConfig: null,
         configPath: "/old.yaml",
-        apiClient: mockApiClient as any,
         agentFileState: mockAgentFileState,
       });
 
@@ -492,7 +440,6 @@ describe("ConfigService", () => {
         service.switchConfig({
           authConfig: null,
           configPath: "/bad.yaml",
-          apiClient: mockApiClient as any,
           agentFileState: mockAgentFileState,
         }),
       ).rejects.toThrow();
@@ -500,242 +447,44 @@ describe("ConfigService", () => {
     });
   });
 
-  describe("addDefaultChatModelIfNone()", () => {
-    test("should add default model when no chat models exist", async () => {
+  describe("chat model requirement", () => {
+    test("should fail with a setup hint when no chat model is configured", async () => {
       const config = {
-        name: "test-config",
-        version: "1.0.0",
-        models: [
-          {
-            name: "non-chat-model",
-            model: "test-model",
-            roles: ["embed", "rerank"], // No "chat" role
-          },
-        ],
+        ...mockConfig,
+        models: [{ name: "embedder", model: "m", roles: ["embed"] }],
       } as any;
-
-      // Mock the default model loading
-      vi.mocked(
-        configLoader.unrollPackageIdentifiersAsConfigYaml,
-      ).mockResolvedValue({
-        name: "default",
-        version: "1.0.0",
-        models: [defaultModel],
+      vi.mocked(configLoader.loadConfiguration).mockResolvedValue({
+        config,
+        source: { type: "cli-flag", path: "/c.yaml" } as any,
       });
-
-      const result = await service.addDefaultChatModelIfNone(
-        config,
-        mockApiClient as any,
-        null,
-      );
-
-      expect(
-        vi.mocked(configLoader.unrollPackageIdentifiersAsConfigYaml),
-      ).toHaveBeenCalledWith(
-        [
-          {
-            uriType: "slug",
-            fullSlug: {
-              ownerSlug: "anthropic",
-              packageSlug: "claude-sonnet-4-6",
-              versionSlug: "1.0.0",
-            },
-          },
-        ],
-        null,
-        null,
-        mockApiClient,
-      );
-
-      expect(result.models).toHaveLength(2);
-      expect(result.models![1]).toEqual(defaultModel);
-    });
-
-    test("should not add default model when chat model already exists", async () => {
-      const config = {
-        name: "test-config",
-        version: "1.0.0",
-        models: [
-          {
-            name: "existing-chat-model",
-            model: "gpt-4",
-            roles: ["chat"],
-          },
-        ],
-      } as any;
-
-      const result = await service.addDefaultChatModelIfNone(
-        config,
-        mockApiClient as any,
-        null,
-      );
-
-      // Should not call the unroll function since chat model exists
-      expect(
-        vi.mocked(configLoader.unrollPackageIdentifiersAsConfigYaml),
-      ).not.toHaveBeenCalled();
-      expect(result).toBe(config); // Should return unchanged config
-    });
-
-    test("should not add default model when model with no roles exists (defaults to chat)", async () => {
-      const config = {
-        name: "test-config",
-        version: "1.0.0",
-        models: [
-          {
-            name: "model-with-no-roles",
-            model: "gpt-4",
-            // No roles specified, defaults to including chat
-          },
-        ],
-      } as any;
-
-      const result = await service.addDefaultChatModelIfNone(
-        config,
-        mockApiClient as any,
-        null,
-      );
-
-      expect(
-        vi.mocked(configLoader.unrollPackageIdentifiersAsConfigYaml),
-      ).not.toHaveBeenCalled();
-      expect(result).toBe(config);
-    });
-
-    test("should handle empty models array by adding default model", async () => {
-      const config = {
-        name: "test-config",
-        version: "1.0.0",
-        models: [],
-      } as any;
-
-      vi.mocked(
-        configLoader.unrollPackageIdentifiersAsConfigYaml,
-      ).mockResolvedValue({
-        name: "default",
-        version: "1.0.0",
-        models: [defaultModel],
-      });
-
-      const result = await service.addDefaultChatModelIfNone(
-        config,
-        mockApiClient as any,
-        null,
-      );
-
-      expect(result.models).toHaveLength(1);
-      expect(result.models![0]).toEqual(defaultModel);
-    });
-
-    test("should handle undefined models by adding default model", async () => {
-      const config = {
-        name: "test-config",
-        version: "1.0.0",
-        // models is undefined
-      } as any;
-
-      vi.mocked(
-        configLoader.unrollPackageIdentifiersAsConfigYaml,
-      ).mockResolvedValue({
-        name: "default",
-        version: "1.0.0",
-        models: [defaultModel],
-      });
-
-      const result = await service.addDefaultChatModelIfNone(
-        config,
-        mockApiClient as any,
-        null,
-      );
-
-      expect(result.models).toHaveLength(1);
-      expect(result.models![0]).toEqual(defaultModel);
-    });
-
-    test("should throw error when default model fails to load", async () => {
-      const config = {
-        name: "test-config",
-        version: "1.0.0",
-        models: [],
-      } as any;
-
-      const error = new Error("Failed to load default model");
-      vi.mocked(
-        configLoader.unrollPackageIdentifiersAsConfigYaml,
-      ).mockRejectedValue(error);
+      vi.mocked(mergeUnrolledAssistants).mockReturnValue(config);
 
       await expect(
-        service.addDefaultChatModelIfNone(
-          config,
-          mockApiClient as any,
-          null,
-          true,
-        ),
-      ).rejects.toThrow(
-        "No model specified in headless mode (and failed to load default model)",
-      );
+        service.doInitialize({
+          authConfig: null,
+          configPath: "/c.yaml",
+          agentFileState: mockAgentFileState,
+        }),
+      ).rejects.toThrow("No chat model configured");
     });
 
-    test("should throw error when loaded default model is empty in headless", async () => {
+    test("should accept a model without explicit roles as a chat model", async () => {
       const config = {
-        name: "test-config",
-        version: "1.0.0",
-        models: [],
+        ...mockConfig,
+        models: [{ name: "local", provider: "ollama", model: "qwen" }],
       } as any;
-
-      // Mock empty model config
-      vi.mocked(
-        configLoader.unrollPackageIdentifiersAsConfigYaml,
-      ).mockResolvedValue({
-        name: "default",
-        version: "1.0.0",
-        models: [], // Empty models array
-      });
-
-      await expect(
-        service.addDefaultChatModelIfNone(
-          config,
-          mockApiClient as any,
-          null,
-          true,
-        ),
-      ).rejects.toThrow(
-        "No model specified in headless mode (and failed to load default model)",
-      );
-    });
-
-    test("should work with null access token", async () => {
-      const config = {
-        name: "test-config",
-        version: "1.0.0",
-        models: [],
-      } as any;
-
-      vi.mocked(
-        configLoader.unrollPackageIdentifiersAsConfigYaml,
-      ).mockResolvedValue({
-        name: "default",
-        version: "1.0.0",
-        models: [defaultModel],
-      });
-
-      const result = await service.addDefaultChatModelIfNone(
+      vi.mocked(configLoader.loadConfiguration).mockResolvedValue({
         config,
-        mockApiClient as any,
-        undefined, // No auth config
-      );
+        source: { type: "cli-flag", path: "/c.yaml" } as any,
+      });
+      vi.mocked(mergeUnrolledAssistants).mockReturnValue(config);
 
-      expect(
-        vi.mocked(configLoader.unrollPackageIdentifiersAsConfigYaml),
-      ).toHaveBeenCalledWith(
-        expect.any(Array),
-        null, // Should pass null for access token
-        null, // Should pass null for organization ID
-        mockApiClient,
-      );
-
-      expect(result.models).toHaveLength(1);
-      expect(result.models![0]).toEqual(defaultModel);
+      const state = await service.doInitialize({
+        authConfig: null,
+        configPath: "/c.yaml",
+        agentFileState: mockAgentFileState,
+      });
+      expect(state.config).toBe(config);
     });
   });
 

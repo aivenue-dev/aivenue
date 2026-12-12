@@ -1,5 +1,5 @@
 import { decodeFQSN, getTemplateVariables } from "@aivenue/config-yaml";
-import { type AssistantConfig } from "@aivenue/sdk";
+import type { AssistantUnrolled as AssistantConfig } from "@aivenue/config-yaml";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { coerceArgsToSchema } from "core/tools/parseArgs.js";
 

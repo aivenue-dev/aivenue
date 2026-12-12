@@ -4,39 +4,8 @@ import {
   constructLlmApi,
   LLMConfig,
 } from "@aivenue/openai-adapters";
-import {
-  Configuration,
-  DefaultApi,
-} from "@aivenue/sdk/dist/api/dist/index.js";
 
 import { AuthConfig } from "./auth/workos.js";
-import { env } from "./env.js";
-import { getUniqueId } from "./util/uniqueId.js";
-import { getVersion } from "./version.js";
-
-/**
- * Creates user-agent header value for CLI requests
- */
-function getUserAgent(): string {
-  const version = getVersion();
-  return `Aivenue-CLI/${version}`;
-}
-
-/**
- * Merges user-agent header into request options
- */
-function _mergeUserAgentIntoRequestOptions(
-  requestOptions: ModelConfig["requestOptions"],
-): ModelConfig["requestOptions"] {
-  return {
-    ...requestOptions,
-    headers: {
-      ...requestOptions?.headers,
-      "user-agent": getUserAgent(),
-      "x-continue-unique-id": getUniqueId(),
-    },
-  };
-}
 
 /**
  * Creates an LLM API instance from a ModelConfig and auth configuration
@@ -85,15 +54,4 @@ export function getLlmApi(
   }
 
   return [llmApi, model];
-}
-
-export function getApiClient(
-  accessToken: string | undefined | null,
-): DefaultApi {
-  return new DefaultApi(
-    new Configuration({
-      basePath: env.apiBase.replace(/\/$/, ""),
-      accessToken: accessToken ?? undefined,
-    }),
-  );
 }

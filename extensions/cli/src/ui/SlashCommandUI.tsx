@@ -1,4 +1,4 @@
-import { type AssistantConfig } from "@aivenue/sdk";
+import type { AssistantUnrolled as AssistantConfig } from "@aivenue/config-yaml";
 import { Box, Text } from "ink";
 import React, { useEffect, useState } from "react";
 

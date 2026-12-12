@@ -1,9 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { writeLocalTestConfig } from "../test-helpers/localConfig.js";
+
 import { serviceContainer } from "./ServiceContainer.js";
 import type { ToolPermissionServiceState } from "./ToolPermissionService.js";
 
 import { getServiceSync, initializeServices, SERVICE_NAMES } from "./index.js";
+
+writeLocalTestConfig();
 
 describe("Service Initialization", () => {
   beforeEach(() => {

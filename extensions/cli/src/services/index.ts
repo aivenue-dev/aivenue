@@ -1,14 +1,9 @@
 import { HookService } from "../hooks/HookService.js";
 import { initializeWithOnboarding } from "../onboarding.js";
-import {
-  setBetaSubagentToolEnabled,
-  setBetaUploadArtifactToolEnabled,
-} from "../tools/toolsConfig.js";
+import { setBetaSubagentToolEnabled } from "../tools/toolsConfig.js";
 import { logger } from "../util/logger.js";
 
 import { AgentFileService } from "./AgentFileService.js";
-import { ApiClientService } from "./ApiClientService.js";
-import { ArtifactUploadService } from "./ArtifactUploadService.js";
 import { AuthService } from "./AuthService.js";
 import { backgroundJobService } from "./BackgroundJobService.js";
 import { ChatHistoryService } from "./ChatHistoryService.js";
@@ -20,7 +15,6 @@ import { ModelService } from "./ModelService.js";
 import { quizService } from "./QuizService.js";
 import { ResourceMonitoringService } from "./ResourceMonitoringService.js";
 import { serviceContainer } from "./ServiceContainer.js";
-import { StorageSyncService } from "./StorageSyncService.js";
 import { SystemMessageService } from "./SystemMessageService.js";
 import {
   InitializeToolServiceOverrides,
@@ -28,7 +22,6 @@ import {
 } from "./ToolPermissionService.js";
 import {
   AgentFileServiceState,
-  ApiClientServiceState,
   AuthServiceState,
   ConfigServiceState,
   MCPServiceState,
@@ -41,17 +34,14 @@ import { UpdateService } from "./UpdateService.js";
 const authService = new AuthService();
 const configService = new ConfigService();
 const modelService = new ModelService();
-const apiClientService = new ApiClientService();
 const mcpService = new MCPService();
 const fileIndexService = new FileIndexService();
 const resourceMonitoringService = new ResourceMonitoringService();
 const chatHistoryService = new ChatHistoryService();
 const updateService = new UpdateService();
-const storageSyncService = new StorageSyncService();
 const agentFileService = new AgentFileService();
 const toolPermissionService = new ToolPermissionService();
 const systemMessageService = new SystemMessageService();
-const artifactUploadService = new ArtifactUploadService();
 const gitAiIntegrationService = new GitAiIntegrationService();
 const hookService = new HookService();
 
@@ -65,9 +55,6 @@ export async function initializeServices(initOptions: ServiceInitOptions = {}) {
   const commandOptions = initOptions.options || {};
 
   // Configure beta tools based on command options
-  if (commandOptions.betaUploadArtifactTool) {
-    setBetaUploadArtifactToolEnabled(true);
-  }
   if (commandOptions.betaSubagentTool) {
     setBetaSubagentToolEnabled(true);
   }
@@ -104,31 +91,9 @@ export async function initializeServices(initOptions: ServiceInitOptions = {}) {
   );
 
   serviceContainer.register(
-    SERVICE_NAMES.API_CLIENT,
-    async () => {
-      const authState = await serviceContainer.get<AuthServiceState>(
-        SERVICE_NAMES.AUTH,
-      );
-      return apiClientService.initialize(authState.authConfig);
-    },
-    [SERVICE_NAMES.AUTH], // Depends on auth
-  );
-
-  serviceContainer.register(
     SERVICE_NAMES.AGENT_FILE,
-    async () => {
-      const [authState, apiClientState] = await Promise.all([
-        serviceContainer.get<AuthServiceState>(SERVICE_NAMES.AUTH),
-        serviceContainer.get<ApiClientServiceState>(SERVICE_NAMES.API_CLIENT),
-      ]);
-
-      return await agentFileService.initialize(
-        commandOptions.agent,
-        authState,
-        apiClientState,
-      );
-    },
-    [SERVICE_NAMES.AUTH, SERVICE_NAMES.API_CLIENT],
+    () => agentFileService.initialize(commandOptions.agent),
+    [],
   );
 
   serviceContainer.register(
@@ -195,15 +160,10 @@ export async function initializeServices(initOptions: ServiceInitOptions = {}) {
   serviceContainer.register(
     SERVICE_NAMES.CONFIG,
     async () => {
-      const [authState, apiClientState, agentFileState] = await Promise.all([
+      const [authState, agentFileState] = await Promise.all([
         serviceContainer.get<AuthServiceState>(SERVICE_NAMES.AUTH),
-        serviceContainer.get<ApiClientServiceState>(SERVICE_NAMES.API_CLIENT),
         serviceContainer.get<AgentFileServiceState>(SERVICE_NAMES.AGENT_FILE),
       ]);
-
-      if (!apiClientState.apiClient) {
-        throw new Error("API client not available");
-      }
 
       // Use current config path from ConfigService state if available (for reloads),
       // otherwise use initial options.config (for first initialization)
@@ -218,13 +178,12 @@ export async function initializeServices(initOptions: ServiceInitOptions = {}) {
       return await configService.initialize({
         authConfig: authState.authConfig,
         configPath,
-        apiClient: apiClientState.apiClient,
         agentFileState,
         injectedConfigOptions: commandOptions,
         isHeadless: initOptions.headless,
       });
     },
-    [SERVICE_NAMES.AUTH, SERVICE_NAMES.API_CLIENT, SERVICE_NAMES.AGENT_FILE], // Dependencies
+    [SERVICE_NAMES.AUTH, SERVICE_NAMES.AGENT_FILE], // Dependencies
   );
 
   serviceContainer.register(
@@ -277,18 +236,6 @@ export async function initializeServices(initOptions: ServiceInitOptions = {}) {
   serviceContainer.register(
     SERVICE_NAMES.RESOURCE_MONITORING,
     () => resourceMonitoringService.initialize(),
-    [],
-  );
-
-  serviceContainer.register(
-    SERVICE_NAMES.STORAGE_SYNC,
-    () => storageSyncService.initialize(),
-    [],
-  );
-
-  serviceContainer.register(
-    SERVICE_NAMES.ARTIFACT_UPLOAD,
-    () => artifactUploadService.initialize(),
     [],
   );
 
@@ -367,17 +314,14 @@ export const services = {
   auth: authService,
   config: configService,
   model: modelService,
-  apiClient: apiClientService,
   mcp: mcpService,
   fileIndex: fileIndexService,
   resourceMonitoring: resourceMonitoringService,
   systemMessage: systemMessageService,
   chatHistory: chatHistoryService,
   updateService: updateService,
-  storageSync: storageSyncService,
   agentFile: agentFileService,
   toolPermissions: toolPermissionService,
-  artifactUpload: artifactUploadService,
   gitAiIntegration: gitAiIntegrationService,
   backgroundJobs: backgroundJobService,
   quiz: quizService,

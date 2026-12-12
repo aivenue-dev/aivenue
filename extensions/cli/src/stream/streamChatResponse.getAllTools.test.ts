@@ -7,8 +7,11 @@ import {
   serviceContainer,
 } from "../services/index.js";
 import type { ToolPermissionServiceState } from "../services/ToolPermissionService.js";
+import { writeLocalTestConfig } from "../test-helpers/localConfig.js";
 
 import { getRequestTools } from "./handleToolCalls.js";
+
+writeLocalTestConfig();
 
 describe("getRequestTools - Tool Filtering", () => {
   beforeEach(() => {

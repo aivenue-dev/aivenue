@@ -5,7 +5,6 @@ import chalk from "chalk";
 import { setConfigFilePermissions } from "core/util/paths.js";
 
 import type { AuthConfig } from "./auth/workos.js";
-import { getApiClient } from "./config.js";
 import { loadConfiguration } from "./configLoader.js";
 import { env } from "./env.js";
 import {
@@ -137,7 +136,6 @@ export async function initializeWithOnboarding(
       await loadConfiguration(
         authConfig,
         configPath,
-        getApiClient(undefined),
         [],
         false,
       );
@@ -148,7 +146,8 @@ export async function initializeWithOnboarding(
     }
   }
 
-  if (!firstTime) return;
+  // Without a config there is nothing to run: onboard even if done before
+  if (!firstTime && fs.existsSync(CONFIG_PATH)) return;
 
   const wasOnboarded = await runOnboardingFlow(configPath);
   if (wasOnboarded) {

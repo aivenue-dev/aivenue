@@ -100,9 +100,10 @@ name: "Incomplete Config"
     }
   });
 
-  test("should handle empty string config path", async () => {
-    // Loads default agent with no error
-    await initializeWithOnboarding(mockAuthConfig, "");
+  test("should ask for a local config when the config path is empty", async () => {
+    await expect(initializeWithOnboarding(mockAuthConfig, "")).rejects.toThrow(
+      /No config found/,
+    );
   });
 
   test("should not fall back to default config when explicit config fails", async () => {

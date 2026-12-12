@@ -1,4 +1,4 @@
-import type { AssistantConfig } from "@aivenue/sdk";
+import type { AssistantUnrolled as AssistantConfig } from "@aivenue/config-yaml";
 import React from "react";
 
 import type {

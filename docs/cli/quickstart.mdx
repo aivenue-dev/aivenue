@@ -26,7 +26,7 @@ cn --version
 ### Requirements
 
 - **Node.js 20+** — needed for the npm install path. The shell installer bundles its own runtime.
-- A [Aivenue](https://aivenue.dev) account, or an Anthropic API key.
+- An API key for a model provider (Anthropic, OpenAI, xAI, and others), or a local model server such as Ollama or LM Studio.
 
 ## First run
 
@@ -35,30 +35,37 @@ cd your-project
 cn
 ```
 
-On first launch you'll be asked to log in with [Aivenue](https://aivenue.dev) or enter an Anthropic API key. After that, you're in a session and can start typing.
+If `~/.aivenue/config.yaml` doesn't exist yet, `cn` asks for an Anthropic API key and writes a starter config. After that, you're in a session and can start typing.
 
-## Authentication
+## Configure models
 
-### Log in with Aivenue
+`cn` reads `~/.aivenue/config.yaml`, or the file you pass with `--config <path>`. Any provider Aivenue supports works here, including a private OpenAI-compatible endpoint:
 
-```bash
-cn login
+```yaml title="~/.aivenue/config.yaml"
+name: My Config
+version: 0.0.1
+schema: v1
+models:
+  - name: Claude
+    provider: anthropic
+    model: claude-opus-5-5
+    apiKey: ${{ secrets.ANTHROPIC_API_KEY }}
+  - name: Private endpoint
+    provider: openai
+    model: my-model
+    apiBase: https://llm.internal.example.com/v1
+    apiKey: ${{ secrets.PRIVATE_LLM_KEY }}
+  - name: Local
+    provider: ollama
+    model: qwen2.5-coder:7b
 ```
 
-This opens your browser to authenticate with [Aivenue](https://aivenue.dev). Once authenticated, `cn` can use your configured assistants, models, and MCP servers from the platform.
-
-### API key (headless / CI)
-
-For automation environments where there's no browser, set the `AIVENUE_API_KEY` environment variable:
+`${{ secrets.NAME }}` resolves from the environment, then `~/.aivenue/.env`, `<project>/.aivenue/.env`, and `<project>/.env`. That makes headless and CI use a matter of setting environment variables:
 
 ```bash
-export AIVENUE_API_KEY=your-key-here
+export ANTHROPIC_API_KEY=your-key-here
 cn -p "your prompt"
 ```
-
-### Local API key
-
-If you don't want to use Aivenue, you can use an Anthropic API key directly. On first launch, `cn` will prompt you to choose between logging in with Aivenue or entering an Anthropic API key.
 
 ## Two modes
 
@@ -71,7 +78,7 @@ If you don't want to use Aivenue, you can use an Anthropic API key directly. On 
 | Flag | Effect |
 |------|--------|
 | `-p "prompt"` | Headless mode — run prompt and exit |
-| `--config <path or slug>` | Use a specific config file or assistant |
+| `--config <path>` | Use a specific config file |
 | `--resume` | Resume the most recent session |
 | `--auto` | Allow all tools without prompting |
 | `--readonly` | Plan mode — read-only tools only |

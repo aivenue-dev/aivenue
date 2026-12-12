@@ -45,7 +45,7 @@ const UpdateNotification: React.FC<UpdateNotificationProps> = ({
     return services.update.message;
   }, [columns, services.update?.message]);
 
-  if (!services.update?.isUpdateAvailable && isRemoteMode) {
+  if (isRemoteMode) {
     return <Text color="cyan">◉ Remote Mode</Text>;
   }
 

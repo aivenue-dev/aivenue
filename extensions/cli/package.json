@@ -22,8 +22,7 @@
     "build": "npm run build:validate && npm run build:bundle",
     "start": "node dist/cn.js",
     "dev": "tsx src/index.ts",
-    "repomix:sdk": "npx repomix node_modules/@aivenue/sdk --ignore **/api,cli-repomix.xml -o sdk-repomix.xml",
-    "repomix:cli": "npx repomix --ignore sdk-repomix.xml -o cli-repomix.xml",
+    "repomix:cli": "npx repomix -o cli-repomix.xml",
     "lint": "tsc --noEmit && eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
@@ -53,7 +52,6 @@
   "devDependencies": {
     "@aivenue/config-yaml": "file:../../packages/config-yaml",
     "@aivenue/openai-adapters": "file:../../packages/openai-adapters",
-    "@aivenue/sdk": "file:../../packages/aivenue-sdk/typescript",
     "@aivenue/terminal-security": "file:../../packages/terminal-security",
     "@modelcontextprotocol/sdk": "^1.24.0",
     "@opentelemetry/api": "^1.9.0",

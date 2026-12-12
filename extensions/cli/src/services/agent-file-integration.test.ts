@@ -161,17 +161,8 @@ describe("Agent file Integration Tests", () => {
       mockLoadPackageFromHub.mockResolvedValue(mockAgentFile);
 
       // Mock the required service states
-      const authServiceState = {
-        authConfig: mockAuthConfig,
-        isAuthenticated: true,
-      };
-      const apiClientState = { apiClient: { mock: "apiClient" } };
 
-      await agentFileService.initialize(
-        "owner/agent",
-        authServiceState,
-        apiClientState,
-      );
+      await agentFileService.initialize("owner/agent");
 
       const agentFileState = agentFileService.getState();
       expect(agentFileState.agentFile?.model).toBe("gpt-4-agent");
@@ -192,17 +183,8 @@ describe("Agent file Integration Tests", () => {
 
     it("should not add agent file model when no agent file active", async () => {
       // Initialize agent file service without agent
-      const authServiceState = {
-        authConfig: mockAuthConfig,
-        isAuthenticated: true,
-      };
-      const apiClientState = { apiClient: { mock: "apiClient" } };
 
-      await agentFileService.initialize(
-        undefined,
-        authServiceState,
-        apiClientState,
-      );
+      await agentFileService.initialize(undefined);
 
       const agentFileState = agentFileService.getState();
       expect(agentFileState.agentFile).toBeNull();
@@ -226,17 +208,8 @@ describe("Agent file Integration Tests", () => {
       mockLoadPackageFromHub.mockResolvedValue(mockAgentFile);
 
       // Mock the required service states
-      const authServiceState = {
-        authConfig: mockAuthConfig,
-        isAuthenticated: true,
-      };
-      const apiClientState = { apiClient: { mock: "apiClient" } };
 
-      await agentFileService.initialize(
-        "owner/agent",
-        authServiceState,
-        apiClientState,
-      );
+      await agentFileService.initialize("owner/agent");
 
       // Test that --model flag and agent file model are both processed
       const baseOptions = { model: ["user-specified-model"] }; // User specified --model
@@ -282,17 +255,8 @@ describe("Agent file Integration Tests", () => {
 
     it("should not inject agent file rules when agent file inactive", async () => {
       // Initialize agent file service without agent file
-      const authServiceState = {
-        authConfig: mockAuthConfig,
-        isAuthenticated: true,
-      };
-      const apiClientState = { apiClient: { mock: "apiClient" } };
 
-      await agentFileService.initialize(
-        undefined,
-        authServiceState,
-        apiClientState,
-      );
+      await agentFileService.initialize(undefined);
 
       const baseOptions = {};
       const agentFileState = agentFileService.getState();
@@ -343,17 +307,8 @@ describe("Agent file Integration Tests", () => {
       mockLoadPackageFromHub.mockResolvedValue(mockAgentFile);
 
       // Mock the required service states
-      const authServiceState = {
-        authConfig: mockAuthConfig,
-        isAuthenticated: true,
-      };
-      const apiClientState = { apiClient: { mock: "apiClient" } };
 
-      await agentFileService.initialize(
-        "owner/agent",
-        authServiceState,
-        apiClientState,
-      );
+      await agentFileService.initialize("owner/agent");
 
       await modelService.initialize(
         mockAssistant as any,
@@ -372,17 +327,8 @@ describe("Agent file Integration Tests", () => {
 
     it("should allow all models when no agent file active", async () => {
       // Mock the required service states
-      const authServiceState = {
-        authConfig: mockAuthConfig,
-        isAuthenticated: true,
-      };
-      const apiClientState = { apiClient: { mock: "apiClient" } };
 
-      await agentFileService.initialize(
-        undefined,
-        authServiceState,
-        apiClientState,
-      );
+      await agentFileService.initialize(undefined);
 
       await modelService.initialize(
         mockAssistant as any,
@@ -403,19 +349,10 @@ describe("Agent file Integration Tests", () => {
       mockLoadPackageFromHub.mockRejectedValue(new Error("Network error"));
 
       // Mock the required service states
-      const authServiceState = {
-        authConfig: mockAuthConfig,
-        isAuthenticated: true,
-      };
-      const apiClientState = { apiClient: { mock: "apiClient" } };
 
       // The service should throw the error, not handle it gracefully
       await expect(
-        agentFileService.initialize(
-          "owner/agent",
-          authServiceState,
-          apiClientState,
-        ),
+        agentFileService.initialize("owner/agent"),
       ).rejects.toThrow("Failed to load agent from owner/agent");
 
       const agentFileState = agentFileService.getState();
@@ -467,17 +404,8 @@ describe("Agent file Integration Tests", () => {
       mockLoadPackageFromHub.mockResolvedValue(mockAgentFile);
 
       // Mock the required service states
-      const authServiceState = {
-        authConfig: mockAuthConfig,
-        isAuthenticated: true,
-      };
-      const apiClientState = { apiClient: { mock: "apiClient" } };
 
-      await agentFileService.initialize(
-        "owner/agent",
-        authServiceState,
-        apiClientState,
-      );
+      await agentFileService.initialize("owner/agent");
 
       const baseOptions = {};
       const agentFileState = agentFileService.getState();
@@ -502,17 +430,8 @@ describe("Agent file Integration Tests", () => {
       mockLoadPackageFromHub.mockResolvedValue(mockAgentFile);
 
       // Mock the required service states
-      const authServiceState = {
-        authConfig: mockAuthConfig,
-        isAuthenticated: true,
-      };
-      const apiClientState = { apiClient: { mock: "apiClient" } };
 
-      await agentFileService.initialize(
-        "owner/agent",
-        authServiceState,
-        apiClientState,
-      );
+      await agentFileService.initialize("owner/agent");
 
       const baseOptions = {};
       const agentFileState = agentFileService.getState();
@@ -577,17 +496,8 @@ describe("Agent file Integration Tests", () => {
       mockLoadPackageFromHub.mockResolvedValue(mockAgentFile);
 
       // Mock the required service states
-      const authServiceState = {
-        authConfig: mockAuthConfig,
-        isAuthenticated: true,
-      };
-      const apiClientState = { apiClient: { mock: "apiClient" } };
 
-      await agentFileService.initialize(
-        "owner/agent",
-        authServiceState,
-        apiClientState,
-      );
+      await agentFileService.initialize("owner/agent");
 
       const baseOptions = { prompt: ["user-prompt"] };
       const agentFileState = agentFileService.getState();
@@ -617,17 +527,8 @@ describe("Agent file Integration Tests", () => {
       mockLoadPackageFromHub.mockResolvedValue(mockAgentFile);
 
       // Mock the required service states
-      const authServiceState = {
-        authConfig: mockAuthConfig,
-        isAuthenticated: true,
-      };
-      const apiClientState = { apiClient: { mock: "apiClient" } };
 
-      await agentFileService.initialize(
-        "owner/agent",
-        authServiceState,
-        apiClientState,
-      );
+      await agentFileService.initialize("owner/agent");
 
       const agentFileState = agentFileService.getState();
       expect(agentFileState.agentFile?.prompt).toBe("You are an assistant.");
@@ -657,17 +558,8 @@ describe("Agent file Integration Tests", () => {
       mockLoadPackageFromHub.mockResolvedValue(mockAgentFile);
 
       // Mock the required service states
-      const authServiceState = {
-        authConfig: mockAuthConfig,
-        isAuthenticated: true,
-      };
-      const apiClientState = { apiClient: { mock: "apiClient" } };
 
-      await agentFileService.initialize(
-        "owner/agent",
-        authServiceState,
-        apiClientState,
-      );
+      await agentFileService.initialize("owner/agent");
 
       const agentFileState = agentFileService.getState();
       expect(agentFileState.agentFile?.model).toBe("gpt-4-agent");
@@ -690,17 +582,8 @@ describe("Agent file Integration Tests", () => {
       mockLoadPackageFromHub.mockResolvedValue(partialAgentFile);
 
       // Mock the required service states
-      const authServiceState = {
-        authConfig: mockAuthConfig,
-        isAuthenticated: true,
-      };
-      const apiClientState = { apiClient: { mock: "apiClient" } };
 
-      await agentFileService.initialize(
-        "owner/partial",
-        authServiceState,
-        apiClientState,
-      );
+      await agentFileService.initialize("owner/partial");
 
       const agentFileState = agentFileService.getState();
       expect(agentFileState.agentFile?.model).toBe("gpt-3.5-turbo");

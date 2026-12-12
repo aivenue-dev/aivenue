@@ -6,8 +6,11 @@ import {
   serviceContainer,
   services,
 } from "../services/index.js";
+import { writeLocalTestConfig } from "../test-helpers/localConfig.js";
 
 import { getRequestTools } from "./handleToolCalls.js";
+
+writeLocalTestConfig();
 
 describe("streamChatResponse - Mode Switch During Streaming", () => {
   const toolPermissionService = services.toolPermissions;

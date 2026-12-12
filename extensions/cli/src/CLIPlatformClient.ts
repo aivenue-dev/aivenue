@@ -7,17 +7,14 @@ import {
   SecretResult,
   SecretType,
 } from "@aivenue/config-yaml";
-import { DefaultApiInterface } from "@aivenue/sdk/dist/api";
 import * as dotenv from "dotenv";
 
 import { env } from "./env.js";
 
+/**
+ * Resolves ${{ secrets.NAME }} from the environment and local .env files
+ */
 export class CLIPlatformClient implements PlatformClient {
-  constructor(
-    private orgScopeId: string | null,
-    private readonly apiClient: DefaultApiInterface,
-  ) {}
-
   private findSecretInEnvFile(
     filePath: string,
     secretName: string,
@@ -92,49 +89,6 @@ export class CLIPlatformClient implements PlatformClient {
       return [];
     }
 
-    const results: (SecretResult | undefined)[] = new Array(fqsns.length).fill(
-      undefined,
-    );
-
-    // First, check local env files for secrets (highest priority for CLI)
-    // This allows users to override any secret with a local environment variable
-    for (let i = 0; i < fqsns.length; i++) {
-      const secretFromEnv = this.findSecretInLocalEnvFiles(fqsns[i]);
-      if (secretFromEnv?.found) {
-        results[i] = secretFromEnv;
-      }
-    }
-
-    // For secrets not found locally, try to resolve through the API
-    const unresolvedIndices = results
-      .map((r, i) => (r === undefined ? i : -1))
-      .filter((i) => i !== -1);
-
-    if (unresolvedIndices.length > 0) {
-      try {
-        const unresolvedFqsns = unresolvedIndices.map((i) => fqsns[i]);
-        const apiResults: any = await this.apiClient.syncSecrets({
-          syncSecretsRequest: {
-            fqsns: unresolvedFqsns,
-            orgScopeId: this.orgScopeId,
-          },
-        });
-
-        // Merge API results - keep all found results (with or without value)
-        for (let j = 0; j < apiResults.length; j++) {
-          if (apiResults[j]?.found) {
-            results[unresolvedIndices[j]] = apiResults[j];
-          }
-        }
-      } catch (error) {
-        console.warn(
-          `Error resolving FQSNs through API: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
-        );
-      }
-    }
-
-    return results;
+    return fqsns.map((fqsn) => this.findSecretInLocalEnvFiles(fqsn));
   }
 }

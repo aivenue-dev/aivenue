@@ -5,19 +5,14 @@ export function addCommonOptions(command: Command): Command {
   return command
     .option(
       "--config <path>",
-      "Configuration file for the assistant (can be a file path or hub slug)",
-    )
-    .option(
-      "--org <slug>",
-      "Organization slug to use for this session (supported only in headless mode)",
+      "Path to a config.yaml (defaults to ~/.aivenue/config.yaml)",
     )
     .option("--readonly", "Start in plan mode (read-only tools)")
     .option("--auto", "Start in auto mode (all tools allowed)")
     .option("--verbose", "Enable verbose logging")
-    .option("--beta-status-tool", "Enable beta status tool")
     .option(
       "--rule <rule>",
-      "Add a rule (can be a file path, hub slug, or string content). Can be specified multiple times.",
+      "Add a rule (a file path or string content). Can be specified multiple times.",
       (value: string, previous: string[] | undefined) => {
         const array = Array.isArray(previous) ? previous : [];
         array.push(value);
@@ -26,8 +21,8 @@ export function addCommonOptions(command: Command): Command {
       [] as string[],
     )
     .option(
-      "--mcp <slug>",
-      "Add an MCP server from the hub (slug in format 'owner/package'). Can be specified multiple times.",
+      "--mcp <path>",
+      "Add an MCP server from a local YAML block file. Can be specified multiple times.",
       (value: string, previous: string[] | undefined) => {
         const array = Array.isArray(previous) ? previous : [];
         array.push(value);
@@ -36,8 +31,8 @@ export function addCommonOptions(command: Command): Command {
       [] as string[],
     )
     .option(
-      "--model <slug>",
-      "Add a model from the hub (slug in format 'owner/package'). Can be specified multiple times.",
+      "--model <path>",
+      "Add a model from a local YAML block file. Can be specified multiple times.",
       (value: string, previous: string[] | undefined) => {
         const array = Array.isArray(previous) ? previous : [];
         array.push(value);
@@ -47,7 +42,7 @@ export function addCommonOptions(command: Command): Command {
     )
     .option(
       "--prompt <prompt>",
-      "Add to the initial user message (can be a file path, hub slug, or string content). Can be specified multiple times.",
+      "Add to the initial user message (a file path or string content). Can be specified multiple times.",
       (value: string, previous: string[] | undefined) => {
         const array = Array.isArray(previous) ? previous : [];
         array.push(value);
@@ -86,8 +81,8 @@ export function addCommonOptions(command: Command): Command {
       [] as string[],
     )
     .option(
-      "--agent <slug>",
-      "Load agent file from the hub (slug in format 'owner/package')",
+      "--agent <path>",
+      "Load a local agent file",
     );
 }
 
@@ -99,7 +94,6 @@ export function mergeParentOptions(parentCommand: Command, options: any): any {
   // List of options to inherit from parent if not present in subcommand
   const inheritableOptions = [
     "config",
-    "org",
     "readonly",
     "auto",
     "tools",

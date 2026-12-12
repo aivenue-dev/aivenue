@@ -603,7 +603,6 @@ export async function chat(prompt?: string, options: ChatOptions = {}) {
         resume: options.resume,
         fork: options.fork,
         config: options.config,
-        org: options.org,
         rule: options.rule,
         prompt: options.prompt,
         toolPermissionOverrides: permissionOverrides,

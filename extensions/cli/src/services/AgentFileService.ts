@@ -22,9 +22,6 @@ import { BaseService, ServiceWithDependencies } from "./BaseService.js";
 import { serviceContainer } from "./ServiceContainer.js";
 import {
   AgentFileServiceState,
-  ApiClientServiceState,
-  AuthServiceState,
-  SERVICE_NAMES,
 } from "./types.js";
 
 export const EMPTY_AGENT_FILE_STATE: AgentFileServiceState = {
@@ -49,7 +46,7 @@ export class AgentFileService
   }
 
   getDependencies(): string[] {
-    return [SERVICE_NAMES.AUTH, SERVICE_NAMES.API_CLIENT];
+    return [];
   }
 
   async getAgentFile(agentPath: string): Promise<AgentFile> {
@@ -94,12 +91,10 @@ export class AgentFileService
   }
 
   /**
-   * Initialize the agent file service with a hub slug
+   * Initialize the agent file service from a local agent file
    */
   async doInitialize(
     agentFilePath: string | undefined,
-    authServiceState: AuthServiceState,
-    apiClientState: ApiClientServiceState,
   ): Promise<AgentFileServiceState> {
     if (!agentFilePath) {
       return {
@@ -117,11 +112,6 @@ export class AgentFileService
       });
 
       if (agentFile.model) {
-        if (!apiClientState.apiClient) {
-          throw new Error(
-            "Cannot load agent model, failed to load api client service",
-          );
-        }
         const model = await loadModelFromHub(agentFile.model);
         this.setState({
           agentFileModel: model,

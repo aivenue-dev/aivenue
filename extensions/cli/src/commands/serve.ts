@@ -7,7 +7,6 @@ import { prependPrompt } from "src/util/promptProcessor.js";
 
 import { runEnvironmentInstallSafe } from "../environment/environmentHandler.js";
 import { processCommandFlags } from "../flags/flagProcessor.js";
-import { setAgentId } from "../index.js";
 import { toolPermissionManager } from "../permissions/permissionManager.js";
 import {
   getService,
@@ -28,8 +27,7 @@ import {
 import { messageQueue } from "../stream/messageQueue.js";
 import { constructSystemMessage } from "../systemMessage.js";
 import { telemetryService } from "../telemetry/telemetryService.js";
-import { reportFailureTool } from "../tools/reportFailure.js";
-import { gracefulExit, updateAgentMetadata } from "../util/exit.js";
+import { gracefulExit } from "../util/exit.js";
 import { formatError } from "../util/formatError.js";
 import { getGitDiffSnapshot } from "../util/git.js";
 import { logger } from "../util/logger.js";
@@ -37,7 +35,6 @@ import { readStdinSync } from "../util/stdin.js";
 
 import { ExtendedCommandOptions } from "./BaseCommandOptions.js";
 import {
-  checkAgentComplete,
   removePartialAssistantMessage,
   streamChatResponseWithInterruption,
   type ServerState,
@@ -70,11 +67,8 @@ export function shouldQueueInitialPrompt(
   return !hasConversation;
 }
 
-// eslint-disable-next-line max-statements
+ 
 export async function serve(prompt?: string, options: ServeOptions = {}) {
-  // Set agent ID for error reporting if provided
-  setAgentId(options.id);
-
   // Check if prompt should come from stdin instead of parameter
   let actualPrompt = prompt;
   if (!prompt) {
@@ -179,28 +173,6 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
       logger.debug(
         `Failed to sync session history from ChatHistoryService: ${formatError(e)}`,
       );
-    }
-  };
-
-  const storageSyncService = services.storageSync;
-  let storageSyncActive = await storageSyncService.startFromOptions({
-    storageOption: options.id,
-    accessToken: null,
-    syncSessionHistory,
-    getCompleteStateSnapshot: () =>
-      getCompleteStateSnapshot(
-        state.session,
-        state.isProcessing,
-        messageQueue.getQueueLength(),
-        state.pendingPermission,
-      ),
-    isActive: () => state.serverRunning,
-  });
-
-  const stopStorageSync = () => {
-    if (storageSyncActive) {
-      storageSyncService.stop();
-      storageSyncActive = false;
     }
   };
 
@@ -350,7 +322,6 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
 
     // Set server running flag to false to stop processing
     state.serverRunning = false;
-    stopStorageSync();
 
     // Abort any current processing
     if (state.currentAbortController) {
@@ -368,13 +339,6 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
       server.close(async () => {
         telemetryService.stopActiveTime();
 
-        // Update metadata one final time before exiting (with completion flag)
-        try {
-          const history = services.chatHistory?.getHistory();
-          await updateAgentMetadata({ history, isComplete: true });
-        } catch (err) {
-          logger.debug("Failed to update metadata (non-critical)", err as any);
-        }
 
         gracefulExit(0).catch((err) => {
           logger.error(`Graceful exit failed: ${formatError(err)}`);
@@ -446,7 +410,6 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
   });
 
   async function processMessages(state: ServerState, llmApi: any) {
-    let processedMessage = false;
     while (state.serverRunning) {
       const queuedMessage = messageQueue.getNextMessage();
       if (!queuedMessage) {
@@ -456,7 +419,6 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
       const userMessage = queuedMessage.message;
       state.isProcessing = true;
       state.lastActivity = Date.now();
-      processedMessage = true;
 
       // Add user message via ChatHistoryService (single source of truth)
       try {
@@ -485,19 +447,6 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
 
         state.lastActivity = Date.now();
 
-        // Update metadata after successful agent turn
-        try {
-          const history = services.chatHistory?.getHistory();
-          await updateAgentMetadata({
-            history,
-            isComplete: checkAgentComplete(history),
-          });
-        } catch (metadataErr) {
-          logger.debug(
-            "Failed to update metadata after turn (non-critical)",
-            metadataErr as any,
-          );
-        }
       } catch (e: any) {
         if (e.name === "AbortError") {
           logger.debug("Response interrupted");
@@ -515,31 +464,11 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
               contextItems: [],
             });
           }
-
-          // Report failure to control plane (retries exhausted or non-retryable error)
-          try {
-            await reportFailureTool.run({
-              errorMessage: formatError(e),
-            });
-          } catch (reportError) {
-            logger.error(
-              `Failed to report agent failure: ${formatError(reportError)}`,
-            );
-            // Don't block on reporting failure
-          }
         }
       } finally {
         state.currentAbortController = null;
         state.isProcessing = false;
       }
-    }
-
-    if (
-      processedMessage &&
-      state.serverRunning &&
-      messageQueue.getQueueLength() === 0
-    ) {
-      await storageSyncService.markAgentStatusUnread();
     }
   }
 
@@ -552,17 +481,9 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
         ),
       );
       state.serverRunning = false;
-      stopStorageSync();
       server.close(async () => {
         telemetryService.stopActiveTime();
 
-        // Update metadata one final time before exiting (with completion flag)
-        try {
-          const history = services.chatHistory?.getHistory();
-          await updateAgentMetadata({ history, isComplete: true });
-        } catch (err) {
-          logger.debug("Failed to update metadata (non-critical)", err as any);
-        }
 
         gracefulExit(0).catch((err) => {
           logger.error(`Graceful exit failed: ${formatError(err)}`);
@@ -580,7 +501,6 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
   process.on("SIGINT", () => {
     console.log(chalk.yellow("\nShutting down server..."));
     state.serverRunning = false;
-    stopStorageSync();
     if (inactivityChecker) {
       clearInterval(inactivityChecker);
       inactivityChecker = null;
@@ -588,13 +508,6 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
     server.close(async () => {
       telemetryService.stopActiveTime();
 
-      // Update metadata one final time before exiting (with completion flag)
-      try {
-        const history = services.chatHistory?.getHistory();
-        await updateAgentMetadata({ history, isComplete: true });
-      } catch (err) {
-        logger.debug("Failed to update metadata (non-critical)", err as any);
-      }
 
       gracefulExit(0).catch((err) => {
         logger.error(`Graceful exit failed: ${formatError(err)}`);

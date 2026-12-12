@@ -28,15 +28,6 @@ This document catalogs all build dependencies, secrets, and environment variable
 
 ---
 
-## CLI
-
-| Variable            | Purpose                                                                 | Referenced In                                                                                      |
-| ------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `AIVENUE_API_BASE` | Base URL for the Aivenue API (defaults to `https://api.aivenue.dev/`) | `extensions/cli/.env.example`                                                                      |
-| `AIVENUE_API_KEY`  | API key for Aivenue authentication                                     | `extensions/cli/.env.example`, `packages/aivenue-sdk/typescript/.env.example`, multiple workflows |
-
----
-
 ## NPM Package Releases
 
 | Secret                          | Purpose                                                     | Referenced In                                                                                                                 |
@@ -99,7 +90,4 @@ Used for integration tests in PR checks and package releases.
 
 ---
 
-All workflow files are located under `.github/workflows/`. Environment example files are at:
-
-- `extensions/cli/.env.example`
-- `packages/aivenue-sdk/typescript/.env.example`
+All workflow files are located under `.github/workflows/`.
