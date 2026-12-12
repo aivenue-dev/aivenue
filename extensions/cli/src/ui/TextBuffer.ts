@@ -6,6 +6,11 @@ export const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB per image
 export const MAX_IMAGE_COUNT = 20; // Maximum number of images
 export const MAX_TOTAL_IMAGE_MEMORY = 50 * 1024 * 1024; // 50MB total image memory
 
+// Raw sequences terminals send for these keys (xterm, VT220, rxvt styles)
+const FORWARD_DELETE_SEQUENCES = ["\x1b[3~"];
+const HOME_SEQUENCES = ["\x1b[H", "\x1b[1~", "\x1bOH", "\x1b[7~"];
+const END_SEQUENCES = ["\x1b[F", "\x1b[4~", "\x1bOF", "\x1b[8~"];
+
 export class TextBuffer {
   private _text: string = "";
   private _cursor: number = 0;
@@ -175,6 +180,36 @@ export class TextBuffer {
 
   moveToEnd(): void {
     this._cursor = this._text.length;
+  }
+
+  moveToLineStart(): void {
+    this._cursor = this._text.lastIndexOf("\n", this._cursor - 1) + 1;
+  }
+
+  moveToLineEnd(): void {
+    const nextNewline = this._text.indexOf("\n", this._cursor);
+    this._cursor = nextNewline === -1 ? this._text.length : nextNewline;
+  }
+
+  /**
+   * Handles Delete, Home and End from the raw terminal sequence. Ink reports
+   * the Delete key and Backspace (\x7f) both as key.delete and drops Home
+   * and End, so these keys cannot be told apart from Ink's key object.
+   */
+  handleEditingSequence(rawInput: string): boolean {
+    if (FORWARD_DELETE_SEQUENCES.includes(rawInput)) {
+      this.deleteForward();
+      return true;
+    }
+    if (HOME_SEQUENCES.includes(rawInput)) {
+      this.moveToLineStart();
+      return true;
+    }
+    if (END_SEQUENCES.includes(rawInput)) {
+      this.moveToLineEnd();
+      return true;
+    }
+    return false;
   }
 
   moveLeft(): void {
@@ -490,7 +525,8 @@ export class TextBuffer {
   }
 
   private handleDeleteKeys(key: Key): boolean {
-    // On Mac, backspace key registers as key.delete, so treat it as backward deletion
+    // Ink reports Backspace (\x7f) as key.delete, so both delete backward.
+    // The real Delete key is handled by handleEditingSequence.
     if ((key.delete || key.backspace) && !key.meta) {
       this.deleteBackward();
       return true;

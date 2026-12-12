@@ -763,3 +763,26 @@ describe("TextBuffer", () => {
     });
   });
 });
+
+describe("TextBuffer editing sequences", () => {
+  it("Home and End move within the current line", () => {
+    const buffer = new TextBuffer("first\nsecond\nthird");
+    buffer.setCursor(9); // "sec|ond"
+    expect(buffer.handleEditingSequence("\x1b[F")).toBe(true);
+    expect(buffer.cursor).toBe(12);
+    expect(buffer.handleEditingSequence("\x1b[H")).toBe(true);
+    expect(buffer.cursor).toBe(6);
+  });
+
+  it("Delete removes the character after the cursor", () => {
+    const buffer = new TextBuffer("abcd");
+    buffer.setCursor(2);
+    expect(buffer.handleEditingSequence("\x1b[3~")).toBe(true);
+    expect(buffer.text).toBe("abd");
+    expect(buffer.cursor).toBe(2);
+  });
+
+  it("ignores other input", () => {
+    expect(new TextBuffer("ab").handleEditingSequence("\x7f")).toBe(false);
+  });
+});

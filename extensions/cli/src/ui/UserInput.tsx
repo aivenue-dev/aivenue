@@ -1,7 +1,7 @@
 /* eslint-disable max-lines */
 
 import { type AssistantConfig } from "@aivenue/sdk";
-import { Box, Text, useApp, useInput } from "ink";
+import { Box, Text, useApp, useInput, useStdin } from "ink";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
 import {
@@ -708,6 +708,21 @@ const UserInput: React.FC<UserInputProps> = ({
     pollInterval: 2000,
   });
 
+  // The raw sequence of the key being handled, recorded before useInput's
+  // handler runs (this effect subscribes first). Needed to tell Delete from
+  // Backspace and to see Home and End.
+  const { internal_eventEmitter } = useStdin();
+  const lastRawInput = useRef("");
+  useEffect(() => {
+    const recordRawInput = (data: unknown) => {
+      lastRawInput.current = String(data);
+    };
+    internal_eventEmitter?.on("input", recordRawInput);
+    return () => {
+      internal_eventEmitter?.removeListener("input", recordRawInput);
+    };
+  }, [internal_eventEmitter]);
+
   useInput((input, key) => {
     // Don't handle any input when disabled
     if (disabled) {
@@ -766,7 +781,9 @@ const UserInput: React.FC<UserInputProps> = ({
     }
 
     // Let TextBuffer handle the input
-    const handled = textBuffer.handleInput(input, key);
+    const handled =
+      textBuffer.handleEditingSequence(lastRawInput.current) ||
+      textBuffer.handleInput(input, key);
 
     // Update React state to trigger re-render
     updateTextBufferState({
