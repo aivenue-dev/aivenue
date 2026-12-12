@@ -172,6 +172,34 @@ describe("calculateRequestCost", () => {
       expectedCost: 0.06,
       description: "GPT-4 has no cache discount",
     },
+    // upstream Continue issue 13184: gpt-4.1 was priced as legacy gpt-4
+    {
+      provider: "openai",
+      model: "gpt-4.1",
+      promptTokens: 1000,
+      completionTokens: 500,
+      // 1000 × $2 + 500 × $8, per million tokens
+      expectedCost: 0.006,
+      description: "GPT-4.1",
+    },
+    {
+      provider: "openai",
+      model: "gpt-4.1-mini-2025-04-14",
+      promptTokens: 1000,
+      completionTokens: 500,
+      expectedCost: 0.0012,
+      description: "GPT-4.1-mini",
+    },
+    {
+      provider: "openai",
+      model: "gpt-4.1-nano",
+      promptTokens: 1000,
+      completionTokens: 500,
+      cachedTokens: 600,
+      // 400 × $0.1 + 600 × $0.025 + 500 × $0.4, per million tokens
+      expectedCost: 0.000255,
+      description: "GPT-4.1-nano with cached input",
+    },
 
     // OpenAI GPT-3.5
     {

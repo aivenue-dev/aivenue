@@ -166,6 +166,12 @@ function calculateOpenAICost(
     "gpt-4o-mini": { input: 0.15, output: 0.6, cachedInput: 0.075 },
     "gpt-4o": { input: 2.5, output: 10, cachedInput: 1.25 },
 
+    // GPT-4.1 models. Without these rows "gpt-4.1" matched the legacy
+    // "gpt-4" prefix below and was priced at $30/$60.
+    "gpt-4.1-nano": { input: 0.1, output: 0.4, cachedInput: 0.025 },
+    "gpt-4.1-mini": { input: 0.4, output: 1.6, cachedInput: 0.1 },
+    "gpt-4.1": { input: 2, output: 8, cachedInput: 0.5 },
+
     // GPT-4 Turbo models
     "gpt-4-turbo": { input: 10, output: 30 },
 
