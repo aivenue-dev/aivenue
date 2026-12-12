@@ -876,6 +876,16 @@ export interface IDE {
 
   runCommand(command: string, options?: TerminalOptions): Promise<void>;
 
+  /**
+   * Runs a command in the IDE's terminal (which runs in the remote for
+   * SSH / WSL / containers) and returns its output. Resolves to undefined
+   * when the output can't be read; the command has still been run then.
+   */
+  runCommandAndCaptureOutput?(
+    command: string,
+    timeoutMs: number,
+  ): Promise<TerminalCommandResult | undefined>;
+
   saveFile(fileUri: string): Promise<void>;
 
   readFile(fileUri: string): Promise<string>;
@@ -1902,6 +1912,12 @@ export type PackageDocsResult = {
   | { error: string; details?: never }
   | { details: PackageDetailsSuccess; error?: never }
 );
+
+export interface TerminalCommandResult {
+  output: string;
+  exitCode: number | undefined;
+  timedOut: boolean;
+}
 
 export interface TerminalOptions {
   reuseTerminal?: boolean;

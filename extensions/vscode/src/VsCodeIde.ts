@@ -15,6 +15,7 @@ import {
 import { Repository } from "./otherExtensions/git";
 import { SecretStorage } from "./stubs/SecretStorage";
 import { VsCodeIdeUtils } from "./util/ideUtils";
+import { runCommandAndCaptureOutput } from "./util/terminalCapture";
 import { getExtensionVersion, isExtensionPrerelease } from "./util/util";
 import { getExtensionUri, openEditorAndRevealRange } from "./util/vscode";
 import { VsCodeWebviewProtocol } from "./webviewProtocol";
@@ -31,6 +32,7 @@ import type {
   Problem,
   RangeInFile,
   SignatureHelp,
+  TerminalCommandResult,
   TerminalOptions,
   Thread,
 } from "core";
@@ -353,6 +355,13 @@ class VsCodeIde implements IDE {
     }
     terminal.show();
     terminal.sendText(command, false);
+  }
+
+  async runCommandAndCaptureOutput(
+    command: string,
+    timeoutMs: number,
+  ): Promise<TerminalCommandResult | undefined> {
+    return runCommandAndCaptureOutput(command, timeoutMs);
   }
 
   async saveFile(fileUri: string): Promise<void> {

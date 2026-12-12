@@ -81,6 +81,7 @@ describe("runTerminalCommandImpl", () => {
     overrides: Partial<{
       onPartialOutput?: any;
       remoteName?: string;
+      runCommandAndCaptureOutput?: any;
     }> = {},
   ): ToolExtras => {
     // Update IDE info if remoteName is provided
@@ -95,6 +96,7 @@ describe("runTerminalCommandImpl", () => {
       getIdeInfo: mockGetIdeInfo,
       getWorkspaceDirs: mockGetWorkspaceDirs,
       runCommand: mockRunCommand,
+      runCommandAndCaptureOutput: overrides.runCommandAndCaptureOutput,
       // Add stubs for other required IDE methods
       getIdeSettings: vi.fn(),
       getDiff: vi.fn(),
@@ -271,8 +273,54 @@ describe("runTerminalCommandImpl", () => {
 
     // In remote environments, it should use the IDE's runCommand
     expect(mockRunCommand).toHaveBeenCalledWith("echo 'test'");
-    expect(result[0].content).toContain("Command executed in remote terminal");
+    expect(result[0].content).toContain("Command sent to the remote terminal");
     expect(result[0].status).toBe("Command executed");
+  });
+
+  it("returns the remote command's output when the IDE can capture it", async () => {
+    const capture = vi
+      .fn()
+      .mockResolvedValue({ output: "hello\n", exitCode: 0, timedOut: false });
+    const extras = createMockExtras({
+      remoteName: "ssh-remote",
+      runCommandAndCaptureOutput: capture,
+    });
+
+    const result = await runTerminalCommandImpl(
+      { command: "echo hello" },
+      extras,
+    );
+
+    expect(capture).toHaveBeenCalledWith("echo hello", expect.any(Number));
+    expect(mockRunCommand).not.toHaveBeenCalled();
+    expect(result[0].content).toBe("hello");
+    expect(result[0].status).toBe("Command completed");
+  });
+
+  it("reports a remote command's failing exit code", async () => {
+    const extras = createMockExtras({
+      remoteName: "wsl",
+      runCommandAndCaptureOutput: vi
+        .fn()
+        .mockResolvedValue({ output: "boom", exitCode: 2, timedOut: false }),
+    });
+
+    const result = await runTerminalCommandImpl({ command: "false" }, extras);
+
+    expect(result[0].content).toContain("boom");
+    expect(result[0].content).toContain("exit code 2");
+    expect(result[0].status).toBe("Command failed with exit code 2");
+  });
+
+  it("says so when the remote terminal's output can't be read", async () => {
+    const extras = createMockExtras({
+      remoteName: "dev-container",
+      runCommandAndCaptureOutput: vi.fn().mockResolvedValue(undefined),
+    });
+
+    const result = await runTerminalCommandImpl({ command: "ls" }, extras);
+
+    expect(result[0].content).toContain("no shell integration");
   });
 
   it("should handle errors when executing invalid commands", async () => {
@@ -617,7 +665,7 @@ describe("runTerminalCommandImpl", () => {
 
         expect(mockRunCommand).toHaveBeenCalledWith("echo test");
         expect(result[0].content).toContain(
-          "Command executed in remote terminal",
+          "Command sent to the remote terminal",
         );
       });
 
@@ -643,7 +691,7 @@ describe("runTerminalCommandImpl", () => {
 
         expect(mockRunCommand).toHaveBeenCalledWith("echo test");
         expect(result[0].content).toContain(
-          "Command executed in remote terminal",
+          "Command sent to the remote terminal",
         );
       });
 
@@ -657,7 +705,7 @@ describe("runTerminalCommandImpl", () => {
 
         expect(mockRunCommand).toHaveBeenCalledWith("echo test");
         expect(result[0].content).toContain(
-          "Command executed in remote terminal",
+          "Command sent to the remote terminal",
         );
       });
     });

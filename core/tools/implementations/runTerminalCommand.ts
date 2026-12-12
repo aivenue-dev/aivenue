@@ -555,16 +555,56 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
   }
 
   // For remote environments (SSH, WSL, Dev Container, Codespaces, etc.),
-  // delegate to VS Code's integrated terminal which handles remote execution.
-  // Note: output capture and waitForCompletion are not yet supported for remotes.
-  await extras.ide.runCommand(command);
-  return [
+  // run through the IDE's terminal, which executes in the remote.
+  const terminal = (content: string, status: string) => [
     {
       name: "Terminal",
       description: "Terminal command output",
-      content:
-        "Command executed in remote terminal. Output capture is not yet available for remote environments.",
-      status: "Command executed",
+      content,
+      status,
     },
   ];
+
+  if (!extras.ide.runCommandAndCaptureOutput) {
+    await extras.ide.runCommand(command);
+    return terminal(
+      "Command sent to the remote terminal. Its output is not captured.",
+      "Command executed",
+    );
+  }
+
+  const running = extras.ide.runCommandAndCaptureOutput(
+    command,
+    DEFAULT_TOOL_TIMEOUT_MS,
+  );
+  if (!waitForCompletion) {
+    running.catch(() => {});
+    return terminal(
+      "Command is running in the background in the remote terminal...",
+      "Command is running in the background...",
+    );
+  }
+
+  const result = await running;
+  if (!result) {
+    return terminal(
+      "Command executed in the remote terminal, but its output could not be read because the terminal has no shell integration. Ask the user for the output if you need it.",
+      "Command executed",
+    );
+  }
+  const output = result.output.trim();
+  if (result.timedOut) {
+    return terminal(
+      `${output}\n\n[Command still running after ${DEFAULT_TOOL_TIMEOUT_MS / 1000} seconds; output so far is shown above]`.trim(),
+      "Command timed out",
+    );
+  }
+  const failed = result.exitCode !== undefined && result.exitCode !== 0;
+  return terminal(
+    (output || "(no output)") +
+      (failed ? `\n\nCommand failed with exit code ${result.exitCode}` : ""),
+    failed
+      ? `Command failed with exit code ${result.exitCode}`
+      : "Command completed",
+  );
 };
