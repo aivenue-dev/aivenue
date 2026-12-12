@@ -91,6 +91,9 @@ class AivenueInlineCompletionProvider : InlineCompletionProvider {
 
             when (fimResult) {
                 is FimResult.FimEdit -> {
+                    if (fimResult.fimText.isBlank()) {
+                        return InlineCompletionSuggestion.Empty
+                    }
                     // Render as gray text inline completion
                     return object : InlineCompletionSuggestion {
                         override suspend fun getVariants(): List<InlineCompletionVariant> {
@@ -127,7 +130,9 @@ class AivenueInlineCompletionProvider : InlineCompletionProvider {
                 editor.caretModel.primaryCaret.logicalPosition.line,
                 editor.caretModel.primaryCaret.logicalPosition.column
             )
-            if (variant == null)
+            // A blank suggestion is invisible but still starts a completion
+            // session that takes over keys such as End and Tab
+            if (variant.isNullOrBlank())
                 return InlineCompletionSuggestion.Empty
             return InlineCompletionSingleSuggestion.build(elements = flowOf(InlineCompletionGrayTextElement(variant)))
         }

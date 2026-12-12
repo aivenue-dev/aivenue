@@ -107,6 +107,16 @@ class AivenueInlineCompletionProviderTest : BasePlatformTestCase() {
         assertNull(uuid)
     }
 
+    // upstream Continue issue 12302: a blank suggestion still started a
+    // session, which took over the End key
+    fun `test blank suggestion does not start a completion session`() = myFixture.testInlineCompletion {
+        registerSuggestion("   ")
+        init(PlainTextFileType.INSTANCE, "[some_heading<caret>]")
+        callInlineCompletion()
+        delay()
+        assertInlineHidden()
+    }
+
     private fun registerSuggestion(variant: String?, accept: (String?) -> Unit = {}) =
         myFixture.project.replaceService(
             CompletionService::class.java,
