@@ -6,6 +6,17 @@ import { OpenAIApi } from "./OpenAI.js";
 import { FimCreateParamsStreaming } from "./base.js";
 
 export const DEEPSEEK_API_BASE = "https://api.deepseek.com/";
+
+/**
+ * DeepSeek's FIM endpoint is /beta/completions at the API root. The API
+ * base may already end in /beta/ (the documented FIM base) or /v1/; those
+ * are dropped so the path isn't doubled.
+ */
+export function getDeepSeekFimEndpoint(apiBase: string): URL {
+  const base = new URL(apiBase.endsWith("/") ? apiBase : `${apiBase}/`);
+  base.pathname = base.pathname.replace(/(?:v1|beta)\/$/, "");
+  return new URL("beta/completions", base);
+}
 export class DeepSeekApi extends OpenAIApi {
   constructor(config: DeepseekConfig) {
     super({
@@ -19,7 +30,7 @@ export class DeepSeekApi extends OpenAIApi {
     body: FimCreateParamsStreaming,
     signal: AbortSignal,
   ): AsyncGenerator<ChatCompletionChunk, any, unknown> {
-    const endpoint = new URL("beta/completions", this.apiBase);
+    const endpoint = getDeepSeekFimEndpoint(this.apiBase);
     const resp = await customFetch(this.config.requestOptions)(endpoint, {
       method: "POST",
       body: JSON.stringify({

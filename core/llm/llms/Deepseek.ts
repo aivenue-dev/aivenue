@@ -1,4 +1,5 @@
 import { streamSse } from "@aivenue/fetch";
+import { getDeepSeekFimEndpoint } from "@aivenue/openai-adapters";
 import { CompletionOptions, LLMOptions } from "../../index.js";
 import { osModelsEditPrompt } from "../templates/edit.js";
 
@@ -29,7 +30,7 @@ class Deepseek extends OpenAI {
     signal: AbortSignal,
     options: CompletionOptions,
   ): AsyncGenerator<string> {
-    const endpoint = new URL("beta/completions", this.apiBase);
+    const endpoint = getDeepSeekFimEndpoint(this.apiBase!);
     const resp = await this.fetch(endpoint, {
       method: "POST",
       body: JSON.stringify({
