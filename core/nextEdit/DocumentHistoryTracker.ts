@@ -1,5 +1,12 @@
 import Parser from "web-tree-sitter";
 
+import { localPathOrUriToPath } from "../util/pathToUri";
+
+// Callers pass either file:// URIs or local paths for the same document
+function keyOf(documentPath: string): string {
+  return localPathOrUriToPath(documentPath);
+}
+
 /**
  * Singleton class that keeps track of a map of document paths to their history.
  * The point here is to prevent re-calculating the AST,
@@ -40,8 +47,8 @@ export class DocumentHistoryTracker {
     documentContent: string,
     ast: Parser.Tree,
   ): void {
-    this.documentAstMap.set(documentPath, [ast]);
-    this.documentContentHistoryMap.set(documentPath, [documentContent]);
+    this.documentAstMap.set(keyOf(documentPath), [ast]);
+    this.documentContentHistoryMap.set(keyOf(documentPath), [documentContent]);
   }
 
   /**
@@ -57,11 +64,13 @@ export class DocumentHistoryTracker {
     documentContent: string,
     ast: Parser.Tree,
   ): void {
-    const astHistory = this.documentAstMap.get(documentPath);
-    const documentHistory = this.documentContentHistoryMap.get(documentPath);
+    const astHistory = this.documentAstMap.get(keyOf(documentPath));
+    const documentHistory = this.documentContentHistoryMap.get(
+      keyOf(documentPath),
+    );
 
     if (!astHistory || !documentHistory) {
-      console.error(`Document ${documentPath} not found in AST tracker`);
+      // Not tracked yet (first edit since it was opened)
       this.addDocument(documentPath, documentContent, ast);
       return; // Early return - document was added with initial state
     }
@@ -79,10 +88,9 @@ export class DocumentHistoryTracker {
    * @throws Error if the document doesn't exist in the tracker.
    */
   public getMostRecentAst(documentPath: string): Parser.Tree | null {
-    const astHistory = this.documentAstMap.get(documentPath);
+    const astHistory = this.documentAstMap.get(keyOf(documentPath));
 
     if (!astHistory) {
-      console.error(`Document ${documentPath} not found in AST tracker`);
       return null;
     }
     if (astHistory.length === 0) {
@@ -102,10 +110,11 @@ export class DocumentHistoryTracker {
    * @throws Error if the document doesn't exist in the tracker.
    */
   public getMostRecentDocumentHistory(documentPath: string): string | null {
-    const documentHistory = this.documentContentHistoryMap.get(documentPath);
+    const documentHistory = this.documentContentHistoryMap.get(
+      keyOf(documentPath),
+    );
 
     if (!documentHistory) {
-      console.error(`Document ${documentPath} not found in AST tracker`);
       return null;
     }
     if (documentHistory.length === 0) {
@@ -123,8 +132,8 @@ export class DocumentHistoryTracker {
    * @param documentPath The path of the document to delete.
    */
   public deleteDocument(documentPath: string): void {
-    this.documentAstMap.delete(documentPath);
-    this.documentContentHistoryMap.delete(documentPath);
+    this.documentAstMap.delete(keyOf(documentPath));
+    this.documentContentHistoryMap.delete(keyOf(documentPath));
   }
 
   /**

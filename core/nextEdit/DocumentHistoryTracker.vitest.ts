@@ -1,3 +1,5 @@
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Parser from "web-tree-sitter";
 import { DocumentHistoryTracker } from "./DocumentHistoryTracker";
@@ -61,6 +63,17 @@ describe("DocumentHistoryTracker", () => {
     });
   });
 
+  describe("paths and URIs", () => {
+    it("finds a document pushed by path when looked up by file URI", () => {
+      const docPath = fileURLToPath(pathToFileURL(path.resolve("doc.ts")));
+      tracker.push(docPath, testContent1, mockAst1);
+
+      const uri = pathToFileURL(docPath).toString();
+      expect(tracker.getMostRecentAst(uri)).toBe(mockAst1);
+      expect(tracker.getMostRecentDocumentHistory(uri)).toBe(testContent1);
+    });
+  });
+
   describe("push", () => {
     it("should push a new AST to an existing document's history stack", () => {
       tracker.addDocument(testDocPath, testContent1, mockAst1);
@@ -101,9 +114,7 @@ describe("DocumentHistoryTracker", () => {
       const ast = tracker.getMostRecentAst("nonexistent-path");
 
       expect(ast).toBeNull();
-      expect(consoleErrorSpy).toHaveBeenCalledWith(
-        "Document nonexistent-path not found in AST tracker",
-      );
+      expect(consoleErrorSpy).not.toHaveBeenCalled();
 
       consoleErrorSpy.mockRestore();
     });
@@ -151,9 +162,7 @@ describe("DocumentHistoryTracker", () => {
       const content = tracker.getMostRecentDocumentHistory("nonexistent-path");
 
       expect(content).toBeNull();
-      expect(consoleErrorSpy).toHaveBeenCalledWith(
-        "Document nonexistent-path not found in AST tracker",
-      );
+      expect(consoleErrorSpy).not.toHaveBeenCalled();
 
       consoleErrorSpy.mockRestore();
     });
@@ -195,9 +204,7 @@ describe("DocumentHistoryTracker", () => {
 
       expect(ast).toBeNull();
       expect(content).toBeNull();
-      expect(consoleErrorSpy).toHaveBeenCalledWith(
-        `Document ${testDocPath} not found in AST tracker`,
-      );
+      expect(consoleErrorSpy).not.toHaveBeenCalled();
 
       consoleErrorSpy.mockRestore();
     });
