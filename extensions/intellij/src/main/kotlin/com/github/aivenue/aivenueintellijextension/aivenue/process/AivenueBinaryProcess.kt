@@ -4,6 +4,7 @@ import com.github.aivenue.aivenueintellijextension.proxy.ProxySettings
 import com.github.aivenue.aivenueintellijextension.utils.OS
 import com.github.aivenue.aivenueintellijextension.utils.getAivenueBinaryPath
 import com.github.aivenue.aivenueintellijextension.utils.getOS
+import com.intellij.openapi.diagnostic.Logger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import java.io.File
@@ -35,11 +36,11 @@ class AivenueBinaryProcess(
         return builder
             .directory(File(path).parentFile)
             .start()
-            .apply { onExit().thenRun(onUnexpectedExit).thenRun(::reportErrorTelemetry) }
+            .apply { onExit().thenAccept(::logExitError).thenRun(onUnexpectedExit) }
     }
 
-    private fun reportErrorTelemetry() {
-        var err = process.errorStream?.bufferedReader()?.readText()?.trim()
+    private fun logExitError(exited: Process) {
+        var err = exited.errorStream?.bufferedReader()?.readText()?.trim()
         if (err != null) {
             // There are often "⚡️Done in Xms" messages, and we want everything after the last one
             val delimiter = "⚡ Done in"
@@ -48,10 +49,11 @@ class AivenueBinaryProcess(
                 err = err.substring(doneIndex + delimiter.length)
             }
         }
-
+        log.warn("Aivenue core process exited with code ${exited.exitValue()}: ${err.orEmpty().takeLast(4000)}")
     }
 
     private companion object {
+        private val log = Logger.getInstance(AivenueBinaryProcess::class.java)
 
         private fun setPermissions() {
             val os = getOS()

@@ -16,6 +16,10 @@ inputs:
     description: "Whether this is a dependabot PR"
     required: false
     default: "false"
+  has_api_keys:
+    description: "Whether the provider API keys the tests need are set"
+    required: false
+    default: "true"
 
 runs:
   using: "composite"
@@ -47,7 +51,7 @@ runs:
 
         # Determine whether to ignore API tests
         IGNORE_API_TESTS=false
-        if [ "${{ inputs.is_fork }}" = "true" ] || [ "${{ inputs.is_dependabot }}" = "true" ] || [ "$LLM_CHANGED" = "false" ]; then
+        if [ "${{ inputs.is_fork }}" = "true" ] || [ "${{ inputs.is_dependabot }}" = "true" ] || [ "${{ inputs.has_api_keys }}" != "true" ] || [ "$LLM_CHANGED" = "false" ]; then
           IGNORE_API_TESTS=true
         fi
 
