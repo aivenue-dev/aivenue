@@ -1176,11 +1176,11 @@ To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepo
     apiKeyUrl: "https://chat.asksage.ai/",
   },
   nebius: {
-    title: "Nebius AI Studio",
+    title: "Nebius Token Factory",
     provider: "nebius",
     refPage: "nebius",
     description: "Use the Nebius API to run open-source models",
-    longDescription: `Nebius AI Studio is a cheap hosted service with $100 trial. To get started with Nebius AI Studio:\n1. Obtain an API key from [here](https://studio.nebius.ai)\n2. Paste below\n3. Select a model preset`,
+    longDescription: `To get started with Nebius Token Factory:\n1. Obtain an API key from [here](https://tokenfactory.nebius.com)\n2. Paste below\n3. Select a model preset`,
     params: {
       apiKey: "",
     },
@@ -1189,7 +1189,7 @@ To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepo
         inputType: "text",
         key: "apiKey",
         label: "API Key",
-        placeholder: "Enter your Nebius AI Studio API key",
+        placeholder: "Enter your Nebius Token Factory API key",
         required: true,
       },
       ...completionParamsInputsConfigs,
@@ -1216,7 +1216,7 @@ To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepo
       models.deepseekCoder2Lite,
       models.olmo7b,
     ],
-    apiKeyUrl: "https://studio.nebius.ai/settings/api-keys",
+    apiKeyUrl: "https://tokenfactory.nebius.com",
   },
   siliconflow: {
     title: "SiliconFlow",

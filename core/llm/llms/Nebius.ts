@@ -5,7 +5,7 @@ import OpenAI from "./OpenAI";
 class Nebius extends OpenAI {
   static providerName = "nebius";
   static defaultOptions: Partial<LLMOptions> = {
-    apiBase: "https://api.studio.nebius.ai/v1/",
+    apiBase: "https://api.tokenfactory.nebius.com/v1/",
     useLegacyCompletionsEndpoint: false,
   };
 
@@ -15,7 +15,7 @@ class Nebius extends OpenAI {
     "qwen2.5-coder-32b": "Qwen/Qwen2.5-Coder-32B-Instruct-fast",
     "Qwen/QwQ-32B-Preview": "Qwen/QwQ-32B-Preview",
     "llama3.1-70b-nemotron": "nvidia/Llama-3.1-Nemotron-70B-Instruct-HF-fast",
-    "llama3.1-8b": "meta-llama/Meta-Llama-3.1-70B-Instruct-fast",
+    "llama3.1-8b": "meta-llama/Meta-Llama-3.1-8B-Instruct-fast",
     "llama3.1-70b": "meta-llama/Meta-Llama-3.1-70B-Instruct-fast",
     "llama3.1-405b": "meta-llama/Meta-Llama-3.1-405B-Instruct",
     "mistral-nemo": "mistralai/Mistral-Nemo-Instruct-2407-fast",
@@ -30,8 +30,10 @@ class Nebius extends OpenAI {
     "olmo-7b": "allenai/OLMo-7B-Instruct-hf",
   };
 
+  // Short preset names map to catalog IDs; any other name is a catalog ID
+  // already and is sent unchanged.
   protected _convertModelName(model: string) {
-    return Nebius.MODEL_IDS[model] || this.model;
+    return Nebius.MODEL_IDS[model] ?? model;
   }
 }
 
