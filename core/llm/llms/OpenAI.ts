@@ -271,6 +271,55 @@ class OpenAI extends BaseLLM {
     }
   }
 
+  /**
+   * Self-hosted OpenAI-compatible servers (llama.cpp, vLLM, LM Studio...)
+   * pass chat_template_kwargs to the model's chat template. Hosted APIs such
+   * as OpenAI and Azure reject unknown fields, so it is only sent to these.
+   */
+  private static readonly CHAT_TEMPLATE_KWARGS_PROVIDERS = [
+    "openai",
+    "llama.cpp",
+    "vllm",
+    "lmstudio",
+    "lemonade",
+    "msty",
+  ];
+
+  private sendsChatTemplateKwargs(): boolean {
+    if (
+      this.apiType === "azure" ||
+      !OpenAI.CHAT_TEMPLATE_KWARGS_PROVIDERS.includes(this.providerName)
+    ) {
+      return false;
+    }
+    try {
+      return new URL(this.apiBase!).host !== "api.openai.com";
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * `reasoning: false` turns thinking off through the chat template, which
+   * is how Qwen3, DeepSeek and similar models switch it. Templates that
+   * don't know enable_thinking ignore it.
+   */
+  private applyThinkingSwitch(
+    body: ChatCompletionCreateParams,
+    options?: CompletionOptions,
+  ) {
+    if (options?.reasoning !== false || !this.sendsChatTemplateKwargs()) {
+      return;
+    }
+    const withKwargs = body as ChatCompletionCreateParams & {
+      chat_template_kwargs?: Record<string, unknown>;
+    };
+    withKwargs.chat_template_kwargs = {
+      ...withKwargs.chat_template_kwargs,
+      enable_thinking: false,
+    };
+  }
+
   protected _convertArgs(
     options: CompletionOptions,
     messages: ChatMessage[],
@@ -282,6 +331,7 @@ class OpenAI extends BaseLLM {
     });
 
     finalOptions.stop = options.stop?.slice(0, this.getMaxStopWords());
+    this.applyThinkingSwitch(finalOptions, options);
 
     // OpenAI o1-preview and o1-mini or o3-mini:
     if (this.isOSeriesOrGpt5PlusModel(options.model)) {
@@ -436,8 +486,10 @@ class OpenAI extends BaseLLM {
 
   protected modifyChatBody(
     body: ChatCompletionCreateParams,
+    options?: CompletionOptions,
   ): ChatCompletionCreateParams {
     body.stop = body.stop?.slice(0, this.getMaxStopWords());
+    this.applyThinkingSwitch(body, options);
 
     // OpenAI o1-preview and o1-mini or o3-mini:
     if (this.isOSeriesOrGpt5PlusModel(body.model)) {

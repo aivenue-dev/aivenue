@@ -1,14 +1,25 @@
 import { streamSse } from "@aivenue/fetch";
 import { CompletionOptions, LLMOptions } from "../../index.js";
-import { BaseLLM } from "../index.js";
+import { LlmApiRequestType } from "../openaiTypeConverters.js";
+import OpenAI from "./OpenAI.js";
 
-class LlamaCpp extends BaseLLM {
+/**
+ * Chat goes to llama-server's OpenAI-compatible /chat/completions, so the
+ * model's own chat template applies, along with chat_template_kwargs such
+ * as enable_thinking. Raw completions (autocomplete) keep using /completion.
+ */
+class LlamaCpp extends OpenAI {
   static providerName = "llama.cpp";
   static defaultOptions: Partial<LLMOptions> = {
     apiBase: "http://127.0.0.1:8080/",
   };
 
-  private _convertArgs(options: CompletionOptions, prompt: string) {
+  protected useOpenAIAdapterFor: (LlmApiRequestType | "*")[] = [
+    "chat",
+    "streamChat",
+  ];
+
+  private _convertCompletionArgs(options: CompletionOptions) {
     const finalOptions = {
       n_predict: options.maxTokens,
       frequency_penalty: options.frequencyPenalty,
@@ -42,7 +53,7 @@ class LlamaCpp extends BaseLLM {
         model: this.model,
         prompt,
         stream: true,
-        ...this._convertArgs(options, prompt),
+        ...this._convertCompletionArgs(options),
       }),
       signal,
     });

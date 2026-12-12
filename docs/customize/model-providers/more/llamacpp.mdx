@@ -37,3 +37,18 @@ title: "Llama.cpp"
     ```
     </Tab>
 </Tabs>
+Chat requests go to llama-server's OpenAI-compatible `/chat/completions` endpoint, so the model's own chat template is used. Autocomplete uses `/completion`.
+
+## Turning thinking off
+
+For models whose chat template has a thinking switch (Qwen3, DeepSeek and others), set `reasoning: false` to turn thinking off. Aivenue sends `chat_template_kwargs: { enable_thinking: false }` with each chat request. The same applies to the `openai` provider when `apiBase` points at a self-hosted server rather than api.openai.com.
+
+```yaml title="config.yaml"
+models:
+  - name: Coder (no thinking)
+    provider: llama.cpp
+    model: <MODEL_ID>
+    apiBase: http://localhost:8080
+    defaultCompletionOptions:
+      reasoning: false
+```

@@ -44,6 +44,7 @@ import {
 } from "./templates/edit.js";
 
 const PROVIDER_HANDLES_TEMPLATING: string[] = [
+  "llama.cpp",
   "lmstudio",
   "lemonade",
   "openai",
@@ -91,7 +92,6 @@ const PROVIDER_HANDLES_TEMPLATING: string[] = [
   // HuggingFaceTGI.ts
   // Inception.ts
   // Kindo.ts
-  // LlamaCpp.ts
   // LlamaStack.ts
   // Llamafile.ts
   // Mock.ts
