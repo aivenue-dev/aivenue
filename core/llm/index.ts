@@ -413,7 +413,7 @@ export abstract class BaseLLM implements ILLM {
           ? errorMessageRaw.replace(/"/g, "'")
           : undefined;
       let model = error?.match(/model '(.*)' not found/)?.[1];
-      if (model && resp.url.match("127.0.0.1:11434")) {
+      if (model && /\/\/(127\.0\.0\.1|localhost):11434/.test(resp.url)) {
         text = `The model "${model}" was not found. To download it, run \`ollama run ${model}\`.`;
         return new LLMError(text, this); // No need to add HTTP status details
       } else if (text.includes("/api/chat")) {

@@ -88,10 +88,10 @@ export async function fetchwithRequestOptions(
   init?: RequestInit,
   requestOptions?: RequestOptions,
 ): Promise<Response> {
+  // "localhost" is kept as configured. It used to be rewritten to
+  // 127.0.0.1, which broke servers listening on ::1 only; the agent now
+  // tries both address families instead (see getAgentOptions).
   const url = typeof url_ === "string" ? new URL(url_) : url_;
-  if (url.host === "localhost") {
-    url.host = "127.0.0.1";
-  }
 
   const agentOptions = await getAgentOptions(requestOptions);
 
@@ -143,11 +143,6 @@ export async function fetchwithRequestOptions(
     ...headers,
     ...requestOptions?.headers,
   };
-
-  // Replace localhost with 127.0.0.1
-  if (url.hostname === "localhost") {
-    url.hostname = "127.0.0.1";
-  }
 
   // add extra body properties if provided
   let updatedBody: string | undefined = undefined;

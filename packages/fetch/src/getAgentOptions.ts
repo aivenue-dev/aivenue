@@ -21,6 +21,10 @@ export async function getAgentOptions(
     timeout,
     sessionTimeout: timeout,
     keepAlive: true,
+    // Try every address a host name resolves to, IPv6 and IPv4. "localhost"
+    // may resolve to ::1 first while a server listens on 127.0.0.1 only, or
+    // the other way round. Node 20+ does this by default, Node 18 does not.
+    autoSelectFamily: true,
   };
 
   // Handle ClientCertificateOptions

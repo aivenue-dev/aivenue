@@ -406,12 +406,7 @@ class Ollama extends BaseLLM implements ModelInstaller {
   }
 
   private getEndpoint(endpoint: string): URL {
-    let base = this.apiBase;
-    if (process.env.IS_BINARY) {
-      base = base?.replace("localhost", "127.0.0.1");
-    }
-
-    return new URL(endpoint, base);
+    return new URL(endpoint, this.apiBase);
   }
 
   protected async *_streamComplete(
