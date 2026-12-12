@@ -187,7 +187,7 @@ install_node() {
 
     mkdir -p "$FNM_INSTALL_DIR"
 
-    if ! download "https://fnm.vercel.app/install" | bash -s -- --install-dir "$FNM_INSTALL_DIR" --skip-shell; then
+    if ! download "https://fnm.vercel.app/install" | bash -s -- --install-dir "$FNM_INSTALL_DIR" --force-no-brew --skip-shell; then
         error "Failed to install fnm. Check your network connection and try again."
     fi
 
