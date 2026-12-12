@@ -131,7 +131,16 @@ class DFSWalker {
         entries = await cachedListdir.entries;
         listDirCacheHits++;
       } else {
-        const promise = this.ide.listDir(cur.walkableEntry.uri);
+        // A directory that can't be listed (e.g. a virtual file system that
+        // doesn't support it for some objects) is walked as empty, rather
+        // than failing the walk of every workspace folder
+        const dirUri = cur.walkableEntry.uri;
+        const promise = this.ide.listDir(dirUri).catch((e) => {
+          console.warn(
+            `Skipping directory that can't be listed: ${dirUri}: ${e instanceof Error ? e.message : e}`,
+          );
+          return [] as [string, FileType][];
+        });
         walkDirCache.dirListCache.set(cur.walkableEntry.uri, {
           time: Date.now(),
           entries: promise,
