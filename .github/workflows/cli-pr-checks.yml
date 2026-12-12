@@ -10,14 +10,6 @@ permissions:
   issues: write
 
 jobs:
-  track-rerun:
-    runs-on: ubuntu-latest
-    if: github.run_attempt > 1
-    steps:
-      - uses: actions/checkout@v6
-      - name: Track workflow rerun
-        uses: ./.github/actions/track-rerun
-
   lint:
     runs-on: ubuntu-latest
     steps:
