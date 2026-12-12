@@ -5,6 +5,7 @@ import { getSessionUsage } from "../session.js";
 import { telemetryService } from "../telemetry/telemetryService.js";
 
 import { hadUnhandledError } from "./errorState.js";
+import { markShuttingDown } from "./shutdownState.js";
 import { getGitDiffSnapshot } from "./git.js";
 import { logger } from "./logger.js";
 import {
@@ -191,6 +192,11 @@ function displaySessionUsage(): void {
  * signal that the process encountered errors.
  */
 export async function gracefulExit(code: number = 0): Promise<void> {
+  // From here on no new tool call may start: cleanup below is async, and a
+  // model stream that is still running could otherwise run a tool after
+  // the user pressed Ctrl+C
+  markShuttingDown();
+
   // Display session usage breakdown in verbose mode
   displaySessionUsage();
 

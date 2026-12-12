@@ -46,6 +46,7 @@ import {
 import { uploadArtifactTool } from "./uploadArtifact.js";
 import { writeChecklistTool } from "./writeChecklist.js";
 import { writeFileTool } from "./writeFile.js";
+import { isShuttingDown } from "../util/shutdownState.js";
 
 export type { Tool, ToolCall, ToolParametersSchema };
 
@@ -215,6 +216,12 @@ export async function executeToolCall(
   toolCall: PreprocessedToolCall,
   options: { parallelToolCallCount: number } = { parallelToolCallCount: 1 },
 ): Promise<string> {
+  if (isShuttingDown()) {
+    throw new Error(
+      `Not running ${toolCall.name}: the CLI is shutting down`,
+    );
+  }
+
   const startTime = Date.now();
 
   try {
