@@ -54,4 +54,19 @@ object UriUtils {
         val parsedUri = parseUri(uri)
         return File(parsedUri)
     }
+
+    /**
+     * The decoded local path of a file: URI ("%20" becomes a space), or null
+     * if it is not a local file URI.
+     */
+    fun uriToLocalPathOrNull(uri: String): String? {
+        if (!uri.startsWith("file:")) {
+            return null
+        }
+        return try {
+            uriToFile(uri).path
+        } catch (e: Exception) {
+            null
+        }
+    }
 }

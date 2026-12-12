@@ -75,4 +75,16 @@ class UriUtilsTest : TestCase() {
         assertEquals("/C:/Users/user/projects/[gamemode]/file.lua", parsed.path)
         assertEquals("file:///C:/Users/user/projects/%5Bgamemode%5D/file.lua", parsed.toString())
     }
+
+    // upstream Continue issue 13134: "%20" in project paths was kept, so the
+    // .aivenue folder was created under "Unity%20Projects/My%20Project".
+    fun `test local path is decoded`() {
+        val path = UriUtils.uriToLocalPathOrNull("file:///Unity%20Projects/My%20Project/.aivenue/config.yaml")
+        // Compare the end only: on Windows the path gets a drive letter
+        assertTrue(path!!.endsWith(File("Unity Projects/My Project/.aivenue/config.yaml").path))
+    }
+
+    fun `test local path of a non-file URI is null`() {
+        assertNull(UriUtils.uriToLocalPathOrNull("vscode-remote://ssh/home/file.txt"))
+    }
 }

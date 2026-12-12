@@ -2,6 +2,7 @@ package com.github.aivenue.aivenueintellijextension.aivenue.file
 
 import com.github.aivenue.aivenueintellijextension.FileStats
 import com.github.aivenue.aivenueintellijextension.FileType
+import com.github.aivenue.aivenueintellijextension.aivenue.UriUtils
 import com.intellij.openapi.application.runReadAction
 import com.intellij.openapi.application.runWriteAction
 import com.intellij.openapi.diagnostic.Logger
@@ -9,6 +10,7 @@ import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.TextRange
+import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
@@ -23,7 +25,11 @@ class FileUtils(
         findFile(fileUri) != null
 
     fun writeFile(fileUri: String, content: String) {
-        val path = VfsUtilCore.urlToPath(fileUri)
+        // Decoded, so "%20" in the URI becomes a space instead of a folder
+        // literally named "My%20Project"
+        val path = UriUtils.uriToLocalPathOrNull(fileUri)
+            ?.replace('\\', '/')
+            ?: VfsUtilCore.urlToPath(fileUri)
         val pathDirectory = VfsUtil.getParentDir(path)
             ?: return LOG.warn("Parent directory is null for $path")
         val vfsDirectory = VfsUtil.createDirectories(pathDirectory)
@@ -95,6 +101,9 @@ class FileUtils(
         val normalizedAuthority = normalizeWindowsAuthority(noParams)
         return VirtualFileManager.getInstance()
             .refreshAndFindFileByUrl(normalizedAuthority)
+            // VFS URLs are not percent-encoded; retry with the decoded path
+            ?: UriUtils.uriToLocalPathOrNull(normalizedAuthority)
+                ?.let { LocalFileSystem.getInstance().refreshAndFindFileByPath(it.replace('\\', '/')) }
     }
 
     private fun readDocument(file: VirtualFile, maxLength: Int): String? {

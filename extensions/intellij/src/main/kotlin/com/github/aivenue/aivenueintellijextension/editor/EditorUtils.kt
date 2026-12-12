@@ -1,5 +1,6 @@
 package com.github.aivenue.aivenueintellijextension.editor
 
+import com.github.aivenue.aivenueintellijextension.aivenue.UriUtils
 import com.github.aivenue.aivenueintellijextension.utils.toUriOrNull
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.runWriteAction
@@ -188,7 +189,8 @@ class EditorUtils(val editor: Editor) {
         fun getEditorByCreateFile(project: Project, filepath: String?): EditorUtils? {
             if (!filepath.isNullOrEmpty()) {
                 // file not exists and create
-                val ioFile = File(filepath.replace("file:///", ""))
+                val ioFile = UriUtils.uriToLocalPathOrNull(filepath)?.let { File(it) }
+                    ?: File(filepath.replace("file:///", ""))
                 if (!ioFile.exists()) {
                     ioFile.parentFile?.mkdirs()
                     ioFile.createNewFile()
