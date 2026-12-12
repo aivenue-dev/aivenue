@@ -86,10 +86,19 @@ describe("runTerminalCommandTool", () => {
 
   describe("basic error handling", () => {
     it("should handle non-existent commands", async () => {
-      const command = "definitely-not-a-real-command-xyz123";
+      // Path-qualified, so PowerShell doesn't search every module on
+      // PSModulePath for the name first, which can be slow on CI runners
+      // with many modules installed. The 20s tool timeout fires before
+      // vitest's, so a stall fails with the command's output.
+      const command =
+        process.platform === "win32"
+          ? ".\\definitely-not-a-real-command-xyz123"
+          : "./definitely-not-a-real-command-xyz123";
 
-      await expect(runTerminalCommandTool.run({ command })).rejects.toMatch(
-        /Error \(exit code|Command timed out|not found|not recognized/,
+      await expect(
+        runTerminalCommandTool.run({ command, timeout: 20 }),
+      ).rejects.toMatch(
+        /Error \(exit code|not found|not recognized|No such file/,
       );
     });
   });
