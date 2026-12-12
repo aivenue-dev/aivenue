@@ -12,12 +12,14 @@ import { getGlobalFolderWithName } from "../util/paths";
 import { localPathToUri } from "../util/pathToUri";
 import { getUriPathBasename, joinPathsToUri } from "../util/uri";
 import { SYSTEM_PROMPT_DOT_FILE } from "./getWorkspaceAivenueRuleDotFiles";
-import { SUPPORTED_AGENT_FILES } from "./markdown";
+import { POLICY_FILE, SUPPORTED_AGENT_FILES } from "./markdown";
 export function isAivenueConfigRelatedUri(uri: string): boolean {
   return (
     uri.endsWith(".aivenuerc.json") ||
     uri.endsWith(".prompt") ||
-    !!SUPPORTED_AGENT_FILES.find((file) => uri.endsWith(`/${file}`)) ||
+    [...SUPPORTED_AGENT_FILES, POLICY_FILE].some((file) =>
+      uri.endsWith(`/${file}`),
+    ) ||
     uri.endsWith(SYSTEM_PROMPT_DOT_FILE) ||
     (uri.includes(".aivenue") &&
       (uri.endsWith(".yaml") ||

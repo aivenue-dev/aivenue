@@ -8,9 +8,41 @@ import { joinPathsToUri } from "../../util/uri";
 import { getAllDotAivenueDefinitionFiles } from "../loadLocalAssistants";
 
 export const SUPPORTED_AGENT_FILES = ["AGENTS.md", "AGENT.md", "CLAUDE.md"];
+/** Says what an agent may do in the repository; read as guidance only */
+export const POLICY_FILE = "POLICY.md";
+
+/** The first of fileNames found at a workspace root, as an always-applied rule */
+async function loadFirstRootFile(
+  ide: IDE,
+  workspaceDirs: string[],
+  fileNames: string[],
+): Promise<RuleWithSource | undefined> {
+  for (const workspaceDir of workspaceDirs) {
+    for (const fileName of fileNames) {
+      const fileUri = joinPathsToUri(workspaceDir, fileName);
+      try {
+        if (!(await ide.fileExists(fileUri))) {
+          continue;
+        }
+        const content = await ide.readFile(fileUri);
+        const rule = markdownToRule(content, { uriType: "file", fileUri });
+        return {
+          ...rule,
+          source: "agentFile",
+          sourceFile: fileUri,
+          alwaysApply: true,
+        };
+      } catch (e) {
+        // Can't be read: try the next file
+      }
+    }
+  }
+  return undefined;
+}
+
 /**
- * Loads rules from markdown files in the .aivenue/rules and .aivenue/prompts directories
- * and agent files (AGENTS.md, AGENT.md, CLAUDE.md) at workspace root
+ * Loads rules from markdown files in the .aivenue/rules and .aivenue/prompts directories,
+ * the first agent file (AGENTS.md, AGENT.md, CLAUDE.md) and POLICY.md at a workspace root
  */
 export async function loadMarkdownRules(ide: IDE): Promise<{
   rules: RuleWithSource[];
@@ -19,38 +51,13 @@ export async function loadMarkdownRules(ide: IDE): Promise<{
   const errors: ConfigValidationError[] = [];
   const rules: RuleWithSource[] = [];
 
-  // First, try to load agent files from workspace root
+  // Agent files and POLICY.md at the workspace root apply to every request.
+  // Only the first agent file found is used; POLICY.md is loaded alongside it.
   const workspaceDirs = await ide.getWorkspaceDirs();
-
-  for (const workspaceDir of workspaceDirs) {
-    let agentFileFound = false;
-    for (const fileName of SUPPORTED_AGENT_FILES) {
-      try {
-        const agentFileUri = joinPathsToUri(workspaceDir, fileName);
-        const exists = await ide.fileExists(agentFileUri);
-        if (exists) {
-          const agentContent = await ide.readFile(agentFileUri);
-
-          const rule = markdownToRule(agentContent, {
-            uriType: "file",
-            fileUri: agentFileUri,
-          });
-          rules.push({
-            ...rule,
-            source: "agentFile",
-            sourceFile: agentFileUri,
-            alwaysApply: true,
-          });
-          agentFileFound = true;
-        }
-
-        break; // Use the first found agent file in this workspace
-      } catch (e) {
-        // File doesn't exist or can't be read, continue to next file
-      }
-    }
-    if (agentFileFound) {
-      break; // Use agent file from first workspace that has one
+  for (const fileNames of [SUPPORTED_AGENT_FILES, [POLICY_FILE]]) {
+    const rule = await loadFirstRootFile(ide, workspaceDirs, fileNames);
+    if (rule) {
+      rules.push(rule);
     }
   }
 

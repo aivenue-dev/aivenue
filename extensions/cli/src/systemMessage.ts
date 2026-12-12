@@ -182,6 +182,18 @@ export async function constructSystemMessage(
     console.warn("Warning: Could not read agent configuration file:", error);
   }
 
+  // POLICY.md says what an agent may do in the repository; read alongside
+  // the agent file as guidance
+  try {
+    const policyPath = path.join(process.cwd(), "POLICY.md");
+    if (fs.existsSync(policyPath)) {
+      const policy = fs.readFileSync(policyPath, "utf-8");
+      agentContent = agentContent ? `${agentContent}\n\n${policy}` : policy;
+    }
+  } catch (error) {
+    console.warn("Warning: Could not read POLICY.md:", error);
+  }
+
   // Process additional rules from --rule flags
   const processedRules: string[] = [];
   if (additionalRules && additionalRules.length > 0) {
