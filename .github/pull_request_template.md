@@ -15,7 +15,7 @@
 
 ## Screen recording or screenshot
 
-[ When applicable, please include a short screen recording or screenshot - this makes it much easier for us as contributors to review and understand your changes. See [this PR](https://github.com/continuedev/continue/pull/6455) as a good example. ]
+[ When applicable, please include a short screen recording or screenshot - this makes it much easier for us as contributors to review and understand your changes. ]
 
 ## Tests
 

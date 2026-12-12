@@ -13,7 +13,7 @@ body:
       options:
         - label: I've tried finding an answer on the [Aivenue docs site](https://docs.aivenue.dev/)
           required: false
-        - label: I'm not able to find an [open issue](https://github.com/continuedev/continue/issues?q=is%3Aopen+is%3Aissue) that reports the same bug
+        - label: I'm not able to find an [open issue](https://github.com/itslowis/aivenue/issues?q=is%3Aopen+is%3Aissue) that reports the same bug
           required: false
         - label: I've seen the [troubleshooting guide](https://docs.aivenue.dev/troubleshooting) on the Aivenue Docs
           required: false

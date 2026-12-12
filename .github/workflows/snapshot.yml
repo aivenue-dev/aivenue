@@ -1,0 +1,40 @@
+# Rolling snapshot of main: a single "snapshot" pre-release whose files are
+# replaced on every push. Run it by hand from the Actions tab at any time.
+name: Snapshot
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "docs-site/**"
+      - "**/*.md"
+  workflow_dispatch:
+
+concurrency:
+  group: snapshot
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: v
+        run: |
+          BASE=$(node -p "require('./extensions/vscode/package.json').version")
+          echo "version=${BASE}-snapshot.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: version
+    uses: ./.github/workflows/release-build.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+      tag: snapshot
+      prerelease: true
+      title: Snapshot ${{ needs.version.outputs.version }} (${{ github.sha }})
