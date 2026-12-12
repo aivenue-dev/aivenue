@@ -31,9 +31,11 @@ export const getConfigDependentToolDefinitions = async (
       toolDefinitions.viewRepoMapTool,
       toolDefinitions.viewSubdirectoryTool,
       toolDefinitions.codebaseTool,
-      toolDefinitions.readFileRangeTool,
     );
   }
+
+  // Lets the model read the rest of a file too large for read_file
+  tools.push(toolDefinitions.readFileRangeTool);
 
   if (modelName && isRecommendedAgentModel(modelName)) {
     tools.push(toolDefinitions.multiEditTool);

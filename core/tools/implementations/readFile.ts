@@ -4,7 +4,7 @@ import { getUriPathBasename } from "../../util/uri";
 import { ToolImpl } from ".";
 import { throwIfFileIsSecurityConcern } from "../../indexing/ignore";
 import { getStringArg } from "../parseArgs";
-import { throwIfFileExceedsHalfOfContext } from "./readFileLimit";
+import { fitFileToHalfOfContext } from "./readFileLimit";
 import { AivenueError, AivenueErrorReason } from "../../util/errors";
 
 export const readFileImpl: ToolImpl = async (args, extras) => {
@@ -22,11 +22,9 @@ export const readFileImpl: ToolImpl = async (args, extras) => {
   // Security check on the resolved display path
   throwIfFileIsSecurityConcern(resolvedPath.displayPath);
 
-  const content = await extras.ide.readFile(resolvedPath.uri);
-
-  await throwIfFileExceedsHalfOfContext(
+  const content = await fitFileToHalfOfContext(
     resolvedPath.displayPath,
-    content,
+    await extras.ide.readFile(resolvedPath.uri),
     extras.config.selectedModelByRole.chat,
   );
 
