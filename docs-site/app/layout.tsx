@@ -7,8 +7,7 @@ import "./docs.css";
 
 export const metadata: Metadata = {
   title: "Aivenue Docs",
-  description:
-    "Documentation for Aivenue — the open-source AI code assistant.",
+  description: "Documentation for Aivenue — the open-source AI code assistant.",
 };
 
 export default function RootLayout({

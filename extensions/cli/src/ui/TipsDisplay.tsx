@@ -4,12 +4,12 @@ import React, { useMemo } from "react";
 // Array of helpful tips for Aivenue CLI users
 const AIVENUE_CLI_TIPS = [
   "Use `/help` to learn keyboard shortcuts",
-  "Press escape to pause cn, and press enter to continue",
+  "Press escape to pause aivenue, and press enter to continue",
   "Use arrow keys (↑/↓) to navigate through your input history",
   'Multi-line input is supported by typing "\\" and pressing enter',
-  "Use `cn ls` or `/resume` to resume a previous conversation",
-  'Run `cn` with the `-p` flag for headless mode. For example: `cn -p "Generate a commit message for the current changes. Output _only_ the commit message and nothing else."`',
-  "Use the /init slash command to generate an AGENTS.md file. This will help `cn` understand your codebase and generate better responses.",
+  "Use `aivenue ls` or `/resume` to resume a previous conversation",
+  'Run `aivenue` with the `-p` flag for headless mode. For example: `aivenue -p "Generate a commit message for the current changes. Output _only_ the commit message and nothing else."`',
+  "Use the /init slash command to generate an AGENTS.md file. This will help `aivenue` understand your codebase and generate better responses.",
 ];
 
 interface TipsDisplayProps {
@@ -23,8 +23,7 @@ interface TipsDisplayProps {
 const TipsDisplay: React.FC<TipsDisplayProps> = () => {
   // Randomly select a tip, memoized to prevent changing on re-renders
   const randomTip = useMemo(
-    () =>
-      AIVENUE_CLI_TIPS[Math.floor(Math.random() * AIVENUE_CLI_TIPS.length)],
+    () => AIVENUE_CLI_TIPS[Math.floor(Math.random() * AIVENUE_CLI_TIPS.length)],
     [],
   );
 

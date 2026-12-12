@@ -128,7 +128,7 @@ process.on("SIGINT", async () => {
 const program = new Command();
 
 program
-  .name("cn")
+  .name("aivenue")
   .description(
     "Aivenue CLI - AI-powered development assistant. Starts an interactive session by default, use -p/--print for non-interactive output.",
   )
@@ -195,7 +195,7 @@ addCommonOptions(program)
       ask: options.ask,
       exclude: options.exclude,
       isRootCommand: true,
-      commandName: "cn",
+      commandName: "aivenue",
     });
 
     if (!validation.isValid) {
@@ -238,12 +238,12 @@ addCommonOptions(program)
         "Error: A prompt is required when using the -p/--print flag, unless --prompt, --agent, or --resume is provided.\n\n",
       );
       safeStderr("Usage examples:\n");
-      safeStderr('  cn -p "please review my current git diff"\n');
-      safeStderr('  echo "hello" | cn -p\n');
-      safeStderr('  cn -p "analyze the code in src/"\n');
-      safeStderr("  cn -p --agent my-org/my-agent\n");
-      safeStderr("  cn -p --prompt my-org/my-prompt\n");
-      safeStderr("  cn -p --resume\n");
+      safeStderr('  aivenue -p "please review my current git diff"\n');
+      safeStderr('  echo "hello" | aivenue -p\n');
+      safeStderr('  aivenue -p "analyze the code in src/"\n');
+      safeStderr("  aivenue -p --agent my-org/my-agent\n");
+      safeStderr("  aivenue -p --prompt my-org/my-prompt\n");
+      safeStderr("  aivenue -p --resume\n");
       await gracefulExit(1);
     }
 
@@ -310,7 +310,7 @@ program.on("command:*", () => {
 });
 
 export async function runCli(): Promise<void> {
-  // Handle internal worker subprocess for cn review
+  // Handle internal worker subprocess for aivenue review
   if (process.argv.includes("--internal-review-worker")) {
     const { runReviewWorker } = await import(
       "./commands/review/reviewWorker.js"

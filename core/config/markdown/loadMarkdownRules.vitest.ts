@@ -19,9 +19,7 @@ describe("loadMarkdownRules root files", () => {
     const { rules } = await loadMarkdownRules(
       ideWithFiles({ "file:///repo/CLAUDE.md": "Use tabs." }),
     );
-    expect(rules.map((r) => r.sourceFile)).toEqual([
-      "file:///repo/CLAUDE.md",
-    ]);
+    expect(rules.map((r) => r.sourceFile)).toEqual(["file:///repo/CLAUDE.md"]);
     expect(rules[0].rule).toContain("Use tabs.");
   });
 
@@ -32,9 +30,7 @@ describe("loadMarkdownRules root files", () => {
         "file:///repo/CLAUDE.md": "claude",
       }),
     );
-    expect(rules.map((r) => r.sourceFile)).toEqual([
-      "file:///repo/AGENTS.md",
-    ]);
+    expect(rules.map((r) => r.sourceFile)).toEqual(["file:///repo/AGENTS.md"]);
   });
 
   it("loads POLICY.md alongside the agent file", async () => {

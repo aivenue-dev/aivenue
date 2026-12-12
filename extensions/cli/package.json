@@ -6,7 +6,7 @@
   "types": "dist/index.d.ts",
   "type": "module",
   "bin": {
-    "cn": "dist/cn.js"
+    "aivenue": "dist/aivenue.js"
   },
   "scripts": {
     "test": "vitest run",
@@ -20,7 +20,7 @@
     "build:validate": "node validate-aliases.mjs",
     "build:bundle": "node build.mjs",
     "build": "npm run build:validate && npm run build:bundle",
-    "start": "node dist/cn.js",
+    "start": "node dist/aivenue.js",
     "dev": "tsx src/index.ts",
     "repomix:cli": "npx repomix -o cli-repomix.xml",
     "lint": "tsc --noEmit && eslint .",

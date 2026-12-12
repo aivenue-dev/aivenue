@@ -20,9 +20,7 @@ import { logger } from "../util/logger.js";
 
 import { BaseService, ServiceWithDependencies } from "./BaseService.js";
 import { serviceContainer } from "./ServiceContainer.js";
-import {
-  AgentFileServiceState,
-} from "./types.js";
+import { AgentFileServiceState } from "./types.js";
 
 export const EMPTY_AGENT_FILE_STATE: AgentFileServiceState = {
   agentFile: null,

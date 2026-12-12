@@ -1,20 +1,20 @@
 ---
 name: cn-check
-description: Install and run the Aivenue CLI (`cn`) to execute AI agent checks on local code changes. Use when asked to "run checks", "lint with AI", "review my changes with cn", or set up Aivenue CI locally.
+description: Install and run the Aivenue CLI (`aivenue`) to execute AI agent checks on local code changes. Use when asked to "run checks", "lint with AI", "review my changes with aivenue", or set up Aivenue CI locally.
 license: Apache-2.0
 metadata:
   author: aivenue
   version: "1.0.0"
 ---
 
-# cn check — Local AI Agent Checks
+# aivenue check — Local AI Agent Checks
 
 Run AI-powered code checks locally against your working tree changes using the Aivenue CLI. Each check is an agent (defined in markdown) that reviews your diff, identifies issues, and optionally suggests fixes as a patch.
 
 ## When to Use
 
 - User asks to run AI checks on their code changes
-- User wants to set up `cn check` in a project
+- User wants to set up `aivenue check` in a project
 - User needs to create custom check agents
 - User wants to apply AI-suggested fixes locally
 - User asks about Aivenue CI or agent-based code review
@@ -35,7 +35,7 @@ npm install -g @aivenue/cli
 ### Authenticate (required for Hub checks, optional for local-only)
 
 ```bash
-cn login
+aivenue login
 ```
 
 This opens a browser for authentication. After login, Hub-configured checks are available automatically.
@@ -45,7 +45,7 @@ This opens a browser for authentication. After login, Hub-configured checks are 
 ### Basic: Run all discovered checks
 
 ```bash
-cn check
+aivenue check
 ```
 
 This auto-detects checks from three sources (in priority order):
@@ -57,19 +57,19 @@ This auto-detects checks from three sources (in priority order):
 
 ```bash
 # Run a single local agent
-cn check --agent .aivenue/agents/security-review.md
+aivenue check --agent .aivenue/agents/security-review.md
 
 # Run a Hub-published agent
-cn check --agent myorg/code-style
+aivenue check --agent myorg/code-style
 
 # Run multiple agents
-cn check --agent .aivenue/agents/security.md --agent .aivenue/agents/docs.md
+aivenue check --agent .aivenue/agents/security.md --agent .aivenue/agents/docs.md
 ```
 
 ### Compare against a specific base branch
 
 ```bash
-cn check --base develop
+aivenue check --base develop
 ```
 
 Default: auto-detects `main` or `master`.
@@ -78,19 +78,19 @@ Default: auto-detects `main` or `master`.
 
 ```bash
 # JSON output (for CI pipelines or scripting)
-cn check --format json
+aivenue check --format json
 
 # Unified patch output (pipe to git apply)
-cn check --patch | git apply
+aivenue check --patch | git apply
 
 # Stop on first failure
-cn check --fail-fast
+aivenue check --fail-fast
 ```
 
 ### Auto-fix mode
 
 ```bash
-cn check --fix
+aivenue check --fix
 ```
 
 Runs all checks, then applies any suggested patches directly to the working tree. Patches that conflict are reported but skipped.
@@ -138,7 +138,7 @@ Checks run in parallel by default. Use `--fail-fast` for sequential execution th
 A live-updating table shows check progress:
 
 ```
-cn check  -  3 checks against main  -  5 changed files
+aivenue check  -  3 checks against main  -  5 changed files
 
 Check               Status         Time
 --------------------------------------------
@@ -175,7 +175,7 @@ When complete, a full report prints with pass/fail status, agent output, and sug
 ## CLI Reference
 
 ```
-cn check [options]
+aivenue check [options]
 
 Options:
   --base <branch>     Base branch for diff (default: auto-detect)
@@ -191,10 +191,10 @@ Options:
 
 ## Troubleshooting
 
-| Problem                      | Solution                                                                              |
-| ---------------------------- | ------------------------------------------------------------------------------------- |
-| "No changes detected"        | Make sure you have uncommitted changes or specify `--base`                            |
-| "No checks found"            | Create `.aivenue/agents/*.md` files or run `cn login` for Hub checks                 |
-| Check times out (5 min)      | Reduce diff size or split into focused agents                                         |
-| "Worker exited with code 1"  | Run with `--verbose` to see worker stderr                                             |
-| Patch conflicts with `--fix` | Apply patches manually: `cn check --patch > changes.patch && git apply changes.patch` |
+| Problem                      | Solution                                                                                   |
+| ---------------------------- | ------------------------------------------------------------------------------------------ |
+| "No changes detected"        | Make sure you have uncommitted changes or specify `--base`                                 |
+| "No checks found"            | Create `.aivenue/agents/*.md` files or run `aivenue login` for Hub checks                  |
+| Check times out (5 min)      | Reduce diff size or split into focused agents                                              |
+| "Worker exited with code 1"  | Run with `--verbose` to see worker stderr                                                  |
+| Patch conflicts with `--fix` | Apply patches manually: `aivenue check --patch > changes.patch && git apply changes.patch` |

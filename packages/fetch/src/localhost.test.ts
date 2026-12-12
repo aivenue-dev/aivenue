@@ -22,9 +22,9 @@ async function listenOn(host: string): Promise<number | undefined> {
 
 afterEach(async () => {
   await Promise.all(
-    servers.splice(0).map(
-      (server) => new Promise((resolve) => server.close(resolve)),
-    ),
+    servers
+      .splice(0)
+      .map((server) => new Promise((resolve) => server.close(resolve))),
   );
 });
 

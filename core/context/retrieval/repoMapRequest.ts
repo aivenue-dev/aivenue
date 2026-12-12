@@ -12,10 +12,7 @@ const SUPPORTED_MODEL_TITLE_FAMILIES = [
   "gpt-4",
 ];
 
-function isSupportedModel(
-  config: AivenueConfig,
-  modelTitle?: string,
-): boolean {
+function isSupportedModel(config: AivenueConfig, modelTitle?: string): boolean {
   if (config.experimental?.modelRoles?.repoMapFileSelection) {
     return true;
   }

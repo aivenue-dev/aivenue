@@ -67,12 +67,11 @@ export function shouldQueueInitialPrompt(
   return !hasConversation;
 }
 
- 
 export async function serve(prompt?: string, options: ServeOptions = {}) {
   // Check if prompt should come from stdin instead of parameter
   let actualPrompt = prompt;
   if (!prompt) {
-    // Try to read from stdin (for piped input like: cat file | cn serve)
+    // Try to read from stdin (for piped input like: cat file | aivenue serve)
     const stdinInput = readStdinSync();
     if (stdinInput) {
       actualPrompt = stdinInput;
@@ -339,7 +338,6 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
       server.close(async () => {
         telemetryService.stopActiveTime();
 
-
         gracefulExit(0).catch((err) => {
           logger.error(`Graceful exit failed: ${formatError(err)}`);
           process.exit(1);
@@ -446,7 +444,6 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
         // No direct persistence here; ChatHistoryService handles persistence when appropriate
 
         state.lastActivity = Date.now();
-
       } catch (e: any) {
         if (e.name === "AbortError") {
           logger.debug("Response interrupted");
@@ -484,7 +481,6 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
       server.close(async () => {
         telemetryService.stopActiveTime();
 
-
         gracefulExit(0).catch((err) => {
           logger.error(`Graceful exit failed: ${formatError(err)}`);
           process.exit(1);
@@ -507,7 +503,6 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
     }
     server.close(async () => {
       telemetryService.stopActiveTime();
-
 
       gracefulExit(0).catch((err) => {
         logger.error(`Graceful exit failed: ${formatError(err)}`);

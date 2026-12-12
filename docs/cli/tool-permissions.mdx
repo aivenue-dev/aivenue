@@ -20,13 +20,13 @@ Use `--allow`, `--ask`, and `--exclude` to override defaults at launch:
 
 ```bash
 # Allow file writes without prompting
-cn --allow Write --allow Edit
+aivenue --allow Write --allow Edit
 
 # Exclude terminal commands
-cn --exclude Bash
+aivenue --exclude Bash
 
 # Allow everything (headless automation)
-cn -p "Set up the project" --allow "*"
+aivenue -p "Set up the project" --allow "*"
 ```
 
 Flags take precedence over all other permission sources.
@@ -41,10 +41,10 @@ Flags accept tool matching patterns:
 
 ```bash
 # Allow writing only to TypeScript files
-cn --allow "Write(**/*.ts)"
+aivenue --allow "Write(**/*.ts)"
 
 # Allow bash but not for install commands
-cn --allow Bash --exclude "Bash(npm install*)"
+aivenue --allow Bash --exclude "Bash(npm install*)"
 ```
 
 ## `permissions.yaml`
@@ -79,8 +79,8 @@ When multiple sources define a permission for the same tool, the highest-priorit
 Modes are a shorthand for common permission sets. Switch modes with `Shift+Tab` during a TUI session, or set them at launch:
 
 ```bash
-cn --auto       # Allow all tools without prompting
-cn --readonly   # Plan mode — read-only tools only, no file writes
+aivenue --auto       # Allow all tools without prompting
+aivenue --readonly   # Plan mode — read-only tools only, no file writes
 ```
 
 | Mode | Effect |

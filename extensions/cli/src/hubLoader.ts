@@ -5,11 +5,7 @@
  * processing and string detection remain.
  */
 
-import {
-  AgentFile,
-  ModelConfig,
-  parseAgentFile,
-} from "@aivenue/config-yaml";
+import { AgentFile, ModelConfig, parseAgentFile } from "@aivenue/config-yaml";
 
 import { logger } from "./util/logger.js";
 

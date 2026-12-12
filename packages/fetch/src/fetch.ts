@@ -5,11 +5,7 @@ import { HttpsProxyAgent } from "https-proxy-agent";
 import { BodyInit, RequestInit, Response } from "node-fetch";
 import { getAgentOptions } from "./getAgentOptions.js";
 import patchedFetch from "./node-fetch-patch.js";
-import {
-  getProxy,
-  getProxyMatchHost,
-  shouldBypassProxy,
-} from "./util.js";
+import { getProxy, getProxyMatchHost, shouldBypassProxy } from "./util.js";
 
 const { http, https } = (followRedirects as any).default;
 

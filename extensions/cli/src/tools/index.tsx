@@ -188,9 +188,7 @@ export async function executeToolCall(
   options: { parallelToolCallCount: number } = { parallelToolCallCount: 1 },
 ): Promise<string> {
   if (isShuttingDown()) {
-    throw new Error(
-      `Not running ${toolCall.name}: the CLI is shutting down`,
-    );
+    throw new Error(`Not running ${toolCall.name}: the CLI is shutting down`);
   }
 
   const startTime = Date.now();
@@ -237,9 +235,7 @@ export async function executeToolCall(
     const duration = Date.now() - startTime;
     const errorMessage = error instanceof Error ? error.message : String(error);
     const errorReason =
-      error instanceof AivenueError
-        ? error.reason
-        : AivenueErrorReason.Unknown;
+      error instanceof AivenueError ? error.reason : AivenueErrorReason.Unknown;
 
     telemetryService.logToolResult({
       toolName: toolCall.name,

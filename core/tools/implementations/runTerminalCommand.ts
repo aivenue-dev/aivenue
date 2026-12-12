@@ -39,6 +39,7 @@ function getShellCommand(command: string): { shell: string; args: string[] } {
 
 import { fileURLToPath } from "node:url";
 import { ToolImpl } from ".";
+import type { ContextItem, IDE } from "../..";
 import {
   isProcessBackgrounded,
   markProcessAsRunning,
@@ -556,6 +557,14 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
 
   // For remote environments (SSH, WSL, Dev Container, Codespaces, etc.),
   // run through the IDE's terminal, which executes in the remote.
+  return runRemoteCommand(command, waitForCompletion, extras.ide);
+};
+
+async function runRemoteCommand(
+  command: string,
+  waitForCompletion: boolean,
+  ide: IDE,
+): Promise<ContextItem[]> {
   const terminal = (content: string, status: string) => [
     {
       name: "Terminal",
@@ -565,15 +574,15 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
     },
   ];
 
-  if (!extras.ide.runCommandAndCaptureOutput) {
-    await extras.ide.runCommand(command);
+  if (!ide.runCommandAndCaptureOutput) {
+    await ide.runCommand(command);
     return terminal(
       "Command sent to the remote terminal. Its output is not captured.",
       "Command executed",
     );
   }
 
-  const running = extras.ide.runCommandAndCaptureOutput(
+  const running = ide.runCommandAndCaptureOutput(
     command,
     DEFAULT_TOOL_TIMEOUT_MS,
   );
@@ -607,4 +616,4 @@ export const runTerminalCommandImpl: ToolImpl = async (args, extras) => {
       ? `Command failed with exit code ${result.exitCode}`
       : "Command completed",
   );
-};
+}

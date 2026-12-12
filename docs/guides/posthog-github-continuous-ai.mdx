@@ -45,7 +45,7 @@ Before starting, ensure you have:
         3. Navigate to your organization settings
         4. Click **"API Keys"** and then **"+ New API Key"** 
         5. Copy the API key immediately (you won't see it again!)
-        6. Login to the CLI: `cn login`
+        6. Login to the CLI: `aivenue login`
   </Step>
 
   <Step title="Add Required Secrets to Aivenue CLI">
@@ -137,7 +137,7 @@ Replace `YOUR_API_KEY` with your Personal API Key from PostHog (phx_...).
         Run:
         
         ```bash
-        cn --agent aivenue/posthog-continuous-ai-agent
+        aivenue --agent aivenue/posthog-continuous-ai-agent
         ```
 
         This agent includes:
@@ -149,7 +149,7 @@ Replace `YOUR_API_KEY` with your Personal API Key from PostHog (phx_...).
       <Step title="Run the Analysis">
         From your project directory, run:
         ```bash
-        cn "Give me my PostHog Session data and create GitHub issues based on the problems."
+        aivenue "Give me my PostHog Session data and create GitHub issues based on the problems."
         ```
 
         That's it! The agent handles everything automatically.
@@ -169,7 +169,7 @@ Replace `YOUR_API_KEY` with your Personal API Key from PostHog (phx_...).
     </Step>
     <Step title="Add PostHog + GitHub Analysis Rules">
       Add PostHog GitHub Continuous AI rules to your configuration:
-      1. Pass `--rule bekah-hawrot-weigel/posthog-github-continuous-ai-rules` to `cn` OR
+      1. Pass `--rule bekah-hawrot-weigel/posthog-github-continuous-ai-rules` to `aivenue` OR
       2. Copy the rules to your local `.aivenue/rules` folder. See the [Rules Guide](/customize/deep-dives/rules#how-to-create-rules).
     </Step>
     <Step title="Create Your Custom Prompts">
@@ -177,7 +177,7 @@ Replace `YOUR_API_KEY` with your Personal API Key from PostHog (phx_...).
 
       ```bash
 
-       # In cn TUI mode:
+       # In aivenue TUI mode:
       "Create GitHub issues from the PostHog analysis using gh CLI:
       - For each issue, run: gh issue create --title '🔍 UX Issue: [title]' --body '[details]'
       - Add labels: --label 'bug,user-experience,automated'
@@ -289,10 +289,10 @@ The main workflow above focuses on analyzing session recordings to identify UX i
 
 ```bash
 # Get all feature flags and analyze them
-cn "Use PostHog MCP to fetch all feature flags with feature-flag-get-all. Then analyze each flag to identify: 1) Flags that are 100% rolled out and could be removed, 2) Flags that haven't been updated in 90+ days, 3) Flags with complex targeting that might need simplification, 4) Experimental flags that should be cleaned up."
+aivenue "Use PostHog MCP to fetch all feature flags with feature-flag-get-all. Then analyze each flag to identify: 1) Flags that are 100% rolled out and could be removed, 2) Flags that haven't been updated in 90+ days, 3) Flags with complex targeting that might need simplification, 4) Experimental flags that should be cleaned up."
 
 # Create cleanup issues for identified flags
-cn "For each problematic feature flag identified, create a GitHub issue using gh CLI:
+aivenue "For each problematic feature flag identified, create a GitHub issue using gh CLI:
 - Title: '🏁 Feature Flag Cleanup: [flag_name]'
 - Include flag details: rollout percentage, last modified date, targeting rules
 - Add labels: 'technical-debt', 'feature-flag', 'cleanup'
@@ -300,7 +300,7 @@ cn "For each problematic feature flag identified, create a GitHub issue using gh
 - Include specific recommendations for each flag"
 
 # Audit flag performance impact
-cn "Cross-reference feature flags with PostHog performance metrics to identify flags that may be impacting user experience or site performance. Create performance-focused GitHub issues for flags showing negative impact."
+aivenue "Cross-reference feature flags with PostHog performance metrics to identify flags that may be impacting user experience or site performance. Create performance-focused GitHub issues for flags showing negative impact."
 ```
 
 **Required PostHog MCP Tools:**

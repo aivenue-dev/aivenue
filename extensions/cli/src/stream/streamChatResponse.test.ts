@@ -202,11 +202,7 @@ describe("processStreamingResponse - content preservation", () => {
         undefined,
         "rs/nate/gh/a",
       ),
-      toolCallChunk(
-        "toolu_vrtx_01Jj9m9VbtwVZwcU6A311g6A",
-        undefined,
-        "ivenu",
-      ),
+      toolCallChunk("toolu_vrtx_01Jj9m9VbtwVZwcU6A311g6A", undefined, "ivenu"),
       toolCallChunk(
         "toolu_vrtx_01Jj9m9VbtwVZwcU6A311g6A",
         undefined,

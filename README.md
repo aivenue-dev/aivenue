@@ -25,11 +25,11 @@ cp -r ~/.continue ~/.aivenue
 
 ## What's included
 
-| Component                              | Description                                    |
-| -------------------------------------- | ---------------------------------------------- |
-| [VS Code extension](extensions/vscode) | Agent, chat, edit, and autocomplete in VS Code |
+| Component                               | Description                                    |
+| --------------------------------------- | ---------------------------------------------- |
+| [VS Code extension](extensions/vscode)  | Agent, chat, edit, and autocomplete in VS Code |
 | [JetBrains plugin](extensions/intellij) | The same features in IntelliJ-based IDEs       |
-| [CLI](extensions/cli) (`cn`)           | Terminal coding agent with a headless mode     |
+| [CLI](extensions/cli) (`aivenue`)       | Terminal coding agent with a headless mode     |
 
 ## Getting started
 

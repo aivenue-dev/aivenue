@@ -105,7 +105,7 @@ jobs:
           component: gui
           include-packages: false
         env:
-          GITHUB_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.CI_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Type check and lint
         run: |
@@ -157,7 +157,7 @@ jobs:
           component: vscode
           include-packages: false
         env:
-          GITHUB_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.CI_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Type check and lint
         run: |
@@ -278,7 +278,7 @@ jobs:
           echo "EOF" >> $GITHUB_OUTPUT
         env:
           # https://github.com/microsoft/vscode-ripgrep/issues/9#issuecomment-643965333
-          GITHUB_TOKEN: ${{ secrets.CI_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.CI_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Debug Outputs
         run: |
@@ -308,6 +308,22 @@ jobs:
           name: vscode-extension-build-Linux
           path: extensions/vscode/build
 
+      # Download VS Code and ChromeDriver once here, so the parallel e2e jobs
+      # restore them from cache instead of all downloading (and hitting 429s)
+      - name: Cache e2e storage
+        id: e2e-storage-cache
+        uses: actions/cache@v4
+        with:
+          path: extensions/vscode/e2e/storage
+          key: ${{ runner.os }}-vscode-storage-${{ hashFiles('extensions/vscode/package-lock.json') }}
+
+      - name: Download e2e dependencies
+        if: steps.e2e-storage-cache.outputs.cache-hit != 'true'
+        working-directory: extensions/vscode
+        run: npm run e2e:ci:download
+        env:
+          GITHUB_TOKEN: ${{ secrets.CI_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
+
   vscode-e2e-tests:
     name: ${{ matrix.test_file || 'unknown' }} (${{ matrix.command }})
     needs: [vscode-get-test-file-matrix, vscode-package-extension-linux]
@@ -329,7 +345,7 @@ jobs:
           ssh_key: ${{ secrets.GH_ACTIONS_SSH_TEST_KEY_PEM }}
           ssh_host: ${{ secrets.GH_ACTIONS_SSH_TEST_DNS_NAME }}
           is_fork: ${{ github.event.pull_request.head.repo.fork == true || github.actor == 'dependabot[bot]' }}
-          github_token: ${{ secrets.CI_GITHUB_TOKEN }}
+          github_token: ${{ secrets.CI_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
 
   jetbrains-tests:
     runs-on: ubuntu-latest
@@ -351,7 +367,7 @@ jobs:
         uses: ./.github/actions/run-jetbrains-tests
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          ci-github-token: ${{ secrets.CI_GITHUB_TOKEN }}
+          ci-github-token: ${{ secrets.CI_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
 
   # GitHub does not have a way of requiring that all checks pass (you must manually select each job)
   # This action at least lets us manage the list of required tests via source control

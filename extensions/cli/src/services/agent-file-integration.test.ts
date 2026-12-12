@@ -43,8 +43,7 @@ vi.mock("../auth/workos.js", () => ({
 
 // Mock the config-yaml package
 vi.mock("@aivenue/config-yaml", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("@aivenue/config-yaml")>();
+  const actual = await importOriginal<typeof import("@aivenue/config-yaml")>();
   return {
     ...actual,
     decodePackageIdentifier: vi.fn((id) => ({
@@ -351,9 +350,9 @@ describe("Agent file Integration Tests", () => {
       // Mock the required service states
 
       // The service should throw the error, not handle it gracefully
-      await expect(
-        agentFileService.initialize("owner/agent"),
-      ).rejects.toThrow("Failed to load agent from owner/agent");
+      await expect(agentFileService.initialize("owner/agent")).rejects.toThrow(
+        "Failed to load agent from owner/agent",
+      );
 
       const agentFileState = agentFileService.getState();
       expect(agentFileState.agentFile).toBeNull();
@@ -450,9 +449,7 @@ describe("Agent file Integration Tests", () => {
       });
 
       // mergeUnrolledAssistants would combine this with base config prompts
-      const { mergeUnrolledAssistants } = await import(
-        "@aivenue/config-yaml"
-      );
+      const { mergeUnrolledAssistants } = await import("@aivenue/config-yaml");
       const baseConfig = {
         name: "original",
         version: "1.0.0",

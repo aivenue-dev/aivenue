@@ -187,7 +187,7 @@ jobs:
           Format as markdown suitable for a GitHub pull request comment."
 
           # Run Aivenue CLI in headless mode
-          cn --config aivenue/review-bot \
+          aivenue --config aivenue/review-bot \
              -p "$PROMPT" \
              --auto > review_output.md
 
@@ -351,7 +351,7 @@ The workflow will respond with a targeted review based on your request.
       AIVENUE_ORG: your-org-name      # Add your org
       AIVENUE_CONFIG: username/config-name  # Add your config
     run: |
-      cn --config $AIVENUE_ORG/$AIVENUE_CONFIG \
+      aivenue --config $AIVENUE_ORG/$AIVENUE_CONFIG \
         -p "$PROMPT" \
         --auto > review_output.md
   ```
@@ -415,7 +415,7 @@ The workflow will respond with a targeted review based on your request.
 <Accordion title="No review generated">
 - Verify your Aivenue config is accessible
 - Check Aivenue CLI logs in the workflow run
-- Try running locally: `cn -p "Test prompt" --auto`
+- Try running locally: `aivenue -p "Test prompt" --auto`
 </Accordion>
 <Accordion title="Review comment not posted">
 - Ensure `pull-requests: write` permission is set

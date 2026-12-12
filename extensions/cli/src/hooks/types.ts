@@ -2,7 +2,7 @@
  * Claude Code-compatible hooks system for Aivenue CLI.
  *
  * These types match the exact schemas from Claude Code so that any hook
- * written for `claude` works with `cn` out of the box.
+ * written for `claude` works with `aivenue` out of the box.
  */
 
 // ---------------------------------------------------------------------------

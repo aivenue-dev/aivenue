@@ -80,10 +80,7 @@ export function addCommonOptions(command: Command): Command {
       },
       [] as string[],
     )
-    .option(
-      "--agent <path>",
-      "Load a local agent file",
-    );
+    .option("--agent <path>", "Load a local agent file");
 }
 
 // Function to merge parent options into subcommand options

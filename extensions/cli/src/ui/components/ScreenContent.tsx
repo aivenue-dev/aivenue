@@ -1,6 +1,5 @@
 import React from "react";
 
-
 import type { ChatHistoryItem } from "../../../../../core/index.js";
 import { ConfigSelector } from "../ConfigSelector.js";
 import type { NavigationScreen } from "../context/NavigationContext.js";

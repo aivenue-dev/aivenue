@@ -138,6 +138,11 @@ runs:
         else
           echo "No log directory found to copy"
         fi
+        # Logs and screenshots of the IDE started by the integration tests
+        for log in ../../out/ide-tests/tests/*/*/log; do
+          [ -d "$log" ] && cp -r "$log" "build/reports/ide-$(basename "$(dirname "$log")")-log"
+        done
+        true
 
     - name: Save fails report
       if: ${{ failure() }}

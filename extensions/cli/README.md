@@ -1,6 +1,6 @@
 # Aivenue CLI
 
-The Aivenue CLI (`cn`) is a customizable command line coding agent.
+The Aivenue CLI (`aivenue`) is a customizable command line coding agent.
 
 ![Aivenue CLI Demo](./media/demo.gif)
 
@@ -14,7 +14,7 @@ node ./scripts/build-packages.js
 cd extensions/cli
 npm install
 npm run build
-npm link   # puts `cn` on your PATH
+npm link   # puts `aivenue` on your PATH
 ```
 
 See [BUILD.md](./BUILD.md) for details on the build.
@@ -22,7 +22,7 @@ See [BUILD.md](./BUILD.md) for details on the build.
 ## Usage
 
 ```bash
-cn
+aivenue
 ```
 
 ### Headless Mode
@@ -37,16 +37,16 @@ Headless mode (`-p` flag) runs without an interactive terminal UI, making it per
 
 ```bash
 # Basic usage
-cn -p "Generate a conventional commit name for the current git changes."
+aivenue -p "Generate a conventional commit name for the current git changes."
 
 # With piped input
-echo "Review this code" | cn -p
+echo "Review this code" | aivenue -p
 
 # JSON output for scripting
-cn -p "Analyze the code" --format json
+aivenue -p "Analyze the code" --format json
 
 # Silent mode (strips thinking tags)
-cn -p "Write a README" --silent
+aivenue -p "Write a README" --silent
 ```
 
 **TTY-less Environments**: Headless mode is designed to work in environments without a terminal (TTY), such as when called from VSCode/IntelliJ extensions using terminal commands. The CLI will not attempt to read stdin or initialize the interactive UI when running in headless mode with a supplied prompt.
@@ -57,13 +57,13 @@ The CLI automatically saves your chat history for each terminal session. You can
 
 ```bash
 # Resume the last session in this terminal
-cn --resume
+aivenue --resume
 
 # List recent sessions and choose one to resume
-cn ls
+aivenue ls
 
 # List sessions in JSON format (for scripting)
-cn ls --json
+aivenue ls --json
 ```
 
 ## Command Line Options
@@ -80,10 +80,10 @@ cn ls --json
 
 ## Commands
 
-- `cn`: Start an interactive chat session
-- `cn ls`: List recent sessions with TUI selector to choose one to resume
+- `aivenue`: Start an interactive chat session
+- `aivenue ls`: List recent sessions with TUI selector to choose one to resume
 
-### Session Listing (`cn ls`)
+### Session Listing (`aivenue ls`)
 
 Shows recent sessions, limited by screen height to ensure it fits on your terminal.
 
@@ -95,13 +95,13 @@ The CLI fully supports running in environments without a TTY (terminal):
 
 ```bash
 # From Docker without TTY allocation
-docker run --rm my-image cn -p "Generate docs"
+docker run --rm my-image aivenue -p "Generate docs"
 
 # From CI/CD pipeline
-cn -p "Review changes" --format json
+aivenue -p "Review changes" --format json
 
 # From VSCode/IntelliJ extension terminal tool
-cn -p "Analyze code" --silent
+aivenue -p "Analyze code" --silent
 ```
 
 The CLI automatically detects TTY-less environments and adjusts its behavior:

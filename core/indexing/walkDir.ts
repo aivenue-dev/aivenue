@@ -318,9 +318,7 @@ export async function getIgnoreContext(
   // Find ignore files and get ignore arrays from their contexts
   // These are done separately so that .aivenueignore can override .gitignore
   const gitIgnoreFile = dirFiles.find((name) => name === ".gitignore");
-  const aivenueIgnoreFile = dirFiles.find(
-    (name) => name === ".aivenueignore",
-  );
+  const aivenueIgnoreFile = dirFiles.find((name) => name === ".aivenueignore");
 
   const getGitIgnorePatterns = async () => {
     if (gitIgnoreFile) {

@@ -166,7 +166,6 @@ describe("UpdateNotification", () => {
     expect(lastFrame()).toContain("◉ Remote Mode");
   });
 
-
   it("should show default message when update service has no message", () => {
     mockUseServices.mockReturnValue({
       services: {

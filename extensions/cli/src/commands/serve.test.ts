@@ -90,5 +90,4 @@ describe("serve command", () => {
     // Skip for now to focus on removing top-level mocks
     expect(true).toBe(true);
   });
-
 });

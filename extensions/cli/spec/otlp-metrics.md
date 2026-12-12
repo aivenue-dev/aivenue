@@ -17,18 +17,18 @@ The Aivenue CLI should emit metrics that provide insights into:
 
 ### Environment Variables
 
-| Environment Variable            | Description                                                     | Example Values                       |
-| ------------------------------- | --------------------------------------------------------------- | ------------------------------------ |
+| Environment Variable           | Description                                                     | Example Values                       |
+| ------------------------------ | --------------------------------------------------------------- | ------------------------------------ |
 | `AIVENUE_METRICS_ENABLED`      | Enables OTEL telemetry collection (preferred, takes precedence) | `0` to disable, `1` to enable        |
 | `AIVENUE_CLI_ENABLE_TELEMETRY` | Enables OTEL telemetry collection (legacy, lower precedence)    | `0` to disable, `1` to enable        |
-| `OTEL_METRICS_EXPORTER`         | Metrics exporter type(s) (comma-separated)                      | `console`, `otlp`, `prometheus`      |
-| `OTEL_LOGS_EXPORTER`            | Logs/events exporter type(s) (comma-separated)                  | `console`, `otlp`                    |
-| `OTEL_EXPORTER_OTLP_PROTOCOL`   | Protocol for OTLP exporter (all signals)                        | `grpc`, `http/json`, `http/protobuf` |
-| `OTEL_EXPORTER_OTLP_ENDPOINT`   | OTLP collector endpoint (all signals)                           | `http://localhost:4317`              |
-| `OTEL_EXPORTER_OTLP_HEADERS`    | Authentication headers for OTLP                                 | `Authorization=Bearer token`         |
-| `OTEL_METRIC_EXPORT_INTERVAL`   | Export interval in milliseconds (default: 60000)                | `5000`, `60000`                      |
-| `OTEL_LOGS_EXPORT_INTERVAL`     | Logs export interval in milliseconds (default: 5000)            | `1000`, `10000`                      |
-| `OTEL_LOG_USER_PROMPTS`         | Enable logging of user prompt content (default: disabled)       | `1` to enable                        |
+| `OTEL_METRICS_EXPORTER`        | Metrics exporter type(s) (comma-separated)                      | `console`, `otlp`, `prometheus`      |
+| `OTEL_LOGS_EXPORTER`           | Logs/events exporter type(s) (comma-separated)                  | `console`, `otlp`                    |
+| `OTEL_EXPORTER_OTLP_PROTOCOL`  | Protocol for OTLP exporter (all signals)                        | `grpc`, `http/json`, `http/protobuf` |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`  | OTLP collector endpoint (all signals)                           | `http://localhost:4317`              |
+| `OTEL_EXPORTER_OTLP_HEADERS`   | Authentication headers for OTLP                                 | `Authorization=Bearer token`         |
+| `OTEL_METRIC_EXPORT_INTERVAL`  | Export interval in milliseconds (default: 60000)                | `5000`, `60000`                      |
+| `OTEL_LOGS_EXPORT_INTERVAL`    | Logs export interval in milliseconds (default: 5000)            | `1000`, `10000`                      |
+| `OTEL_LOG_USER_PROMPTS`        | Enable logging of user prompt content (default: disabled)       | `1` to enable                        |
 
 ### Metrics Cardinality Control
 
@@ -45,7 +45,7 @@ All metrics and events share these standard attributes:
 | Attribute           | Description                                                   | Controlled By                                       |
 | ------------------- | ------------------------------------------------------------- | --------------------------------------------------- |
 | `session.id`        | Unique session identifier                                     | `OTEL_METRICS_INCLUDE_SESSION_ID` (default: true)   |
-| `app.version`       | Current Aivenue CLI version                                  | `OTEL_METRICS_INCLUDE_VERSION` (default: false)     |
+| `app.version`       | Current Aivenue CLI version                                   | `OTEL_METRICS_INCLUDE_VERSION` (default: false)     |
 | `organization.id`   | Organization UUID (when authenticated)                        | Always included when available                      |
 | `user.account_uuid` | Account UUID (when authenticated)                             | `OTEL_METRICS_INCLUDE_ACCOUNT_UUID` (default: true) |
 | `terminal.type`     | Terminal type (e.g., `iTerm.app`, `vscode`, `cursor`, `tmux`) | Always included when detected                       |

@@ -57,7 +57,6 @@ describe("ConfigService", () => {
         versionSlug: "version",
       },
     }));
-
   });
 
   describe("State Management", () => {
@@ -297,7 +296,6 @@ describe("ConfigService", () => {
         SERVICE_NAMES.MCP,
       );
     });
-
   });
 
   describe("getAdditionalBlocksFromOptions()", () => {

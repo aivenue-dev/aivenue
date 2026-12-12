@@ -2,11 +2,7 @@ import { render } from "ink-testing-library";
 import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-import {
-  TipsDisplay,
-  shouldShowTip,
-  AIVENUE_CLI_TIPS,
-} from "./TipsDisplay.js";
+import { TipsDisplay, shouldShowTip, AIVENUE_CLI_TIPS } from "./TipsDisplay.js";
 
 describe("TipsDisplay", () => {
   beforeEach(() => {

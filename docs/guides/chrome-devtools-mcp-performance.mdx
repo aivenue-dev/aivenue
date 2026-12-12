@@ -71,7 +71,7 @@ After completing **Quick Setup** above, you have two paths to get started:
         Run:
         
         ```bash
-        cn --agent aivenue/chrome-dev-tools-agent
+        aivenue --agent aivenue/chrome-dev-tools-agent
         ```
 
         This agent includes:
@@ -209,8 +209,8 @@ Now you can use natural language prompts to analyze web performance. The Aivenue
 <Info>
   **Where to run these workflows:**
   - **IDE Extensions**: Use Aivenue in VS Code, JetBrains, or other supported IDEs
-  - **Terminal (TUI mode)**: Run `cn` to enter interactive mode, then type your prompts
-  - **CLI (headless mode)**: Use `cn -p "your prompt"` for headless commands
+  - **Terminal (TUI mode)**: Run `aivenue` to enter interactive mode, then type your prompts
+  - **CLI (headless mode)**: Use `aivenue -p "your prompt"` for headless commands
 
   **Test in Plan Mode First**: Before running performance measurements, test your prompts in plan mode (see the [Plan Mode Guide](/guides/plan-mode-guide); press **Shift+Tab** to switch modes). This shows you what the agent will do without executing it.
 </Info>
@@ -441,7 +441,7 @@ jobs:
         env:
           AIVENUE_API_KEY: ${{ secrets.AIVENUE_API_KEY }}
         run: |
-          cn --agent aivenue/chrome-dev-tools-agent \
+          aivenue --agent aivenue/chrome-dev-tools-agent \
              -p "Navigate to http://localhost:3000 and:
              1. Record performance trace with reload
              2. Extract LCP, FID, CLS values
@@ -642,7 +642,7 @@ Debug performance regression on http://localhost:3000:
 
 ### Performance Issue Quick Reference
 
-| Issue | Quick Fix Command (in cn TUI) |
+| Issue | Quick Fix Command (in aivenue TUI) |
 | :---- | :---------------------------- |
 | Slow LCP | `"Find render-blocking resources and suggest preloading or deferring"` |
 | High CLS | `"Detect layout shifts and identify unsized images or dynamic content"` |

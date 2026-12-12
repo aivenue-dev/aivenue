@@ -107,7 +107,7 @@ Configures output handling for TTY-less environments:
 
 ```typescript
 // Using the run_terminal_command tool
-const command = 'cn -p "Analyze the current git diff"';
+const command = 'aivenue -p "Analyze the current git diff"';
 const result = await runTerminalCommand(command);
 ```
 
@@ -115,7 +115,7 @@ const result = await runTerminalCommand(command);
 
 ```bash
 # Without TTY allocation (-t flag)
-docker run --rm my-image cn -p "Generate a README"
+docker run --rm my-image aivenue -p "Generate a README"
 ```
 
 ### From CI/CD Pipeline
@@ -123,7 +123,7 @@ docker run --rm my-image cn -p "Generate a README"
 ```yaml
 - name: Run Aivenue CLI
   run: |
-    cn -p "Review code changes" --format json
+    aivenue -p "Review code changes" --format json
 ```
 
 ### From Automated Script
@@ -131,7 +131,7 @@ docker run --rm my-image cn -p "Generate a README"
 ```bash
 #!/bin/bash
 # Non-interactive script
-cn -p "Generate commit message for current changes" --silent
+aivenue -p "Generate commit message for current changes" --silent
 ```
 
 ## Environment Variables
@@ -166,7 +166,7 @@ const result = await runCLI(context, {
 ```
 Error: Cannot start TUI in TTY-less environment. No TTY available for interactive mode.
 For non-interactive use, run with -p flag:
-  cn -p "your prompt here"
+  aivenue -p "your prompt here"
 ```
 
 ### Missing Prompt in Headless Mode
@@ -175,10 +175,10 @@ For non-interactive use, run with -p flag:
 Error: A prompt is required when using the -p/--print flag, unless --prompt or --agent is provided.
 
 Usage examples:
-  cn -p "please review my current git diff"
-  echo "hello" | cn -p
-  cn -p "analyze the code in src/"
-  cn -p --agent my-org/my-agent
+  aivenue -p "please review my current git diff"
+  echo "hello" | aivenue -p
+  aivenue -p "analyze the code in src/"
+  aivenue -p --agent my-org/my-agent
 ```
 
 ## Troubleshooting
@@ -190,7 +190,7 @@ Usage examples:
 **Solution**: Ensure using `-p` flag with a prompt:
 
 ```bash
-cn -p "your prompt" --config config.yaml
+aivenue -p "your prompt" --config config.yaml
 ```
 
 ### "Cannot start TUI" Error
@@ -200,7 +200,7 @@ cn -p "your prompt" --config config.yaml
 **Solution**: Use headless mode:
 
 ```bash
-cn -p "your prompt"
+aivenue -p "your prompt"
 ```
 
 ### Raw Mode Error

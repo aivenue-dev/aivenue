@@ -23,7 +23,7 @@ import CLIInstall from '/snippets/cli-install.mdx'
 
 This guide demonstrates how to create automated documentation generation based on code updates in a git branch using the Aivenue CLI, either as part of your local workflow or as part of a GitHub workflow.
 
-This process utilizes the **Aivenue CLI** (`cn`) in **headless mode** to analyze changes and generate the necessary documentation, and commit and push the changes. The goal is to keep the workflow as simple as possible by using straightforward shell commands, Aivenue CLI prompts, and basic git operations.
+This process utilizes the **Aivenue CLI** (`aivenue`) in **headless mode** to analyze changes and generate the necessary documentation, and commit and push the changes. The goal is to keep the workflow as simple as possible by using straightforward shell commands, Aivenue CLI prompts, and basic git operations.
 
 ## Why Use Aivenue CLI for Documentation?
 
@@ -191,7 +191,7 @@ jobs:
     - name: Verify Aivenue CLI installation
       run: |
         echo "Checking Aivenue CLI version..."
-        cn --version || exit 1
+        aivenue --version || exit 1
 
     - name: Set branch name
       id: branch
@@ -217,7 +217,7 @@ jobs:
     - name: Generate documentation with Aivenue CLI
       run: |
         echo "Running Aivenue agent to generate documentation..."
-        cn --config <aivenue-user>/<agent-config> \
+        aivenue --config <aivenue-user>/<agent-config> \
            --auto \
            --allow Write \
            -p \
@@ -285,7 +285,7 @@ git checkout -b "$DOCS_BRANCH_NAME"
 
 # Generate documentation with Aivenue CLI
 echo "Running Aivenue agent to generate documentation..."
-cn -config "$AIVENUE_ORG/$AIVENUE_CONFIG" \
+aivenue -config "$AIVENUE_ORG/$AIVENUE_CONFIG" \
    --auto \
    --allow Write \
    -p \

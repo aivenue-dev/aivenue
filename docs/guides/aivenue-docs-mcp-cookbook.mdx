@@ -30,7 +30,7 @@ Before starting, ensure you have:
   <Tab title="⚡ Quick Start (Recommended)">
     ```bash
     # From your Aivenue docs directory
-    cn --config aivenue/docs-mintlify
+    aivenue --config aivenue/docs-mintlify
     ```
 
     This agent includes:
@@ -73,7 +73,7 @@ Cookbooks show how to use Aivenue CLI with specific tools or services. Here's ho
 <Steps>
   <Step title="Research Existing Cookbooks">
     ```bash
-    cn --config aivenue/docs-mintlify
+    aivenue --config aivenue/docs-mintlify
     ```
 
     **Prompt:**
@@ -394,7 +394,7 @@ jobs:
           If no updates needed, respond with 'NO_DOCS_NEEDED'.
           Be specific and concise."
 
-          cn --config aivenue/docs-mintlify -p "$PROMPT" --auto > analysis.md || {
+          aivenue --config aivenue/docs-mintlify -p "$PROMPT" --auto > analysis.md || {
             echo "⚠️ Analysis failed"
             echo "needs_docs=false" >> $GITHUB_OUTPUT
             exit 0

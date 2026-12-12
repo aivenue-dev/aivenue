@@ -419,9 +419,7 @@ const getCommandsMap: (
     "aivenue.viewHistory": () => {
       vscode.commands.executeCommand("aivenue.navigateTo", "/history", true);
     },
-    "aivenue.focusAivenueSessionId": async (
-      sessionId: string | undefined,
-    ) => {
+    "aivenue.focusAivenueSessionId": async (sessionId: string | undefined) => {
       if (!sessionId) {
         sessionId = await vscode.window.showInputBox({
           prompt: "Enter the Session ID",
@@ -538,8 +536,7 @@ const getCommandsMap: (
       const quickPick = vscode.window.createQuickPick();
 
       const { config: aivenueConfig } = await configHandler.loadConfig();
-      const autocompleteModels =
-        aivenueConfig?.modelsByRole.autocomplete ?? [];
+      const autocompleteModels = aivenueConfig?.modelsByRole.autocomplete ?? [];
       const selected =
         aivenueConfig?.selectedModelByRole?.autocomplete?.title ?? undefined;
 

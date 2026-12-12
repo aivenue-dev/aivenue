@@ -104,9 +104,9 @@ describe("isSecurityConcern", () => {
     });
 
     it("allows source files in a private folder, but not keys", () => {
-      expect(
-        isSecurityConcern("Source/Module/Private/ExampleActor.cpp"),
-      ).toBe(false);
+      expect(isSecurityConcern("Source/Module/Private/ExampleActor.cpp")).toBe(
+        false,
+      );
       expect(isSecurityConcern("/repo/Source/Module/Private/Actor.cpp")).toBe(
         false,
       );

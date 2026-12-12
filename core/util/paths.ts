@@ -56,10 +56,7 @@ export function getAivenueUtilsPath(): string {
 }
 
 export function getGlobalAivenueIgnorePath(): string {
-  const aivenueIgnorePath = path.join(
-    getAivenueGlobalPath(),
-    ".aivenueignore",
-  );
+  const aivenueIgnorePath = path.join(getAivenueGlobalPath(), ".aivenueignore");
   if (!fs.existsSync(aivenueIgnorePath)) {
     fs.writeFileSync(aivenueIgnorePath, "");
   }

@@ -7,7 +7,7 @@ import CLIInstall from '/snippets/cli-install.mdx'
 
 <OSAutoDetect />
 
-Aivenue CLI (`cn`) is a terminal-based coding agent. It can edit files, run commands, and work through multi-step tasks — the same agent that powers the Aivenue IDE extensions, running in your terminal.
+Aivenue CLI (`aivenue`) is a terminal-based coding agent. It can edit files, run commands, and work through multi-step tasks — the same agent that powers the Aivenue IDE extensions, running in your terminal.
 
 <Frame>
   <img src="/images/cn-demo.gif" />
@@ -20,7 +20,7 @@ Aivenue CLI (`cn`) is a terminal-based coding agent. It can edit files, run comm
 Verify the installation:
 
 ```bash
-cn --version
+aivenue --version
 ```
 
 ### Requirements
@@ -32,14 +32,14 @@ cn --version
 
 ```bash
 cd your-project
-cn
+aivenue
 ```
 
-If `~/.aivenue/config.yaml` doesn't exist yet, `cn` asks for an Anthropic API key and writes a starter config. After that, you're in a session and can start typing.
+If `~/.aivenue/config.yaml` doesn't exist yet, `aivenue` asks for an Anthropic API key and writes a starter config. After that, you're in a session and can start typing.
 
 ## Configure models
 
-`cn` reads `~/.aivenue/config.yaml`, or the file you pass with `--config <path>`. Any provider Aivenue supports works here, including a private OpenAI-compatible endpoint:
+`aivenue` reads `~/.aivenue/config.yaml`, or the file you pass with `--config <path>`. Any provider Aivenue supports works here, including a private OpenAI-compatible endpoint:
 
 ```yaml title="~/.aivenue/config.yaml"
 name: My Config
@@ -64,14 +64,14 @@ models:
 
 ```bash
 export ANTHROPIC_API_KEY=your-key-here
-cn -p "your prompt"
+aivenue -p "your prompt"
 ```
 
 ## Two modes
 
-**[TUI mode](/cli/tui-mode)** — run `cn` to start an interactive session. You type messages, reference files with `@`, approve tool calls, and iterate with the agent. This is the default.
+**[TUI mode](/cli/tui-mode)** — run `aivenue` to start an interactive session. You type messages, reference files with `@`, approve tool calls, and iterate with the agent. This is the default.
 
-**[Headless mode](/cli/headless-mode)** — run `cn -p "your prompt"` for single-shot automation. The agent runs to completion and prints its response to stdout. Use this in scripts, CI/CD, and git hooks.
+**[Headless mode](/cli/headless-mode)** — run `aivenue -p "your prompt"` for single-shot automation. The agent runs to completion and prints its response to stdout. Use this in scripts, CI/CD, and git hooks.
 
 ## Common flags
 
@@ -90,4 +90,4 @@ cn -p "your prompt"
 | `--agent <slug>` | Load an agent file by slug |
 | `--verbose` | Enable verbose logging |
 
-Run `cn --help` for the full list.
+Run `aivenue --help` for the full list.

@@ -60,7 +60,7 @@ After ensuring you meet the **Prerequisites** above, you have two paths to get s
       <Step title="Load the Pre-Built Agent">
         Run:
         ```bash
-        cn --agent aivenue/github-project-manager-agent
+        aivenue --agent aivenue/github-project-manager-agent
         ```
 
         Make sure your `GITHUB_TOKEN` environment variable is set.
@@ -69,14 +69,14 @@ After ensuring you meet the **Prerequisites** above, you have two paths to get s
       <Step title="Launch the Agent">
         From your repo root:
         ```bash
-        cn --agent aivenue/github-project-manager-agent
+        aivenue --agent aivenue/github-project-manager-agent
         ```
         Now try: "List my open issues labeled bug and summarize priorities."
       </Step>
     </Steps>
 
     <Info>
-      You can also attach an MCP to a one-off session: `cn --mcp anthropic/github-mcp`.
+      You can also attach an MCP to a one-off session: `aivenue --mcp anthropic/github-mcp`.
     </Info>
   </Tab>
 
@@ -133,10 +133,10 @@ Use natural language to explore, triage, and act on open issues. The agent calls
 <Info>
   **Where to run these workflows:**
   - **IDE Extensions**: Use Aivenue in VS Code, JetBrains, or other supported IDEs
-  - **Terminal (TUI mode)**: Run `cn` to enter interactive mode, then type your prompts
-  - **CLI (headless mode)**: Use `cn -p "your prompt" --auto` for automation
+  - **Terminal (TUI mode)**: Run `aivenue` to enter interactive mode, then type your prompts
+  - **CLI (headless mode)**: Use `aivenue -p "your prompt" --auto` for automation
   
-  To run any of the example prompts below in headless mode, use `cn -p "prompt"`
+  To run any of the example prompts below in headless mode, use `aivenue -p "prompt"`
 </Info>
 
 ### Triage and Summaries
@@ -278,7 +278,7 @@ jobs:
       - name: Weekly Issue Triage Summary
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
-          cn --agent aivenue/github-project-manager-agent \
+          aivenue --agent aivenue/github-project-manager-agent \
              -p "List open issues updated in the last 14 days. Group by label and priority. Propose top 5 actions and include issue links." \
              --auto > issue_summary.txt
 
@@ -287,7 +287,7 @@ jobs:
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          REPORT=$(        cn --agent aivenue/github-project-manager-agent \
+          REPORT=$(        aivenue --agent aivenue/github-project-manager-agent \
             -p "Summarize the context for PR #${PR_NUMBER}: related open issues, risk areas, and test suggestions. Keep under 200 words." \
             --auto)
           gh pr comment ${PR_NUMBER} --body "$REPORT"

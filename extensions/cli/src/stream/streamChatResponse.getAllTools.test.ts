@@ -25,7 +25,7 @@ describe("getRequestTools - Tool Filtering", () => {
   });
 
   test("should exclude Bash tool in plan mode after service initialization", async () => {
-    // Initialize services in plan mode (simulating `cn -p`)
+    // Initialize services in plan mode (simulating `aivenue -p`)
     await initializeServices({
       headless: false,
       toolPermissionOverrides: {

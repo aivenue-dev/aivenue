@@ -76,7 +76,7 @@ After ensuring you meet the **Prerequisites** above, you have two paths to get s
         Run:
 
         ```bash
-        cn --agent aivenue/sanity-assistant-agent
+        aivenue --agent aivenue/sanity-assistant-agent
         ```
 
         This agent includes:
@@ -116,7 +116,7 @@ After ensuring you meet the **Prerequisites** above, you have two paths to get s
 
     <Tip>
       **Installation methods:**
-      1. **Quick CLI install**: `cn --mcp sanity/sanity-mcp`
+      1. **Quick CLI install**: `aivenue --mcp sanity/sanity-mcp`
       2. **Manual configuration**: Add the MCP to your agent configuration
 
       Once installed, Sanity MCP tools become available to your Aivenue agent for all prompts.
@@ -133,7 +133,7 @@ After ensuring you meet the **Prerequisites** above, you have two paths to get s
         <Step title="Your First MCP Conversation">
         Start with these beginner-friendly prompts:
         ```bash
-        cn
+        aivenue
         # Try these starter prompts:
         # "Show me all blog posts published in the last month"
         # "Show me all the document types in my Sanity schema and explain their relationships"
@@ -213,15 +213,15 @@ Now you can use natural language prompts to manage your Sanity content and schem
 <Info>
   **Where to run these workflows:**
   - **IDE Extensions**: Use Aivenue in VS Code, JetBrains, or other supported IDEs
-  - **Terminal (TUI mode)**: Run `cn` to enter interactive mode, then type your prompts
-  - **CLI (headless mode)**: Use `cn -p "your prompt"` for headless commands
+  - **Terminal (TUI mode)**: Run `aivenue` to enter interactive mode, then type your prompts
+  - **CLI (headless mode)**: Use `aivenue -p "your prompt"` for headless commands
 
   **Test in Plan Mode First**: Before running operations that might make
   changes, test your prompts in plan mode (see the [Plan Mode
   Guide](/guides/plan-mode-guide); press **Shift+Tab** to switch modes in TUI/IDE). This
   shows you what the agent will do without executing it.
 
-  To run any of the example prompts below in headless mode, use `cn -p "prompt"`
+  To run any of the example prompts below in headless mode, use `aivenue -p "prompt"`
 </Info>
 
 <Info>
@@ -397,7 +397,7 @@ jobs:
       - name: Validate Schema Structure
         run: |
           echo "🔍 Validating schema structure..."
-          cn --agent aivenue/sanity-assistant-agent \
+          aivenue --agent aivenue/sanity-assistant-agent \
              -p "Analyze the Sanity schema for any structural issues,
                  missing required fields, or broken references between document types." \
              --auto
@@ -405,7 +405,7 @@ jobs:
       - name: Check Content Integrity
         run: |
           echo "📊 Checking content integrity..."
-          cn --agent aivenue/sanity-assistant-agent \
+          aivenue --agent aivenue/sanity-assistant-agent \
              -p "Run GROQ queries to identify any orphaned documents,
                  broken references, or missing required fields in the content." \
              --auto
@@ -413,7 +413,7 @@ jobs:
       - name: Generate Schema Documentation
         run: |
           echo "📝 Generating schema documentation..."
-          cn --agent aivenue/sanity-assistant-agent \
+          aivenue --agent aivenue/sanity-assistant-agent \
              -p "Generate a markdown summary of all schema changes
                  in this PR and their potential impact on existing content." \
              --auto > schema-changes.md
@@ -423,7 +423,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          REPORT=$(          cn --agent aivenue/sanity-assistant-agent \
+          REPORT=$(          aivenue --agent aivenue/sanity-assistant-agent \
              -p "Generate a concise summary (200 words or less) of:
                  - Schema validation results
                  - Content integrity checks

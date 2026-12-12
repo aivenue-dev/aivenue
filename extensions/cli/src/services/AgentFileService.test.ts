@@ -84,8 +84,7 @@ vi.mock("../auth/workos.js", () => ({
 
 // Mock the config-yaml package
 vi.mock("@aivenue/config-yaml", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("@aivenue/config-yaml")>();
+  const actual = await importOriginal<typeof import("@aivenue/config-yaml")>();
   return {
     ...actual,
   };
@@ -165,7 +164,6 @@ describe("AgentFileService", () => {
 
   describe("initialization", () => {
     it("should initialize with empty state when no agent slug provided", async () => {
-
       const result = await agentFileService.initialize(undefined);
 
       expect(result).toEqual(EMPTY_AGENT_FILE_STATE);
@@ -174,7 +172,6 @@ describe("AgentFileService", () => {
     });
 
     it("should load and parse agent file when slug is provided", async () => {
-
       await agentFileService.initialize("owner/agent");
 
       expect(mockLoadPackageFromHub).toHaveBeenCalledWith(
@@ -191,7 +188,6 @@ describe("AgentFileService", () => {
     });
 
     it("should load agent file model when model is specified", async () => {
-
       await agentFileService.initialize("owner/agent");
 
       expect(mockLoadModelFromHub).toHaveBeenCalledWith("gpt-4-agent");
@@ -206,7 +202,6 @@ describe("AgentFileService", () => {
 
   describe("rules parsing", () => {
     it("should parse rules when agent file has rules", async () => {
-
       await agentFileService.initialize("owner/agent");
 
       const state = agentFileService.getState();
@@ -227,7 +222,6 @@ describe("AgentFileService", () => {
 
   describe("tools parsing", () => {
     it("should parse tools when agent file has tools", async () => {
-
       await agentFileService.initialize("owner/agent");
 
       const state = agentFileService.getState();
@@ -259,7 +253,6 @@ describe("AgentFileService", () => {
       const state = agentFileService.getState();
       expect(state.agentFileModel).toBeNull();
     });
-
   });
 
   describe("error handling", () => {
@@ -270,9 +263,9 @@ describe("AgentFileService", () => {
         throw new Error("File not found");
       });
 
-      await expect(
-        agentFileService.initialize("owner/agent"),
-      ).rejects.toThrow("Failed to load agent from owner/agent");
+      await expect(agentFileService.initialize("owner/agent")).rejects.toThrow(
+        "Failed to load agent from owner/agent",
+      );
 
       const state = agentFileService.getState();
       expect(state.agentFile).toBeNull();
@@ -284,23 +277,22 @@ describe("AgentFileService", () => {
         throw new Error("File not found");
       });
 
-      await expect(
-        agentFileService.initialize("invalid-slug"),
-      ).rejects.toThrow("Failed to load agent from invalid-slug");
+      await expect(agentFileService.initialize("invalid-slug")).rejects.toThrow(
+        "Failed to load agent from invalid-slug",
+      );
     });
 
     it("should throw error when model loading fails", async () => {
       mockLoadModelFromHub.mockRejectedValue(new Error("Model load error"));
 
-      await expect(
-        agentFileService.initialize("owner/agent"),
-      ).rejects.toThrow("Model load error");
+      await expect(agentFileService.initialize("owner/agent")).rejects.toThrow(
+        "Model load error",
+      );
     });
   });
 
   describe("state management", () => {
     it("should return correct state after initialization", async () => {
-
       await agentFileService.initialize("owner/agent");
 
       const state = agentFileService.getState();
@@ -374,8 +366,7 @@ You are a helpful agent`;
       it("should load from hub when slug has valid two-part format", async () => {
         mockLoadPackageFromHub.mockResolvedValue(mockAgentFile);
 
-        const result =
-          await agentFileService.getAgentFile("aivenue/dev-agent");
+        const result = await agentFileService.getAgentFile("aivenue/dev-agent");
 
         expect(mockLoadPackageFromHub).toHaveBeenCalledWith(
           "aivenue/dev-agent",

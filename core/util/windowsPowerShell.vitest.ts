@@ -4,7 +4,8 @@ import { findWindowsPowerShell } from "./windowsPowerShell";
 
 describe("findWindowsPowerShell", () => {
   it("prefers pwsh.exe when it is on PATH", () => {
-    const pathValue = 'C:\\Windows\\System32;"C:\\Program Files\\PowerShell\\7"';
+    const pathValue =
+      'C:\\Windows\\System32;"C:\\Program Files\\PowerShell\\7"';
     const shell = findWindowsPowerShell(
       pathValue,
       (file) => file === "C:\\Program Files\\PowerShell\\7\\pwsh.exe",

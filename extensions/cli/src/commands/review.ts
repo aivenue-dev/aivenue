@@ -303,7 +303,7 @@ export async function review(options: ReviewOptions = {}): Promise<void> {
           "  1. Create .aivenue/agents/my-review.md with agent instructions\n",
         ) +
         chalk.dim(
-          "  2. Or specify an agent: cn review --review-agents org/agent-name\n",
+          "  2. Or specify an agent: aivenue review --review-agents org/agent-name\n",
         ) +
         chalk.dim("  3. Or configure reviews on https://aivenue.dev\n"),
     );
