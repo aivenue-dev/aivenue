@@ -56,7 +56,10 @@ export function convertOpenAIMessagesToVercel(
       case "user":
         vercelMessages.push({
           role: "user",
-          content: msg.content,
+          content:
+            typeof msg.content === "string"
+              ? msg.content
+              : msg.content.map(convertUserContentPart),
         });
         break;
 
@@ -136,4 +139,25 @@ export function convertOpenAIMessagesToVercel(
   }
 
   return vercelMessages;
+}
+
+/**
+ * OpenAI image parts ({ type: "image_url", image_url: { url } }) become AI SDK
+ * image parts. A data: URL is split into its base64 data and media type;
+ * the SDK only takes http(s) URLs as URLs.
+ */
+function convertUserContentPart(part: any): any {
+  if (part?.type !== "image_url" || !part.image_url?.url) {
+    return part;
+  }
+  const url: string = part.image_url.url;
+  const dataUrl = /^data:([^;,]+)?(?:;[^,]*)?;base64,(.*)$/s.exec(url);
+  if (dataUrl) {
+    return {
+      type: "image",
+      image: dataUrl[2],
+      ...(dataUrl[1] ? { mediaType: dataUrl[1] } : {}),
+    };
+  }
+  return { type: "image", image: new URL(url) };
 }
