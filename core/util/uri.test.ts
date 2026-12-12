@@ -43,6 +43,15 @@ describe("uri utils", () => {
       "file:///workspace/project2",
     ];
 
+    it("matches a Windows drive whether or not its colon is encoded", () => {
+      const result = findUriInDirs(
+        "file:///C:/Users/me/project/src/my%20file.ts",
+        ["file:///c%3A/Users/me/project"],
+      );
+      expect(result.foundInDir).toBe("file:///c%3A/Users/me/project");
+      expect(result.relativePathOrBasename).toBe("src/my file.ts");
+    });
+
     it("should find URI in directory", () => {
       const result = findUriInDirs(
         "file:///workspace/project1/src/file.ts",

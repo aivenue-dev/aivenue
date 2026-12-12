@@ -22,6 +22,21 @@ export function getCleanUriPath(uri: string) {
   return clean;
 }
 
+/**
+ * One path segment in comparable form. The same Windows folder arrives as
+ * "c%3A" from VS Code and as "C:" from Node's pathToFileURL, and other
+ * characters may be encoded by one side and not the other.
+ */
+function normalizePathPart(part: string): string {
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(part);
+  } catch {
+    decoded = part;
+  }
+  return /^[a-zA-Z]:$/.test(decoded) ? decoded.toLowerCase() : decoded;
+}
+
 export function findUriInDirs(
   uri: string,
   dirUriCandidates: string[],
@@ -57,7 +72,10 @@ export function findUriInDirs(
     }
     let allDirPartsMatch = true;
     for (let i = 0; i < dirPathParts.length; i++) {
-      if (dirPathParts[i] !== uriPathParts[i]) {
+      if (
+        normalizePathPart(dirPathParts[i]) !==
+        normalizePathPart(uriPathParts[i])
+      ) {
         allDirPartsMatch = false;
       }
     }
