@@ -171,6 +171,18 @@ export class AivenueCompletionProvider
       return null;
     }
 
+    // With editor.inlineSuggest.enabled off, suggestions come only from the
+    // trigger key. Once a suggestion was triggered, VS Code keeps asking with
+    // automatic triggers as the user types, so those are refused here.
+    if (
+      context.triggerKind === vscode.InlineCompletionTriggerKind.Automatic &&
+      vscode.workspace
+        .getConfiguration("editor", document)
+        .get<boolean>("inlineSuggest.enabled") === false
+    ) {
+      return null;
+    }
+
     if (document.uri.scheme === "vscode-scm") {
       return null;
     }

@@ -46,6 +46,62 @@ beforeEach(() => {
   );
 
   (vscode.window as any).activeTextEditor = null;
+  (vscode.workspace.getConfiguration as any).mockImplementation(() => ({
+    get: vi.fn(),
+  }));
+});
+
+describe("AivenueCompletionProvider with inline suggestions turned off", () => {
+  function turnOffInlineSuggest() {
+    (vscode.workspace.getConfiguration as any).mockImplementation(
+      (section: string) => ({
+        get: vi.fn((key: string) =>
+          section === "editor" && key === "inlineSuggest.enabled"
+            ? false
+            : undefined,
+        ),
+      }),
+    );
+  }
+
+  it("ignores automatic triggers", async () => {
+    turnOffInlineSuggest();
+    const document = createDocument();
+    setActiveEditor(document);
+
+    const result = await buildProvider().provideInlineCompletionItems(
+      document,
+      createPosition(),
+      createContext(),
+      createToken(),
+    );
+
+    expect(result).toBeNull();
+    expect(mockNextEditProvider.startChain).not.toHaveBeenCalled();
+    expect(
+      mockNextEditProvider.provideInlineCompletionItems,
+    ).not.toHaveBeenCalled();
+  });
+
+  it("still answers the trigger key", async () => {
+    turnOffInlineSuggest();
+    const document = createDocument();
+    setActiveEditor(document);
+
+    await buildProvider().provideInlineCompletionItems(
+      document,
+      createPosition(),
+      {
+        ...createContext(),
+        triggerKind: (vscode.InlineCompletionTriggerKind as any).Invoke,
+      },
+      createToken(),
+    );
+
+    expect(
+      mockNextEditProvider.provideInlineCompletionItems,
+    ).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("AivenueCompletionProvider triggering logic", () => {
