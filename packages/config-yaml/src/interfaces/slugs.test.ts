@@ -217,3 +217,23 @@ describe("PackageIdentifier", () => {
     }
   });
 });
+
+// upstream Continue issue 13372: Windows absolute paths were decoded as
+// package slugs ("C:/project/rule.yaml" became owner "C:").
+describe("decodePackageIdentifier with Windows paths", () => {
+  it.each([
+    "C:\\project\\rule.yaml",
+    "C:/project/rule.yaml",
+    "d:\\rules\\rule.md",
+    "\\\\server\\share\\rule.yaml",
+  ])("treats %s as a file", (path) => {
+    expect(decodePackageIdentifier(path)).toEqual({
+      uriType: "file",
+      fileUri: path,
+    });
+  });
+
+  it("still decodes slugs", () => {
+    expect(decodePackageIdentifier("owner/package").uriType).toBe("slug");
+  });
+});

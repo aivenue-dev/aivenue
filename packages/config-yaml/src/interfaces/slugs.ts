@@ -96,8 +96,14 @@ export function encodePackageIdentifier(identifier: PackageIdentifier): string {
 }
 
 export function decodePackageIdentifier(identifier: string): PackageIdentifier {
-  // Shorthand: if it starts with . or /, then it's a path
-  if (identifier.startsWith(".") || identifier.startsWith("/")) {
+  // Shorthand: if it starts with . or /, or is a Windows drive (C:\ or C:/)
+  // or UNC (\\server\share) path, then it's a path
+  if (
+    identifier.startsWith(".") ||
+    identifier.startsWith("/") ||
+    /^[a-zA-Z]:[\\/]/.test(identifier) ||
+    identifier.startsWith("\\\\")
+  ) {
     return {
       uriType: "file",
       fileUri: identifier,
