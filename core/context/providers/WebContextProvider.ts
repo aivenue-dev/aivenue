@@ -5,41 +5,30 @@ import {
   ContextProviderExtras,
   FetchFunction,
 } from "../..";
-import { getHeaders } from "../../aivenueServer/stubs/headers";
-const TRIAL_PROXY_URL = "https://proxy-server-blue-l6vsfbzhba-uw.a.run.app";
+/**
+ * Web search went through a hosted service run by Continue, which has shut
+ * down (it answers 404). No other backend is configured, so searching fails
+ * with a clear message instead of a confusing HTTP error.
+ */
+export const WEB_SEARCH_UNAVAILABLE =
+  "Web search is unavailable: the hosted search service it used has shut down.";
 
 export const fetchSearchResults = async (
-  query: string,
-  n: number,
-  fetchFn: FetchFunction,
+  _query: string,
+  _n: number,
+  _fetchFn: FetchFunction,
 ): Promise<ContextItem[]> => {
-  const resp = await fetchFn(WebContextProvider.ENDPOINT, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(await getHeaders()),
-    },
-    body: JSON.stringify({
-      query,
-      n,
-    }),
-  });
-
-  if (!resp.ok) {
-    const text = await resp.text();
-    throw new Error(`Failed to fetch web context: ${text}`);
-  }
-  return await resp.json();
+  throw new Error(WEB_SEARCH_UNAVAILABLE);
 };
 
 export default class WebContextProvider extends BaseContextProvider {
-  public static ENDPOINT = new URL("web", TRIAL_PROXY_URL);
   private static DEFAULT_N = 6;
 
   static description: ContextProviderDescription = {
     title: "web",
     displayTitle: "Web",
-    description: "Search the web",
+    description:
+      "Search the web (unavailable: the search service has shut down)",
     type: "normal",
     renderInlineAs: "",
   };
