@@ -1,6 +1,7 @@
 import { AuthClient, GoogleAuth, JWT, auth } from "google-auth-library";
 
 import { streamResponse, streamSse } from "@aivenue/fetch";
+import { getVertexProjectApiBase } from "@aivenue/openai-adapters";
 import { ChatMessage, CompletionOptions, LLMOptions } from "../../index.js";
 import { renderChatMessage, stripImages } from "../../util/messageContent.js";
 import { BaseLLM } from "../index.js";
@@ -171,7 +172,7 @@ class VertexAI extends BaseLLM {
         // Express mode
         this.apiBase = `https://aiplatform.googleapis.com/v1/`;
       } else {
-        this.apiBase = `https://${region}-aiplatform.googleapis.com/v1/projects/${projectId}/locations/${region}/`;
+        this.apiBase = getVertexProjectApiBase(region, projectId);
       }
     }
 

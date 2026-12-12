@@ -26,6 +26,25 @@ import {
 import { GeminiApi } from "./Gemini.js";
 import { OpenAIApi } from "./OpenAI.js";
 
+/**
+ * The API base for a Vertex AI project in a location. Google uses three
+ * host formats: "global" has no prefix, the "us" and "eu" multi-regions
+ * use aiplatform.{region}.rep.googleapis.com, and regions such as
+ * "us-central1" use {region}-aiplatform.googleapis.com.
+ */
+export function getVertexProjectApiBase(
+  region: string | undefined,
+  projectId: string | undefined,
+): string {
+  const host =
+    region === "global"
+      ? "aiplatform.googleapis.com"
+      : region === "us" || region === "eu"
+        ? `aiplatform.${region}.rep.googleapis.com`
+        : `${region}-aiplatform.googleapis.com`;
+  return `https://${host}/v1/projects/${projectId}/locations/${region}/`;
+}
+
 export class VertexAIApi implements BaseLlmApi {
   anthropicInstance: AnthropicApi;
   geminiInstance: GeminiApi;
@@ -154,7 +173,7 @@ export class VertexAIApi implements BaseLlmApi {
     } else {
       // Standard mode
       const { region, projectId } = env!;
-      return `https://${region}-aiplatform.googleapis.com/v1/projects/${projectId}/locations/${region}/`;
+      return getVertexProjectApiBase(region, projectId);
     }
   }
 

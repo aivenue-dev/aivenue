@@ -242,4 +242,5 @@ export {
 
 export { isResponsesModel } from "./apis/openaiResponses.js";
 export { OPENROUTER_HEADERS } from "./apis/OpenRouter.js";
+export { getVertexProjectApiBase } from "./apis/VertexAI.js";
 export { extractBase64FromDataUrl, parseDataUrl } from "./util/url.js";
