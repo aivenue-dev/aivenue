@@ -117,7 +117,10 @@ export async function checkToolPermissionApproval(
   toolCall: PreprocessedToolCall,
   callbacks?: StreamCallbacks,
   isHeadless?: boolean,
-): Promise<{ approved: boolean; denialReason?: "user" | "policy" }> {
+): Promise<{
+  approved: boolean;
+  denialReason?: "user" | "policy" | "no_prompt";
+}> {
   const permissionCheck = checkToolPermission(toolCall, permissions);
 
   if (permissionCheck.permission === "allow") {
@@ -126,6 +129,10 @@ export async function checkToolPermissionApproval(
     if (isHeadless) {
       // "ask" tools are excluded in headless so can only get here by policy evaluation
       return { approved: false, denialReason: "policy" };
+    }
+    if (!callbacks?.onToolPermissionRequest) {
+      // Nothing can show a prompt, so the user was never asked
+      return { approved: false, denialReason: "no_prompt" };
     }
     const userApproved = await requestUserPermission(toolCall, callbacks);
     return userApproved
@@ -527,7 +534,9 @@ export async function executeStreamedToolCalls(
         const deniedMessage =
           denialReason === "policy"
             ? `Command blocked by security policy`
-            : `Permission denied by user`;
+            : denialReason === "no_prompt"
+              ? `Not run: ${call.name} needs approval, but no one can be asked in this session. Allow it in permissions.yaml to run it.`
+              : `Permission denied by user`;
 
         const deniedEntry: ToolResultWithStatus = {
           role: "tool",
