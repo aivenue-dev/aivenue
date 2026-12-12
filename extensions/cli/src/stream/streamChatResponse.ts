@@ -37,6 +37,10 @@ import {
   getDefaultCompletionOptions,
   StreamCallbacks,
 } from "./streamChatResponse.types.js";
+import {
+  ensureUniqueToolCallIds,
+  RepeatedToolCallGuard,
+} from "./toolCallGuards.js";
 
 dotenv.config();
 
@@ -439,6 +443,7 @@ export async function streamChatResponse(
   let fullResponse = "";
   let finalResponse = "";
   let compactionOccurredThisTurn = false; // Track if compaction happened during this conversation turn
+  const repeatedToolCallGuard = new RepeatedToolCallGuard();
 
   while (true) {
     // If ChatHistoryService is available, refresh local chatHistory view
@@ -506,6 +511,11 @@ export async function streamChatResponse(
 
     // Handle content display
     handleContentDisplay(content, callbacks, isHeadless);
+
+    // Before the calls enter the history: refuse an endless loop of the
+    // same calls, and make every call id unique in the conversation
+    repeatedToolCallGuard.check(toolCalls);
+    ensureUniqueToolCallIds(toolCalls, chatHistory);
 
     // Handle tool calls and check for early return. This updates history via ChatHistoryService.
     const shouldReturn = await handleToolCalls({
