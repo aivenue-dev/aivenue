@@ -516,16 +516,49 @@ function compileChatMessages({
     };
   });
 
-  while (historyWithTokens.length > 0 && currentTotal > inputTokensAvailable) {
+  // In a tool loop the trailing sequence has no user message. Keep the
+  // last one anyway (when it fits): without it the model loses the task,
+  // and some servers reject a request that has no user message at all.
+  let pinnedIndex = -1;
+  if (!toolSequence.some((msg) => msg.role === "user")) {
+    for (let i = historyWithTokens.length - 1; i >= 0; i--) {
+      if (historyWithTokens[i].role === "user") {
+        if (historyWithTokens[i].tokens <= inputTokensAvailable) {
+          pinnedIndex = i;
+        }
+        break;
+      }
+    }
+  }
+  const pinned =
+    pinnedIndex >= 0 ? historyWithTokens.splice(pinnedIndex, 1)[0] : undefined;
+  const prunableTokensAvailable = inputTokensAvailable - (pinned?.tokens ?? 0);
+  if (pinned) {
+    currentTotal -= pinned.tokens;
+  }
+
+  let prunedCount = 0;
+  while (
+    historyWithTokens.length > 0 &&
+    currentTotal > prunableTokensAvailable
+  ) {
     const message = historyWithTokens.shift()!;
     currentTotal -= message.tokens;
+    prunedCount++;
     didPrune = true;
 
     // At this point make sure no latent tool response without corresponding call
     while (historyWithTokens[0]?.role === "tool") {
       const message = historyWithTokens.shift()!;
       currentTotal -= message.tokens;
+      prunedCount++;
     }
+  }
+
+  if (pinned) {
+    // Back in its place, or first if everything before it was pruned
+    historyWithTokens.splice(Math.max(0, pinnedIndex - prunedCount), 0, pinned);
+    currentTotal += pinned.tokens;
   }
 
   // Now reassemble
