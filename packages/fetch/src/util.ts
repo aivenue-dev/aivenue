@@ -89,6 +89,15 @@ export function patternMatchesHostname(hostname: string, pattern: string) {
 }
 
 /**
+ * The host to match against no-proxy patterns, always with its port, so
+ * that "127.0.0.1:11434" or "example.com:443" entries can match.
+ */
+export function getProxyMatchHost(url: URL): string {
+  const port = url.port || (url.protocol === "https:" ? "443" : "80");
+  return `${url.hostname}:${port}`;
+}
+
+/**
  * Checks if a hostname should bypass proxy based on NO_PROXY environment variable
  * @param hostname The hostname to check
  * @returns True if the hostname should bypass proxy

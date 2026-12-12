@@ -5,7 +5,11 @@ import { HttpsProxyAgent } from "https-proxy-agent";
 import { BodyInit, RequestInit, Response } from "node-fetch";
 import { getAgentOptions } from "./getAgentOptions.js";
 import patchedFetch from "./node-fetch-patch.js";
-import { getProxy, shouldBypassProxy } from "./util.js";
+import {
+  getProxy,
+  getProxyMatchHost,
+  shouldBypassProxy,
+} from "./util.js";
 
 const { http, https } = (followRedirects as any).default;
 
@@ -95,7 +99,11 @@ export async function fetchwithRequestOptions(
   const proxy = getProxy(url.protocol, requestOptions);
 
   // Check if should bypass proxy based on requestOptions or NO_PROXY env var
-  const shouldBypass = shouldBypassProxy(url.hostname, requestOptions);
+  // With the port, so port-specific entries such as "127.0.0.1:11434" work
+  const shouldBypass = shouldBypassProxy(
+    getProxyMatchHost(url),
+    requestOptions,
+  );
 
   // Create agent
   const protocol = url.protocol === "https:" ? https : http;

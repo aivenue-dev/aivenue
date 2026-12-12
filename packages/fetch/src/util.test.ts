@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import {
   getProxyFromEnv,
+  getProxyMatchHost,
   patternMatchesHostname,
   shouldBypassProxy,
 } from "./util.js";
@@ -217,4 +218,26 @@ test("shouldBypassProxy handles non-string NO_PROXY value", () => {
   // In some environments, env values may not be strings
   (process.env as any).NO_PROXY = 1234;
   expect(shouldBypassProxy("example.com", undefined)).toBe(false);
+});
+
+// upstream Continue issue 13366: port-specific noProxy entries never
+// matched because the port was dropped before matching.
+test("shouldBypassProxy honors port-specific noProxy entries", () => {
+  const options = { noProxy: ["127.0.0.1:11434", "example.com:443"] };
+  const bypass = (url: string) =>
+    shouldBypassProxy(getProxyMatchHost(new URL(url)), options);
+
+  expect(bypass("http://127.0.0.1:11434/api/tags")).toBe(true);
+  expect(bypass("http://127.0.0.1:8080/api/tags")).toBe(false);
+  expect(bypass("https://example.com/v1")).toBe(true);
+  expect(bypass("http://example.com/v1")).toBe(false);
+});
+
+test("shouldBypassProxy still matches entries without a port", () => {
+  const options = { noProxy: ["localhost", ".internal.net"] };
+  const bypass = (url: string) =>
+    shouldBypassProxy(getProxyMatchHost(new URL(url)), options);
+
+  expect(bypass("http://localhost:3000")).toBe(true);
+  expect(bypass("https://api.internal.net")).toBe(true);
 });
