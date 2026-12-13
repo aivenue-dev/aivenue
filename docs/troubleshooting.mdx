@@ -17,6 +17,10 @@ To solve many problems, the first step is reading the logs to find the relevant 
 
 ### VS Code
 
+#### Aivenue output
+
+Errors from the extension, including failed requests with their underlying cause, go to the "Aivenue" output channel. Open it with "Aivenue: View Logs" from the command palette (`cmd/ctrl` + `shift` + `P`).
+
 #### Console logs
 
 <Info>
@@ -47,6 +51,10 @@ To view prompt logs/analytics, you can enable the Aivenue Console.
 Open `~/.aivenue/logs/core.log` to view the logs for the Aivenue plugin. The most recent logs are found at the bottom of the file.
 
 Some JetBrains-related logs may also be found by clicking "Help" > "Show Log in Explorer/Finder".
+
+### CLI
+
+The CLI writes its logs to `~/.aivenue/logs/cn.log`. When a request fails, the error message includes the underlying cause and the path to this file. Start with `--verbose` for more detail.
 
 ## Download the latest pre-release
 
