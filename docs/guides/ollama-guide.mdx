@@ -82,32 +82,27 @@ ollama list
 
 There are multiple ways to configure Ollama models in Aivenue:
 
-### Method 1: Using Model Blocks in config.yaml
+### Method 1: List models in config.yaml
 
-The easiest way is to use [pre-configured model blocks](/reference#models) in your configuration:
+Add each model you pulled, using its Ollama tag:
 
-```yaml title="~/.aivenue/configs/config.yaml"
+```yaml title="~/.aivenue/config.yaml"
 name: My Local Config
 version: 0.0.1
 schema: v1
 models:
-  - uses: ollama/deepseek-r1-32b
-  - uses: ollama/qwen2.5-coder-7b
-  - uses: ollama/gpt-oss-20b
+  - name: DeepSeek R1 32B
+    provider: ollama
+    model: deepseek-r1:32b
+  - name: Qwen2.5-Coder 7B
+    provider: ollama
+    model: qwen2.5-coder:7b
+  - name: gpt-oss 20B
+    provider: ollama
+    model: gpt-oss:20b
 ```
 
-<Warning>
-  **Important**: Blocks only provide configuration - you still need to pull
-  the model locally. The block `ollama/deepseek-r1-32b` configures Aivenue
-  to use `model: deepseek-r1:32b`, but the actual model must be installed:
-  ```bash
-  # Check what the block expects (view on aivenue.dev)
-  # Then pull that exact model tag locally
-  ollama pull deepseek-r1:32b  # Required for ollama/deepseek-r1-32b model block
-  ```
-  If the model isn't installed, Ollama will return:
-  `404 model "deepseek-r1:32b" not found, try pulling it first`
-</Warning>
+The model must be pulled first (`ollama pull deepseek-r1:32b`). Otherwise Ollama returns `404 model "deepseek-r1:32b" not found, try pulling it first`.
 
 ### Method 2: Using Autodetect
 
@@ -144,9 +139,9 @@ Or use it through the GUI:
 
 You can update `apiBase` with the IP address of a remote machine serving Ollama.
 
-### Method 3: Manual Configuration
+### Method 3: Roles and capabilities
 
-For fully custom configurations:
+Set roles and capabilities per model:
 
 ```yaml
 models:
@@ -280,7 +275,7 @@ Aivenue may use a higher default context length than other tools. Reduce `contex
 
 This error occurs when the model isn't installed locally:
 
-**Problem**: Using a model block or config that references a model not yet pulled
+**Problem**: The config references a model that isn't pulled yet
 **Solution**:
 
 ```bash
@@ -293,7 +288,7 @@ ollama pull model-name:tag  # e.g., deepseek-r1:32b
 
 #### Model Tag Mismatches
 
-**Problem**: `ollama pull deepseek-r1` installs `:latest` but model block expects `:32b`
+**Problem**: `ollama pull deepseek-r1` installs `:latest` but the config expects `:32b`
 **Solution**: Always pull with the exact tag:
 
 ```bash
@@ -312,20 +307,6 @@ ollama pull deepseek-r1:32b
 1. Add `capabilities: [tool_use]` to your model config
 2. If still not working, the model may not actually support tools
 3. Switch to a model with confirmed tool support (Llama 3.1, Mistral)
-
-#### Using Model Blocks in Config
-
-**Problem**: Unclear how to use model blocks
-**Solution**: Create a config file:
-
-```yaml
-# ~/.aivenue/configs/config.yaml
-name: Local Config
-version: 0.0.1
-schema: v1
-models:
-  - uses: ollama/model-name
-```
 
 ### How to Fix Connection Problems
 

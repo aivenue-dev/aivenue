@@ -21,18 +21,6 @@ MCP tools that provide additional capabilities like database access, web search,
 </Card>
 </Columns>
 
-There are two places where you can define these configurations:
-
-<Columns cols={2}>
-<Card title="Local" icon="computer">
-Custom configurations you create and manage in your workspace or globally
-</Card>
-
-<Card title="Shared" icon="cloud">
-Pre-built models, rules, and tools that you can import and use
-</Card>
-</Columns>
-
 ## Local
 
 Local configurations let you create custom models, rules, and tools that automatically apply to multiple configs, reducing duplication and ensuring consistency across your setup.
@@ -50,21 +38,29 @@ Perfect for project-specific setups like TypeScript rules for web apps or the Pl
 
 </Columns>
 
-## Shared Blocks
+## Reusable blocks
 
-Aivenue uses a slug in the format of `owner/item-name` to resolve blocks.
+A block is a YAML file with one or more models, rules or MCP servers. Reference it from your config with `uses:` and a path, relative to the config file's folder:
 
-For example, to use the Claude 4 Sonnet model, you'd reference it as `anthropic/claude-4-sonnet`.
-
-Import community blocks using the `uses` syntax alongside your custom configurations:
-
-```yaml config.yaml highlight={6}
-name: Team Config
+```yaml title="~/.aivenue/models/claude-sonnet.yaml"
+name: Claude Sonnet
 version: 1.0.0
 schema: v1
 
 models:
-  - uses: anthropic/claude-4-sonnet
+  - name: Claude Sonnet 4.6
+    provider: anthropic
+    model: claude-sonnet-4-6
+    apiKey: ${{ inputs.ANTHROPIC_API_KEY }}
+```
+
+```yaml title="~/.aivenue/config.yaml" highlight={6}
+name: My Config
+version: 1.0.0
+schema: v1
+
+models:
+  - uses: ./models/claude-sonnet.yaml
     with:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }} # Use a secret from .env
 ```
@@ -110,7 +106,7 @@ See [Managing Local Secrets and Environment Variables](/faqs#managing-local-secr
 <Info>
 **When to use `secrets.` vs `inputs.`**
 
-For most use cases, **use `${{ secrets.SECRET_NAME }}`** directly in your configuration. This is the recommended approach for both personal and organizational workflows.
+For most use cases, **use `${{ secrets.SECRET_NAME }}`** directly in your configuration. This is the simplest approach.
 
 Use `${{ inputs.INPUT_NAME }}` only when you need flexibility to:
 - Allow users to customize which secret a block uses without editing the block itself
@@ -124,16 +120,15 @@ This pattern is inspired by GitHub Actions, where inputs provide an abstraction 
 
 You can directly override properties using the `override` syntax:
 
-```yaml title="config.yaml" highlight={10-13}
-name: myprofile/custom-config
+```yaml title="config.yaml" highlight={9-11}
+name: My Config
 version: 1.0.0
 schema: v1
 
 models:
-  - uses: myprofile/custom-model
+  - uses: ./models/claude-sonnet.yaml
     with:
       ANTHROPIC_API_KEY: ${{ secrets.MY_ANTHROPIC_API_KEY }}
-      TEMP: 0.9
     override:
       roles:
         - chat
@@ -148,7 +143,7 @@ Models and MCP server authors can configure inputs that require the user to prov
 For example, here is how you could require that the user provide a value for the `apiKey` property on a model:
 
 ```yaml title="config.yaml" highlight={8}
-name: myprofile/custom-model
+name: Custom Model
 version: 1.0.0
 schema: v1
 
@@ -161,12 +156,12 @@ models:
 Users then map their secret to this input using a `${{ secrets.SECRET_NAME }}` value that maps to a property name which matches the required input, e.g. `SECRET_NAME`.
 
 ```yaml title="config.yaml" highlight={8}
-name: myprofile/custom-config
+name: My Config
 version: 1.0.0
 schema: v1
 
 models:
-  - uses: myprofile/custom-model
+  - uses: ./models/custom-model.yaml
     with:
       SECRET_NAME: ${{ secrets.SECRET_NAME }}
 ```
@@ -177,4 +172,4 @@ Now that you understand how models, rules, and tools work, explore:
 
 - **[Config Reference](/reference)**: Detailed documentation of all available properties
 - **[Custom Context Providers](/customize/deep-dives/custom-providers)**: Create advanced context integrations
-- **[Model Roles](/customize/model-roles/intro)**: Understanding how different models work together
+- **[Model Roles](/customize/model-roles/00-intro)**: Understanding how different models work together

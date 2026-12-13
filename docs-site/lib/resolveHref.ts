@@ -9,10 +9,7 @@ export function resolveHref(path: string): string {
   if (path.startsWith("/docs/")) return path.slice(5);
   if (path === "/docs") return "/";
 
-  // Cross-app links → absolute URLs
-  if (path.startsWith("/blog"))
-    return `https://blog.aivenue.dev${path.slice(5) || ""}`;
-  if (path === "/login") return "https://aivenue.dev/login";
+  // The site root is the main website
   if (path === "/") return "https://aivenue.dev";
 
   // Everything else stays as-is

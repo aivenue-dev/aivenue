@@ -25,55 +25,13 @@ Go to the [API keys page](https://router.tetrate.ai/api-keys) to get your key
 </Step>
 
 <Step title="Configure Aivenue">
-- Choose a configuration method below.
-- If you use the Aivenue VS Code extension, install version `>=1.2.3`.
+Add the model to your config as shown below.
 </Step>
 
 </Steps>
 
 
-### Configuration Methods
-
-<CardGroup cols={1}>
-  <Card title="In Local Agent Configuration" icon="folder" vertical>
-    Define models directly in your local agent configuration.
-  </Card>
-  <Card title="Using Local Model Blocks" icon="file-lines" vertical>
-    Create a local model block for reuse across agents.
-  </Card>
-</CardGroup>
-
-
-### Configuration Examples
-<Info>
-**Click a tab** to see an example.
-</Info>
-<Tabs>
-<Tab title="In Local Agent Configuration">
-
-**When to use**: Simple local setups (like using the VS Code extension) when you don't need shared or published blocks.
-
-Use a Tetrate model block in your local agent configuration:
-
-```yaml title="~/.aivenue/config.yaml"
-name: Local Agent
-version: 1.0.0
-schema: v1
-models:
-  - uses: tetrate/claude-sonnet-4
-    with:
-      TETRATE_API_KEY: ${{ secrets.TETRATE_API_KEY }}
-context:
-  - provider: code
-  - provider: docs
-  - provider: diff
-  - provider: terminal
-  - provider: problems
-  - provider: folder
-  - provider: codebase
-```
-
-Or define the model directly:
+## Configuration
 
 ```yaml title="~/.aivenue/config.yaml"
 name: Local Agent
@@ -90,62 +48,9 @@ models:
       - apply
     capabilities:
       - tool_use
-context:
-  - provider: code
-  - provider: docs
-  - provider: diff
-  - provider: terminal
-  - provider: problems
-  - provider: folder
-  - provider: codebase
-```
-</Tab>
-<Tab title="Using Local Model Blocks">
-**When to use**: Reuse configurations across agents and keep them local or in GitHub.
-
-**The Local Model Block:**
-<Info>
-Name the file `my-claude-4-model.yaml` so you can reference it in the Agent.
-</Info>
-
-```yaml title="~/.aivenue/models/my-claude-4-model.yaml"
-name: Claude Sonnet 4
-version: 1.0.1
-schema: v1
-models:
-  - name: Claude Sonnet 4
-    provider: tars
-    model: claude-4-sonnet-20250514
-    apiKey: ${{ inputs.TETRATE_API_KEY }}
-    roles:
-      - chat
-      - edit
-      - apply
-    capabilities:
-      - tool_use
-```
-Reference it as `my-claude-4-model` in your Agent configuration:
-
-```yaml title="~/.aivenue/agents/simple-agent.yaml"
-name: Simple Agent
-version: 1.0.0
-schema: v1
-models:
-  - uses: my-claude-4-model
-    with:
-      TETRATE_API_KEY: ${{ secrets.TETRATE_API_KEY }}
-context:
-  - uses: aivenue/diff-context
-  - uses: aivenue/terminal-context
-  - uses: aivenue/file-context
 ```
 
-<Tip>
-Learn more about [model blocks](/reference#models).
-</Tip>
-
-</Tab>
-</Tabs>
+Use any model ID from the [Tetrate catalog](https://router.tetrate.ai/models).
 
 ---
 

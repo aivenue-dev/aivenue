@@ -108,18 +108,26 @@
                     "pages": [
                       "customize/model-providers/more/asksage",
                       "customize/model-providers/more/clawrouter",
-                      "customize/model-providers/more/deepseek",
+                      "customize/model-providers/more/cloudflare",
+                      "customize/model-providers/more/cohere",
                       "customize/model-providers/more/deepinfra",
+                      "customize/model-providers/more/deepseek",
                       "customize/model-providers/more/groq",
                       "customize/model-providers/more/llamacpp",
+                      "customize/model-providers/more/llamafile",
                       "customize/model-providers/more/llamastack",
                       "customize/model-providers/more/mimo",
+                      "customize/model-providers/more/minimax",
                       "customize/model-providers/more/mistral",
                       "customize/model-providers/more/moonshot",
+                      "customize/model-providers/more/nebius",
                       "customize/model-providers/more/nous",
                       "customize/model-providers/more/nvidia",
+                      "customize/model-providers/more/sagemaker",
+                      "customize/model-providers/more/SambaNova",
                       "customize/model-providers/more/tensorix",
                       "customize/model-providers/more/together",
+                      "customize/model-providers/more/watsonx",
                       "customize/model-providers/more/xAI",
                       "customize/model-providers/more/zai"
                     ]
@@ -161,7 +169,6 @@
             "pages": [
               "reference",
               "reference/yaml-migration",
-              "reference/aivenue-mcp",
               "reference/json-reference",
               "reference/deprecated-context-providers",
               "reference/deprecated-codebase",
@@ -957,7 +964,6 @@
       "source": "/guides/build-your-own-context-provider",
       "destination": "/customize/deep-dives/custom-providers"
     },
-
     {
       "source": "/customize/settings",
       "destination": "/customize/overview"

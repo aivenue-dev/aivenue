@@ -9,7 +9,7 @@ description: "Learn how to run Instinct, Aivenue's leading open Next Edit model,
   [HuggingFace model card](https://huggingface.co/continuedev/instinct).
 </Warning>
 
-We recently released Instinct, a state-of-the-art open Next Edit model. Robustly fine-tuned from Qwen2.5-Coder-7B, Instinct intelligently predicts your next move to keep you in flow. To learn more about the model, check out [our blog post](https://blog.aivenue.dev/instinct/).
+We recently released Instinct, a state-of-the-art open Next Edit model. Robustly fine-tuned from Qwen2.5-Coder-7B, Instinct intelligently predicts your next move to keep you in flow. To learn more about the model, see the [announcement](https://blog.continue.dev/instinct/).
 
 <Frame>
   <img src="/images/instinct.gif" />
@@ -17,7 +17,7 @@ We recently released Instinct, a state-of-the-art open Next Edit model. Robustly
 
 ### 1. Install Ollama
 
-If you haven't already installed Ollama, see our guide [here](./ollama-guide).
+If you haven't already installed Ollama, see the [Ollama guide](/guides/ollama-guide).
 
 ### 2. Download Instinct
 
@@ -33,7 +33,13 @@ Open your `config.yaml` and add Instinct to the models section:
 # ... rest of config.yaml ...
 
 models:
-  - uses: aivenue/instinct
+  - name: Instinct
+    provider: ollama
+    model: nate/instinct
+    roles:
+      - autocomplete
+    capabilities:
+      - next_edit
 ```
 
-Alternatively, you can just click to add the block at https://aivenue.dev/continuedev/instinct.
+Then enable [Next Edit](/ide-extensions/autocomplete/next-edit).
