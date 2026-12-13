@@ -111,7 +111,7 @@ export function ModeSelect() {
                 style={{
                   zIndex: 200001,
                 }}
-                content="All tools disabled"
+                content="No tools, except web search when it is on"
               >
                 <InformationCircleIcon
                   data-tooltip-id="chat-tip"

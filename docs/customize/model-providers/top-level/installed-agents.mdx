@@ -74,6 +74,10 @@ Follow-up messages resume the agent's session, so it keeps its own context. Afte
 
 The agent's tool calls appear in the reply as lines such as *Read src/auth.ts* or *Run npm test*. Aivenue's own tools, rules and system message aren't passed to the agent; it uses its own.
 
+## Web search
+
+Agents search the web with their own tools. The globe button in the chat input turns that off, switches to deep research, or has Claude Code and Codex use your own search service instead. See [Web search](/customize/deep-dives/web-search).
+
 ## Limitations
 
 - Agents only take the `chat` role. Use another model for [autocomplete](/customize/model-roles/autocomplete), [edit](/customize/model-roles/edit) and [apply](/customize/model-roles/apply).

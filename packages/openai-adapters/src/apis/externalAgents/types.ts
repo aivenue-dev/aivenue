@@ -1,3 +1,5 @@
+import type { WebSearchMode } from "../../webSearch.js";
+
 /**
  * External agents are coding agents the user installed and signed in to
  * themselves (Claude Code, Codex, Grok Build, Antigravity). Aivenue runs the
@@ -47,10 +49,19 @@ export interface AgentRunOptions {
   model?: string;
   /** Resume this agent session instead of starting a new one */
   sessionId?: string;
+  /** Turn the agent's own web search on or off; undefined keeps its default */
+  webSearch?: WebSearchMode;
+  /**
+   * Search with this MCP server (the user's search service) instead of the
+   * agent's own search
+   */
+  webSearchMcpUrl?: string;
 }
 
 export interface ExternalAgentDefinition {
   displayName: string;
+  /** Can be given an MCP server for a single run (see webSearchMcpUrl) */
+  supportsSearchServer?: boolean;
   command: string;
   installUrl: string;
   args(options: AgentRunOptions): string[];

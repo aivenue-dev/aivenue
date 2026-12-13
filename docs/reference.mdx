@@ -37,6 +37,7 @@ The top-level properties in the `config.yaml` configuration file are:
 - [`docs`](#docs)
 - [`mcpServers`](#mcpservers)
 - [`data`](#data)
+- [`webSearch`](#websearch)
 
 ---
 
@@ -369,6 +370,30 @@ data:
     events:
       - autocomplete
       - chatInteraction
+```
+
+---
+
+### `webSearch`
+
+The search service models use for [web search](/customize/deep-dives/web-search).
+
+**Properties:**
+
+- `provider` (**required**): `searxng`, `brave` or `tavily`
+- `apiBase`: For `searxng`, the instance URL, e.g. `http://localhost:8080` (required). For `brave` and `tavily`, overrides the API URL
+- `apiKey`: For `brave` and `tavily` (required)
+- `maxResults`: Results per search, 1 to 20. Defaults to 5
+
+**Example:**
+
+```yaml title="config.yaml"
+name: My Config
+version: 1.0.0
+schema: v1
+webSearch:
+  provider: searxng
+  apiBase: http://localhost:8080
 ```
 
 ---

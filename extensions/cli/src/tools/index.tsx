@@ -41,6 +41,9 @@ import {
   PreprocessedToolCall,
 } from "./types.js";
 import { writeChecklistTool } from "./writeChecklist.js";
+import { usesWebSearchTool } from "../webSearch.js";
+
+import { webSearchTool } from "./webSearch.js";
 import { writeFileTool } from "./writeFile.js";
 
 export type { Tool, ToolCall, ToolParametersSchema };
@@ -95,6 +98,10 @@ export async function getAllAvailableTools(
     name,
     isCapable,
   });
+
+  if (await usesWebSearchTool(provider)) {
+    tools.push(webSearchTool);
+  }
 
   if (isHeadless) {
     tools.push(exitTool);

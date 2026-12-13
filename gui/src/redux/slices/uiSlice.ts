@@ -1,6 +1,8 @@
 import { ToolPolicy } from "@aivenue/terminal-security";
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { RuleWithSource, Tool } from "core";
+import type { WebSearchMode } from "core/llm/webSearchModes";
+import type { WebSearchSource } from "../../util/webSearch";
 import { BUILT_IN_GROUP_NAME } from "core/tools/builtIn";
 import {
   defaultOnboardingCardState,
@@ -29,6 +31,9 @@ type UIState = {
   ruleSettings: RulePolicies;
   reasoningSettings: ReasoningSettings;
   ttsActive: boolean;
+  webSearchMode: WebSearchMode;
+  /** Model title -> search with the installed agent's own search or Aivenue's */
+  webSearchSources: Record<string, WebSearchSource>;
 };
 
 export const DEFAULT_TOOL_SETTING: ToolPolicy = "allowedWithPermission";
@@ -49,6 +54,8 @@ export const DEFAULT_UI_SLICE: UIState = {
   },
   ruleSettings: {},
   reasoningSettings: {},
+  webSearchMode: "web",
+  webSearchSources: {},
 };
 
 export const uiSlice = createSlice({
@@ -142,6 +149,15 @@ export const uiSlice = createSlice({
     setTTSActive: (state, { payload }: PayloadAction<boolean>) => {
       state.ttsActive = payload;
     },
+    setWebSearchMode: (state, action: PayloadAction<WebSearchMode>) => {
+      state.webSearchMode = action.payload;
+    },
+    setWebSearchSource: (
+      state,
+      action: PayloadAction<{ modelTitle: string; source: WebSearchSource }>,
+    ) => {
+      state.webSearchSources[action.payload.modelTitle] = action.payload.source;
+    },
     setReasoningSetting: (
       state,
       action: PayloadAction<{ modelTitle: string; enabled: boolean }>,
@@ -166,6 +182,8 @@ export const {
   toggleRuleSetting,
   setTTSActive,
   setReasoningSetting,
+  setWebSearchMode,
+  setWebSearchSource,
 } = uiSlice.actions;
 
 export default uiSlice.reducer;

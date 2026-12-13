@@ -64,6 +64,11 @@ export const SYSTEM_SLASH_COMMANDS: SystemCommand[] = [
     category: "system",
   },
   {
+    name: "search",
+    description: "Web search: off, on, deep, agent or aivenue",
+    category: "system",
+  },
+  {
     name: "resume",
     description: "Resume a previous chat session",
     category: "system",

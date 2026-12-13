@@ -1,10 +1,45 @@
 import { fetchwithRequestOptions } from "@aivenue/fetch";
-import { ChatMessage, IDE, PromptLog } from "..";
+import {
+  AivenueConfig,
+  ChatMessage,
+  IDE,
+  LLMFullCompletionOptions,
+  PromptLog,
+} from "..";
 import { ConfigHandler } from "../config/ConfigHandler";
 import { FromCoreProtocol, ToCoreProtocol } from "../protocol";
 import { IMessenger, Message } from "../protocol/messenger";
 
 import { TTS } from "../util/tts";
+import { searchWeb, WEB_SEARCH_NOT_CONFIGURED } from "../util/webSearch";
+import { getWebSearchMcpUrl } from "../util/webSearchMcpServer";
+
+/**
+ * An installed agent told to search with the user's search service gets it
+ * as a tool, from a local MCP server
+ */
+async function withWebSearchServer(
+  completionOptions: LLMFullCompletionOptions,
+  config: AivenueConfig,
+): Promise<LLMFullCompletionOptions> {
+  if (
+    completionOptions?.webSearchSource !== "aivenue" ||
+    !completionOptions.webSearch ||
+    completionOptions.webSearch === "off"
+  ) {
+    return completionOptions;
+  }
+  const webSearchConfig = config.webSearch;
+  if (!webSearchConfig) {
+    throw new Error(WEB_SEARCH_NOT_CONFIGURED);
+  }
+  const webSearchMcpUrl = await getWebSearchMcpUrl((query) =>
+    searchWeb(webSearchConfig, query, (url, init) =>
+      fetchwithRequestOptions(url, init, config.requestOptions),
+    ),
+  );
+  return { ...completionOptions, webSearchMcpUrl };
+}
 
 export async function* llmStreamChat(
   configHandler: ConfigHandler,
@@ -115,7 +150,7 @@ export async function* llmStreamChat(
       const gen = model.streamChat(
         messages,
         abortController.signal,
-        completionOptions,
+        await withWebSearchServer(completionOptions, config),
         messageOptions,
       );
       let next = await gen.next();

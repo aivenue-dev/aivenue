@@ -20,6 +20,7 @@ import { gracefulExit } from "./util/exit.js";
 import { logger } from "./util/logger.js";
 import { readStdinSync } from "./util/stdin.js";
 import { getVersion } from "./version.js";
+import { setWebSearchMode, setWebSearchSource } from "./webSearch.js";
 
 // TUI lifecycle and two-stage exit state management
 let tuiUnmount: (() => void) | null;
@@ -153,7 +154,28 @@ addCommonOptions(program)
     "--beta-subagent-tool",
     "Enable beta Subagent tool for invoking subagents",
   )
+  .option("--web-search <mode>", "Web search: off, on or deep (default: on)")
+  .option(
+    "--web-search-source <source>",
+    "For installed agents: agent (their own search, default) or aivenue (config.yaml's webSearch)",
+  )
   .action(async (prompt, options) => {
+    if (options.webSearch !== undefined) {
+      const mode = options.webSearch === "on" ? "web" : options.webSearch;
+      if (!["off", "web", "deep"].includes(mode)) {
+        console.error("--web-search must be off, on or deep");
+        process.exit(1);
+      }
+      setWebSearchMode(mode);
+    }
+    if (options.webSearchSource !== undefined) {
+      if (!["agent", "aivenue"].includes(options.webSearchSource)) {
+        console.error("--web-search-source must be agent or aivenue");
+        process.exit(1);
+      }
+      setWebSearchSource(options.webSearchSource);
+    }
+
     // Handle piped input - detect it early and decide on mode
     let stdinInput = null;
 

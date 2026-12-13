@@ -3,6 +3,7 @@ import {
   ModelRole,
   PromptTemplates,
   ToolOverrideConfig,
+  WebSearchConfig,
 } from "@aivenue/config-yaml";
 import { ToolPolicy } from "@aivenue/terminal-security";
 import { McpUiResourceMeta } from "@modelcontextprotocol/ext-apps";
@@ -1203,6 +1204,7 @@ export interface ConfigDependentToolParams {
   isRemote: boolean;
   modelName: string | undefined;
   ide: IDE;
+  webSearch?: WebSearchConfig;
 }
 
 export type GetTool = (params: ConfigDependentToolParams) => Promise<Tool>;
@@ -1229,6 +1231,12 @@ export interface BaseCompletionOptions {
   reasoning?: boolean;
   reasoningBudgetTokens?: number;
   promptCaching?: boolean;
+  /** The chat's web search mode */
+  webSearch?: "off" | "web" | "deep";
+  /** For installed agents: their own search, or the user's search service */
+  webSearchSource?: "agent" | "aivenue";
+  /** Set by core: the local MCP server that serves the user's search service */
+  webSearchMcpUrl?: string;
 }
 
 export interface ModelCapability {
@@ -1852,6 +1860,7 @@ export interface AivenueConfig {
   modelsByRole: Record<ModelRole, ILLM[]>;
   selectedModelByRole: Record<ModelRole, ILLM | null>;
   data?: DataDestination[];
+  webSearch?: WebSearchConfig;
 }
 
 export interface BrowserSerializedAivenueConfig {
@@ -1874,6 +1883,8 @@ export interface BrowserSerializedAivenueConfig {
   tabAutocompleteOptions?: Partial<TabAutocompleteOptions>;
   modelsByRole: Record<ModelRole, ModelDescription[]>;
   selectedModelByRole: Record<ModelRole, ModelDescription | null>;
+  /** The configured search service, without its credentials */
+  webSearchProvider?: WebSearchConfig["provider"];
 }
 
 // DOCS SUGGESTIONS AND PACKAGE INFO

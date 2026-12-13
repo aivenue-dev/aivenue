@@ -258,6 +258,12 @@ export {
   type ExternalAgentProvider,
 } from "./apis/externalAgents/types.js";
 export { findInstalledExternalAgents } from "./apis/externalAgents/detect.js";
+export type { ExternalAgentChatParams } from "./apis/externalAgents/ExternalAgentApi.js";
+export {
+  DEEP_RESEARCH_INSTRUCTIONS,
+  WEB_SEARCH_MODES,
+  type WebSearchMode,
+} from "./webSearch.js";
 export { OPENROUTER_HEADERS } from "./apis/OpenRouter.js";
 export { getVertexProjectApiBase } from "./apis/VertexAI.js";
 export { getDeepSeekFimEndpoint } from "./apis/DeepSeek.js";

@@ -57,6 +57,8 @@ const saveSubsetFilters = [
     "toolGroupSettings",
     "ruleSettings",
     "reasoningSettings",
+    "webSearchMode",
+    "webSearchSources",
   ]),
   createFilter("indexing", []),
   createFilter("tabs", ["tabs"]),

@@ -1,17 +1,17 @@
 import { expect, test, vi } from "vitest";
 import { searchWebImpl } from "./searchWeb";
 
-// Mock the fetchSearchResults function
-vi.mock("../../context/providers/WebContextProvider", () => ({
-  fetchSearchResults: vi.fn(),
+vi.mock("../../util/webSearch", () => ({
+  searchWeb: vi.fn(),
 }));
 const mockExtras = {
   fetch: vi.fn() as any,
   ide: {} as any,
+  config: { webSearch: { provider: "searxng", apiBase: "http://x" } },
 } as unknown as ToolExtras;
 
 import { ToolExtras } from "../..";
-import { fetchSearchResults } from "../../context/providers/WebContextProvider";
+import { searchWeb } from "../../util/webSearch";
 
 test("searchWeb should not truncate results under character limit", async () => {
   const shortContent = "This is a short search result content";
@@ -28,7 +28,7 @@ test("searchWeb should not truncate results under character limit", async () => 
     },
   ];
 
-  (fetchSearchResults as any).mockResolvedValue(mockSearchResults);
+  (searchWeb as any).mockResolvedValue(mockSearchResults);
 
   const result = await searchWebImpl({ query: "test query" }, mockExtras);
 
@@ -55,7 +55,7 @@ test("searchWeb should truncate results exceeding character limit", async () => 
     },
   ];
 
-  (fetchSearchResults as any).mockResolvedValue(mockSearchResults);
+  (searchWeb as any).mockResolvedValue(mockSearchResults);
 
   const result = await searchWebImpl({ query: "test query" }, mockExtras);
 
@@ -92,7 +92,7 @@ test("searchWeb should include all truncated results in the warning", async () =
     },
   ];
 
-  (fetchSearchResults as any).mockResolvedValue(mockSearchResults);
+  (searchWeb as any).mockResolvedValue(mockSearchResults);
 
   const result = await searchWebImpl({ query: "test query" }, mockExtras);
 

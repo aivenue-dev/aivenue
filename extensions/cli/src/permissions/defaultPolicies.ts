@@ -18,6 +18,7 @@ export function getDefaultToolPolicies(
     { tool: "Diff", permission: "allow" },
     { tool: "Skills", permission: "allow" },
     { tool: "Exit", permission: "allow" }, // Exit tool is generally safe (headless mode only)
+    { tool: "WebSearch", permission: "allow" },
     { tool: "Fetch", permission: "allow" }, // Technically not read only but edge casey to post w query params
     { tool: "List", permission: "allow" },
     { tool: "Read", permission: "allow" },
@@ -54,6 +55,7 @@ export const PLAN_MODE_POLICIES: ToolPermissionPolicy[] = [
   { tool: "Diff", permission: "allow" },
   { tool: "Exit", permission: "allow" },
   { tool: "Fetch", permission: "allow" },
+  { tool: "WebSearch", permission: "allow" },
   { tool: "List", permission: "allow" },
   { tool: "Read", permission: "allow" },
   { tool: "ReportFailure", permission: "allow" },

@@ -97,6 +97,16 @@ const envRecord = z.record(
   z.union([z.string(), z.number(), z.boolean()]),
 );
 
+export const webSearchSchema = z.object({
+  provider: z.enum(["searxng", "brave", "tavily"]),
+  /** SearXNG instance URL, e.g. http://localhost:8080 */
+  apiBase: z.string().optional(),
+  /** Brave Search or Tavily API key */
+  apiKey: z.string().optional(),
+  maxResults: z.number().int().min(1).max(20).optional(),
+});
+export type WebSearchConfig = z.infer<typeof webSearchSchema>;
+
 export const baseConfigYamlSchema = z.object({
   name: z.string(),
   version: z.string(),
@@ -104,6 +114,7 @@ export const baseConfigYamlSchema = z.object({
   metadata: z.record(z.string()).and(commonMetadataSchema.partial()).optional(),
   env: envRecord.optional(),
   requestOptions: requestOptionsSchema.optional(),
+  webSearch: webSearchSchema.optional(),
 });
 
 const modelsUsesSchema = z

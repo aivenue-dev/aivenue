@@ -12,6 +12,12 @@ import { handleInfoSlashCommand } from "./infoScreen.js";
 import { getCurrentSession, updateSessionTitle } from "./session.js";
 import { telemetryService } from "./telemetry/telemetryService.js";
 import { buildImportSkillPrompt } from "./tools/skills.js";
+import {
+  getWebSearchConfig,
+  getWebSearchState,
+  setWebSearchMode,
+  setWebSearchSource,
+} from "./webSearch.js";
 import { SlashCommandResult } from "./ui/hooks/useChat.types.js";
 import {
   getSkillSlashCommandName,
@@ -254,6 +260,42 @@ function handleImport(args: string[]): SlashCommandResult {
   }
 }
 
+async function handleSearch(args: string[]): Promise<SlashCommandResult> {
+  const choice = args[0]?.toLowerCase();
+  if (
+    choice === "off" ||
+    choice === "on" ||
+    choice === "web" ||
+    choice === "deep"
+  ) {
+    setWebSearchMode(choice === "on" ? "web" : choice);
+  } else if (choice === "agent" || choice === "aivenue") {
+    setWebSearchSource(choice);
+    if (getWebSearchState().mode === "off") {
+      setWebSearchMode("web");
+    }
+  } else if (choice) {
+    return {
+      exit: false,
+      output: chalk.yellow(
+        "Usage: /search [off | on | deep | agent | aivenue]",
+      ),
+    };
+  }
+
+  const { mode, source } = getWebSearchState();
+  const backend = (await getWebSearchConfig())?.provider;
+  const status =
+    mode === "off"
+      ? "Web search is off."
+      : `${mode === "deep" ? "Deep research" : "Web search"} is on. Installed agents use ${
+          source === "agent"
+            ? "their own search"
+            : `Aivenue's (${backend ?? "not set up"})`
+        }; other models use ${backend ?? "nothing: add a webSearch block to config.yaml"}.`;
+  return { exit: false, output: status };
+}
+
 const commandHandlers: Record<string, CommandHandler> = {
   help: handleHelp,
   clear: () => {
@@ -283,6 +325,7 @@ const commandHandlers: Record<string, CommandHandler> = {
     return handleInit(args, assistant);
   },
   jobs: handleJobs,
+  search: handleSearch,
   skills: () => handleSkills(),
   "import-skill": (args) => handleImportSkill(args),
   sessions: handleSessions,

@@ -24,8 +24,10 @@ export const getConfigDependentToolDefinitions = async (
   tools.push(await toolDefinitions.requestRuleTool(params));
   tools.push(await toolDefinitions.readSkillTool(params));
 
-  // search_web isn't offered: the hosted search service behind it has shut
-  // down, so every call failed (see WebContextProvider).
+  // Offered once a search backend is set up in config.yaml's webSearch block
+  if (params.webSearch) {
+    tools.push(toolDefinitions.searchWebTool);
+  }
 
   if (enableExperimentalTools) {
     tools.push(

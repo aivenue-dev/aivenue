@@ -296,6 +296,7 @@ export default async function doLoadConfig(options: {
       isRemote: await ide.isWorkspaceRemote(),
       modelName: newConfig.selectedModelByRole.chat?.model,
       ide,
+      webSearch: newConfig.webSearch,
     })),
   );
 

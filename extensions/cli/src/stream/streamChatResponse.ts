@@ -20,6 +20,7 @@ import {
 } from "../util/exponentialBackoff.js";
 import { logger } from "../util/logger.js";
 import { validateContextLength } from "../util/tokenizer.js";
+import { agentWebSearchFields, withDeepResearch } from "../webSearch.js";
 
 import { getRequestTools, handleToolCalls } from "./handleToolCalls.js";
 import {
@@ -274,6 +275,7 @@ export async function processStreamingResponse(
         stream: true,
         tools,
         ...getDefaultCompletionOptions(model.defaultCompletionOptions),
+        ...(await agentWebSearchFields(model.provider)),
       },
       retryAbortSignal,
     );
@@ -451,8 +453,11 @@ export async function streamChatResponse(
     logger.debug("Starting conversation iteration");
 
     // Get system message once per iteration (can change based on tool permissions mode)
-    const systemMessage = await services.systemMessage.getSystemMessage(
-      services.toolPermissions.getState().currentMode,
+    const systemMessage = await withDeepResearch(
+      await services.systemMessage.getSystemMessage(
+        services.toolPermissions.getState().currentMode,
+      ),
+      model.provider,
     );
 
     // Recompute tools on each iteration to handle mode changes during streaming

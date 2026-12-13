@@ -1,0 +1,84 @@
+---
+title: Web Search
+---
+
+Models search the web with a search service you set up: [SearXNG](https://docs.searxng.org/), [Brave Search](https://brave.com/search/api/) or [Tavily](https://tavily.com/). [Installed agents](/customize/model-providers/top-level/installed-agents) such as Claude Code search with their own tools by default and don't need one.
+
+## Set up a search service
+
+Add a `webSearch` block to `config.yaml`:
+
+<Tabs>
+  <Tab title="SearXNG">
+  SearXNG is free and self-hosted, with no account or API key. Start it with Docker:
+
+  ```bash
+  docker run -d -p 8080:8080 searxng/searxng
+  ```
+
+  Aivenue reads SearXNG's JSON results, which are off by default. In the instance's `settings.yml`, add `json` to `search.formats`:
+
+  ```yaml title="settings.yml"
+  search:
+    formats:
+      - html
+      - json
+  ```
+
+  ```yaml title="config.yaml"
+  webSearch:
+    provider: searxng
+    apiBase: http://localhost:8080
+  ```
+  </Tab>
+  <Tab title="Brave">
+  Create an API key in the [Brave Search API dashboard](https://api-dashboard.search.brave.com/).
+
+  ```yaml title="config.yaml"
+  webSearch:
+    provider: brave
+    apiKey: ${{ secrets.BRAVE_API_KEY }}
+  ```
+  </Tab>
+  <Tab title="Tavily">
+  Create an API key in the [Tavily dashboard](https://app.tavily.com/).
+
+  ```yaml title="config.yaml"
+  webSearch:
+    provider: tavily
+    apiKey: ${{ secrets.TAVILY_API_KEY }}
+  ```
+  </Tab>
+</Tabs>
+
+`maxResults` sets how many results each search returns (default 5, up to 20).
+
+With a search service set up, models get the `search_web` tool, and `@web` adds search results for your message as context. Models read a result in full with `fetch_url_content`.
+
+## Modes
+
+The globe button in the chat input switches web search for the current model:
+
+| Option | What it does |
+|---|---|
+| Off | No web search |
+| Search with *agent* | An installed agent uses its own search (default for agents) |
+| Search with *service* | The model uses your search service (default for other models) |
+| Deep research | Instructs the model to search with several queries, read the sources in full, cross-check them and cite them |
+
+Web search also works in Chat mode, which otherwise has no tools.
+
+In the CLI, use `/search off`, `/search on`, `/search deep`, `/search agent` or `/search aivenue`, or start with `--web-search off|on|deep` and `--web-search-source agent|aivenue`.
+
+## Installed agents
+
+Each installed agent switches its own search on or off. To have Claude Code or Codex use your search service instead, choose it in the menu: Aivenue gives the agent a `search_web` tool from a local MCP server, reachable only from your machine with a random token, and turns the agent's own search off.
+
+| Agent | Own search | Your search service |
+|---|---|---|
+| Claude Code | Yes | Yes |
+| Codex | Yes, with OpenAI as its model provider | Yes |
+| Grok Build | Yes | No |
+| Antigravity | Always on | No |
+
+Grok Build and Antigravity only take MCP servers in their permanent settings, so they use their own search. Antigravity's search can't be turned off.

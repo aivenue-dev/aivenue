@@ -3,23 +3,8 @@ import {
   ContextItem,
   ContextProviderDescription,
   ContextProviderExtras,
-  FetchFunction,
 } from "../..";
-/**
- * Web search went through a hosted service run by Continue, which has shut
- * down (it answers 404). No other backend is configured, so searching fails
- * with a clear message instead of a confusing HTTP error.
- */
-export const WEB_SEARCH_UNAVAILABLE =
-  "Web search is unavailable: the hosted search service it used has shut down.";
-
-export const fetchSearchResults = async (
-  _query: string,
-  _n: number,
-  _fetchFn: FetchFunction,
-): Promise<ContextItem[]> => {
-  throw new Error(WEB_SEARCH_UNAVAILABLE);
-};
+import { searchWeb } from "../../util/webSearch";
 
 export default class WebContextProvider extends BaseContextProvider {
   private static DEFAULT_N = 6;
@@ -27,8 +12,7 @@ export default class WebContextProvider extends BaseContextProvider {
   static description: ContextProviderDescription = {
     title: "web",
     displayTitle: "Web",
-    description:
-      "Search the web (unavailable: the search service has shut down)",
+    description: "Search the web",
     type: "normal",
     renderInlineAs: "",
   };
@@ -37,10 +21,11 @@ export default class WebContextProvider extends BaseContextProvider {
     query: string,
     extras: ContextProviderExtras,
   ): Promise<ContextItem[]> {
-    return await fetchSearchResults(
+    return await searchWeb(
+      extras.config.webSearch,
       extras.fullInput,
-      this.options.n ?? WebContextProvider.DEFAULT_N,
       extras.fetch,
+      { maxResults: this.options.n ?? WebContextProvider.DEFAULT_N },
     );
   }
 }

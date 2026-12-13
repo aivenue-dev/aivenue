@@ -193,6 +193,7 @@ export async function configYamlToAivenueConfig(options: {
     },
     rules: [],
     requestOptions: { ...unrolledAssistant.requestOptions },
+    webSearch: unrolledAssistant.webSearch,
   };
 
   const config = nonNullifyConfigYaml(unrolledAssistant);

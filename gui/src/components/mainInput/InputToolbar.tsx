@@ -25,6 +25,7 @@ import { Button } from "../ui";
 import { useFontSize } from "../ui/font";
 import ContextStatus from "./ContextStatus";
 import HoverItem from "./InputToolbar/HoverItem";
+import { WebSearchToggle } from "./InputToolbar/WebSearchToggle";
 
 export interface ToolbarOptions {
   hideUseCodebase?: boolean;
@@ -135,6 +136,7 @@ function InputToolbar(props: InputToolbarProps) {
                 </HoverItem>
               </ToolTip>
             )}
+            {!isInEdit && <WebSearchToggle />}
             {supportsReasoning && (
               <HoverItem
                 onClick={() => {

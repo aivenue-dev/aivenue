@@ -4,7 +4,10 @@ import {
   summarizeToolCall,
   unwrapShellCommand,
 } from "../apis/externalAgents/agents.js";
-import { ExternalAgentApi } from "../apis/externalAgents/ExternalAgentApi.js";
+import {
+  ExternalAgentApi,
+  type ExternalAgentChatParams,
+} from "../apis/externalAgents/ExternalAgentApi.js";
 import type {
   AgentEvent,
   ExternalAgentDefinition,
@@ -136,6 +139,26 @@ describe("agent output parsers", () => {
     ]);
   });
 
+  test("web search modes map to each agent's flags", () => {
+    const base = { prompt: "p", cwd: ".", approval: "edit" as const };
+    const args = (provider: keyof typeof EXTERNAL_AGENTS, webSearch?: any) =>
+      EXTERNAL_AGENTS[provider].args({ ...base, webSearch }).join(" ");
+
+    expect(args("claude-code", "web")).toContain(
+      "--allowedTools WebSearch,WebFetch",
+    );
+    expect(args("claude-code", "off")).toContain(
+      "--disallowedTools WebSearch,WebFetch",
+    );
+    expect(args("claude-code")).not.toContain("WebSearch");
+    expect(args("codex", "deep")).toContain('-c web_search="live"');
+    expect(args("codex", "off")).toContain('-c web_search="disabled"');
+    expect(args("grok-build", "off")).toContain(
+      "--disallowed-tools web_search,web_fetch",
+    );
+    expect(args("grok-build", "web")).not.toContain("disallowed");
+  });
+
   test("tool summaries and shell commands", () => {
     expect(summarizeToolCall("Bash", { command: "npm  test\n" })).toBe(
       "Bash npm test",
@@ -247,6 +270,27 @@ describe("ExternalAgentApi", () => {
     await expect(
       reply(crashing, [{ role: "user", content: "hi" }]),
     ).rejects.toThrow("Fake exited with code 3: boom");
+  });
+
+  test("deep research mode adds the research instructions to the prompt", async () => {
+    const api = new ExternalAgentApi(
+      { provider: "claude-code" },
+      fakeAgent(ECHO_AGENT),
+    );
+    let content = "";
+    for await (const chunk of api.chatCompletionStream(
+      {
+        model: "default",
+        messages: [{ role: "user", content: "compare A and B" }],
+        stream: true,
+        web_search: "deep",
+      } as ExternalAgentChatParams & { stream: true },
+      new AbortController().signal,
+    )) {
+      content += chunk.choices[0]?.delta?.content ?? "";
+    }
+    expect(content).toContain("Deep research mode is on");
+    expect(content).toContain("compare A and B");
   });
 
   test("explains when the agent isn't installed", async () => {

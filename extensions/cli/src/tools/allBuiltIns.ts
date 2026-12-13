@@ -11,6 +11,7 @@ import { runTerminalCommandTool } from "./runTerminalCommand.js";
 import { searchCodeTool } from "./searchCode.js";
 import { SKILLS_TOOL_META } from "./skills.js";
 import { viewDiffTool } from "./viewDiff.js";
+import { webSearchTool } from "./webSearch.js";
 import { writeChecklistTool } from "./writeChecklist.js";
 import { writeFileTool } from "./writeFile.js";
 
@@ -24,6 +25,7 @@ export const ALL_BUILT_IN_TOOLS = [
   multiEditTool,
   readFileTool,
   runTerminalCommandTool,
+  webSearchTool,
   searchCodeTool,
   SUBAGENT_TOOL_META,
   SKILLS_TOOL_META,

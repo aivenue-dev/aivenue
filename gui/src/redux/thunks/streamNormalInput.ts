@@ -2,7 +2,8 @@ import { createAsyncThunk, unwrapResult } from "@reduxjs/toolkit";
 import { LLMFullCompletionOptions, ModelDescription } from "core";
 import { getRuleId } from "core/llm/rules/getSystemMessageWithRules";
 import { ToCoreProtocol } from "core/protocol";
-import { BUILT_IN_GROUP_NAME } from "core/tools/builtIn";
+import { DEEP_RESEARCH_INSTRUCTIONS } from "core/llm/webSearchModes";
+import { BUILT_IN_GROUP_NAME, BuiltInToolNames } from "core/tools/builtIn";
 import { selectActiveTools } from "../selectors/selectActiveTools";
 import { selectSelectedChatModel } from "../slices/configSlice";
 import {
@@ -31,6 +32,7 @@ import {
   selectCurrentToolCalls,
   selectPendingToolCalls,
 } from "../selectors/selectToolCalls";
+import { selectWebSearchSettings } from "../../util/webSearch";
 import { getBaseSystemMessage } from "../util/getBaseSystemMessage";
 import { callToolById } from "./callToolById";
 import { evaluateToolPolicies } from "./evaluateToolPolicies";
@@ -132,12 +134,34 @@ export const streamNormalInput = createAsyncThunk<
       selectedChatModel,
     );
 
+    // Installed agents search with their own tools: pass the mode along.
+    // Other models search with search_web, and deep research adds
+    // instructions to the system message.
+    const webSearch = selectWebSearchSettings(state);
+    const isInstalledAgent = !!webSearch.agentName;
+    if (isInstalledAgent) {
+      completionOptions = {
+        ...completionOptions,
+        webSearch: webSearch.mode,
+        webSearchSource: webSearch.source,
+      };
+    }
+    const usesDeepResearch =
+      webSearch.mode === "deep" &&
+      !isInstalledAgent &&
+      activeTools.some(
+        (tool) => tool.function.name === BuiltInToolNames.SearchWeb,
+      );
+
     // Construct messages (excluding system message)
-    const baseSystemMessage = getBaseSystemMessage(
+    let baseSystemMessage = getBaseSystemMessage(
       state.session.mode,
       selectedChatModel,
       activeTools,
     );
+    if (usesDeepResearch) {
+      baseSystemMessage += `\n\n${DEEP_RESEARCH_INSTRUCTIONS}`;
+    }
 
     const systemMessage = systemToolsFramework
       ? addSystemMessageToolsToSystemMessage(

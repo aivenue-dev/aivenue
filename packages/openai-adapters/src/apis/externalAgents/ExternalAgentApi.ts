@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import {
   ChatCompletion,
   ChatCompletionChunk,
+  ChatCompletionCreateParams,
   ChatCompletionCreateParamsNonStreaming,
   ChatCompletionCreateParamsStreaming,
   ChatCompletionMessageParam,
@@ -10,6 +11,10 @@ import {
 } from "openai/resources/index";
 import type { ExternalAgentConfig } from "../../types.js";
 import { chatChunkFromDelta, chatCompletion } from "../../util.js";
+import {
+  DEEP_RESEARCH_INSTRUCTIONS,
+  type WebSearchMode,
+} from "../../webSearch.js";
 import type {
   BaseLlmApi,
   CreateRerankResponse,
@@ -59,6 +64,16 @@ function conversationKey(userMessages: string[]): string {
     .update(JSON.stringify(userMessages))
     .digest("hex");
 }
+
+const SEARCH_SERVER_INSTRUCTIONS =
+  "For web searches, use the search_web tool from the aivenue MCP server; your built-in web search is turned off.";
+
+/** The request body, with the chat's web search mode */
+export type ExternalAgentChatParams = ChatCompletionCreateParams & {
+  web_search?: WebSearchMode;
+  /** An MCP server with a search_web tool backed by the user's search service */
+  web_search_mcp_url?: string;
+};
 
 /**
  * Chat with a coding agent the user installed and signed in to themselves.
@@ -117,6 +132,20 @@ export class ExternalAgentApi implements BaseLlmApi {
             messageText(latest),
           ].join("\n\n");
 
+    const { web_search: webSearch, web_search_mcp_url: webSearchMcpUrl } =
+      body as ExternalAgentChatParams;
+    const usesSearchServer =
+      !!webSearchMcpUrl &&
+      webSearch !== "off" &&
+      !!this.agent.supportsSearchServer;
+    const fullPrompt = [
+      webSearch === "deep" ? DEEP_RESEARCH_INSTRUCTIONS : undefined,
+      usesSearchServer ? SEARCH_SERVER_INSTRUCTIONS : undefined,
+      prompt,
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+
     const model =
       body.model && body.model !== "default" ? body.model : undefined;
     let output = "";
@@ -127,11 +156,13 @@ export class ExternalAgentApi implements BaseLlmApi {
     for await (const event of runExternalAgent(
       this.agent,
       {
-        prompt,
+        prompt: fullPrompt,
         cwd,
         approval: this.config.env?.approval ?? "edit",
         model,
         sessionId,
+        webSearch,
+        webSearchMcpUrl: usesSearchServer ? webSearchMcpUrl : undefined,
       },
       signal,
     )) {

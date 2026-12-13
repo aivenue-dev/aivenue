@@ -1,4 +1,7 @@
-import { LLMOptions } from "../../index.js";
+import type { ExternalAgentChatParams } from "@aivenue/openai-adapters";
+import type { ChatCompletionCreateParams } from "openai/resources/index";
+
+import { CompletionOptions, LLMOptions } from "../../index.js";
 import { BaseLLM } from "../index.js";
 import { LlmApiRequestType } from "../openaiTypeConverters.js";
 
@@ -18,6 +21,21 @@ abstract class ExternalAgent extends BaseLLM {
 
   supportsFim(): boolean {
     return false;
+  }
+
+  // The agent turns its own web search on or off for the chat's mode
+  protected modifyChatBody(
+    body: ChatCompletionCreateParams,
+    options?: CompletionOptions,
+  ): ChatCompletionCreateParams {
+    if (!options?.webSearch) {
+      return body;
+    }
+    return {
+      ...body,
+      web_search: options.webSearch,
+      web_search_mcp_url: options.webSearchMcpUrl,
+    } as ExternalAgentChatParams;
   }
 }
 

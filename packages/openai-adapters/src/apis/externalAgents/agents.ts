@@ -1,3 +1,4 @@
+import type { WebSearchMode } from "../../webSearch.js";
 import type {
   AgentEvent,
   AgentRunOptions,
@@ -33,6 +34,9 @@ export function summarizeToolCall(name: string, input?: unknown): string {
   return `${name} ${detail}`.replace(/\s+/g, " ").trim();
 }
 
+/** The name the user's search service is given as an MCP server */
+const WEB_SEARCH_MCP_SERVER = "aivenue";
+
 const CLAUDE_PERMISSION_MODES: Record<ExternalAgentApproval, string> = {
   // In print mode the default mode allows read-only tools and denies the rest
   "read-only": "default",
@@ -40,11 +44,40 @@ const CLAUDE_PERMISSION_MODES: Record<ExternalAgentApproval, string> = {
   full: "bypassPermissions",
 };
 
+// Print mode denies web tools unless allowed
+function claudeWebSearchArgs(
+  webSearch: WebSearchMode | undefined,
+  webSearchMcpUrl: string | undefined,
+): string[] {
+  if (!webSearch) {
+    return [];
+  }
+  if (webSearch === "off") {
+    return ["--disallowedTools", "WebSearch,WebFetch"];
+  }
+  if (!webSearchMcpUrl) {
+    return ["--allowedTools", "WebSearch,WebFetch"];
+  }
+  return [
+    "--mcp-config",
+    JSON.stringify({
+      mcpServers: {
+        [WEB_SEARCH_MCP_SERVER]: { type: "http", url: webSearchMcpUrl },
+      },
+    }),
+    "--allowedTools",
+    `mcp__${WEB_SEARCH_MCP_SERVER}__search_web,WebFetch`,
+    "--disallowedTools",
+    "WebSearch",
+  ];
+}
+
 const claudeCode: ExternalAgentDefinition = {
   displayName: "Claude Code",
+  supportsSearchServer: true,
   command: "claude",
   installUrl: "https://code.claude.com/docs/en/setup",
-  args: ({ approval, model, sessionId }) => [
+  args: ({ approval, model, sessionId, webSearch, webSearchMcpUrl }) => [
     "-p",
     "--output-format",
     "stream-json",
@@ -52,6 +85,7 @@ const claudeCode: ExternalAgentDefinition = {
     "--include-partial-messages",
     "--permission-mode",
     CLAUDE_PERMISSION_MODES[approval],
+    ...claudeWebSearchArgs(webSearch, webSearchMcpUrl),
     ...(model ? ["--model", model] : []),
     ...(sessionId ? ["--resume", sessionId] : []),
   ],
@@ -125,14 +159,27 @@ const CODEX_SANDBOXES: Record<ExternalAgentApproval, string[]> = {
 
 const codex: ExternalAgentDefinition = {
   displayName: "Codex",
+  supportsSearchServer: true,
   command: "codex",
   installUrl: "https://developers.openai.com/codex/cli",
-  args: ({ approval, model, sessionId }) => [
+  args: ({ approval, model, sessionId, webSearch, webSearchMcpUrl }) => [
     "exec",
     ...(sessionId ? ["resume", sessionId] : []),
     "--json",
     "--skip-git-repo-check",
     ...CODEX_SANDBOXES[approval],
+    ...(webSearch
+      ? [
+          "-c",
+          `web_search="${webSearch === "off" || webSearchMcpUrl ? "disabled" : "live"}"`,
+        ]
+      : []),
+    ...(webSearchMcpUrl
+      ? [
+          "-c",
+          `mcp_servers.${WEB_SEARCH_MCP_SERVER}.url=${JSON.stringify(webSearchMcpUrl)}`,
+        ]
+      : []),
     ...(model ? ["--model", model] : []),
     // Read the prompt from stdin
     "-",
@@ -222,7 +269,7 @@ const grokBuild: ExternalAgentDefinition = {
   installUrl: "https://docs.x.ai/build/overview",
   // With no one to approve, Grok Build rejects edits and commands in every
   // permission mode except --always-approve
-  args: ({ prompt, cwd, approval, model, sessionId }) => [
+  args: ({ prompt, cwd, approval, model, sessionId, webSearch }) => [
     "-p",
     prompt,
     "--output-format",
@@ -231,6 +278,9 @@ const grokBuild: ExternalAgentDefinition = {
     "--cwd",
     cwd,
     ...(approval === "full" ? ["--always-approve"] : []),
+    ...(webSearch === "off"
+      ? ["--disallowed-tools", "web_search,web_fetch"]
+      : []),
     ...(model ? ["--model", model] : []),
     ...(sessionId ? ["--resume", sessionId] : []),
   ],
