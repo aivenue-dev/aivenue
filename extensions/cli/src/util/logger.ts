@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 
 import chalk from "chalk";
+import { describeError } from "core/util/errors.js";
 import winston from "winston";
 
 import { env } from "../env.js";
@@ -154,7 +155,7 @@ export const logger = {
     if (error instanceof Error) {
       winstonLogger.error(message, {
         ...meta,
-        error: error.message,
+        error: describeError(error),
         stack: error.stack,
       });
     } else if (error) {
@@ -166,7 +167,7 @@ export const logger = {
     // In headless mode, also output to stderr
     if (isHeadlessMode) {
       if (error instanceof Error) {
-        console.error(chalk.red(`${message}: ${error.message}`));
+        console.error(chalk.red(`${message}: ${describeError(error)}`));
       } else if (error) {
         console.error(chalk.red(`${message}: ${error}`));
       } else {

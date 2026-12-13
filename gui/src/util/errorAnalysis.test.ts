@@ -86,7 +86,7 @@ describe("errorAnalysis", () => {
         );
         const result = analyzeError(error, null);
 
-        expect(result.parsedError).toBe('"JSON error message"');
+        expect(result.parsedError).toBe("Header message\n\nJSON error message");
       });
 
       it("should parse JSON message property after double newline", () => {
@@ -95,7 +95,9 @@ describe("errorAnalysis", () => {
         );
         const result = analyzeError(error, null);
 
-        expect(result.parsedError).toBe('"JSON message content"');
+        expect(result.parsedError).toBe(
+          "Header message\n\nJSON message content",
+        );
       });
 
       it("should return raw JSON when no error or message property", () => {
@@ -105,7 +107,7 @@ describe("errorAnalysis", () => {
         const result = analyzeError(error, null);
 
         expect(result.parsedError).toBe(
-          '{"code": 404, "details": "Not found"}',
+          `Header message\n\n${JSON.stringify({ code: 404, details: "Not found" }, null, 2)}`,
         );
       });
 
@@ -113,21 +115,23 @@ describe("errorAnalysis", () => {
         const error = new Error("Header message\n\n{invalid json}");
         const result = analyzeError(error, null);
 
-        expect(result.parsedError).toBe("{invalid json}");
+        expect(result.parsedError).toBe("Header message\n\n{invalid json}");
       });
 
       it("should handle multiple double newlines", () => {
         const error = new Error("Header\n\nFirst section\n\nSecond section");
         const result = analyzeError(error, null);
 
-        expect(result.parsedError).toBe("First section\n\nSecond section");
+        expect(result.parsedError).toBe(
+          "Header\n\nFirst section\n\nSecond section",
+        );
       });
 
       it("should handle empty string after double newline", () => {
         const error = new Error("Header message\n\n");
         const result = analyzeError(error, null);
 
-        expect(result.parsedError).toBe("");
+        expect(result.parsedError).toBe("Header message\n\n");
       });
 
       it("should handle complex nested JSON", () => {
@@ -141,7 +145,9 @@ describe("errorAnalysis", () => {
         const error = new Error(`Header\n\n${JSON.stringify(complexJson)}`);
         const result = analyzeError(error, null);
 
-        expect(result.parsedError).toBe(JSON.stringify(complexJson.error));
+        expect(result.parsedError).toBe(
+          `Header\n\n${JSON.stringify(complexJson.error, null, 2)}`,
+        );
       });
     });
 
@@ -356,7 +362,9 @@ describe("errorAnalysis", () => {
         };
         const result = analyzeError(error, selectedModel);
 
-        expect(result.parsedError).toBe('"Too many requests"');
+        expect(result.parsedError).toBe(
+          "HTTP 429 Rate Limited\n\nToo many requests",
+        );
         expect(result.statusCode).toBe(429);
         expect(result.message).toBe(
           'HTTP 429 Rate Limited\n\n{"error": "Too many requests", "retry_after": 60}',
@@ -386,7 +394,9 @@ describe("errorAnalysis", () => {
         };
         const result = analyzeError(error, selectedModel);
 
-        expect(result.parsedError).toBe(JSON.stringify(errorObj.error));
+        expect(result.parsedError).toBe(
+          `400 Bad Request\n\n${JSON.stringify(errorObj.error, null, 2)}`,
+        );
         expect(result.statusCode).toBe(400);
       });
 
@@ -405,14 +415,14 @@ describe("errorAnalysis", () => {
         const error = new Error('Header\n\n{"incomplete": json}');
         const result = analyzeError(error, null);
 
-        expect(result.parsedError).toBe('{"incomplete": json}');
+        expect(result.parsedError).toBe('Header\n\n{"incomplete": json}');
       });
 
       it("should handle empty JSON object", () => {
         const error = new Error("Header\n\n{}");
         const result = analyzeError(error, null);
 
-        expect(result.parsedError).toBe("{}");
+        expect(result.parsedError).toBe("Header\n\n{}");
       });
 
       it("should handle JSON with null values", () => {
@@ -421,7 +431,7 @@ describe("errorAnalysis", () => {
         );
         const result = analyzeError(error, null);
 
-        expect(result.parsedError).toBe('"Something went wrong"');
+        expect(result.parsedError).toBe("Header\n\nSomething went wrong");
       });
 
       it("should handle JSON with undefined values", () => {
@@ -429,7 +439,7 @@ describe("errorAnalysis", () => {
         const error = new Error(`Header\n\n${JSON.stringify(errorObj)}`);
         const result = analyzeError(error, null);
 
-        expect(result.parsedError).toBe('"Undefined error"');
+        expect(result.parsedError).toBe("Header\n\nUndefined error");
       });
     });
 
@@ -456,7 +466,7 @@ describe("errorAnalysis", () => {
         const error = new Error("\n\n\n");
         const result = analyzeError(error, null);
 
-        expect(result.parsedError).toBe("\n");
+        expect(result.parsedError).toBe("\n\n\n");
       });
 
       it("should handle circular JSON references gracefully", () => {
@@ -467,7 +477,7 @@ describe("errorAnalysis", () => {
         const error = new Error('Header\n\n{"error": "circular reference"}');
         const result = analyzeError(error, null);
 
-        expect(result.parsedError).toBe('"circular reference"');
+        expect(result.parsedError).toBe("Header\n\ncircular reference");
       });
 
       it("should handle error with numeric status codes as strings", () => {

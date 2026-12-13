@@ -1,5 +1,6 @@
 import { IProtocol } from "core/protocol";
 import { IMessenger, Message } from "core/protocol/messenger";
+import { describeError } from "core/util/errors";
 import net from "net";
 import { v4 as uuidv4 } from "uuid";
 
@@ -105,7 +106,7 @@ export class TcpMessenger<
         } catch (e: any) {
           this.send(
             msg.messageType,
-            { done: true, error: e.message, status: "error" },
+            { done: true, error: describeError(e), status: "error" },
             msg.messageId,
           );
 

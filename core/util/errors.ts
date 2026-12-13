@@ -11,6 +11,71 @@ export function getRootCause(err: any): any {
   return err;
 }
 
+const ERROR_CODE_HINTS: Record<string, string> = {
+  ECONNREFUSED:
+    "Nothing is accepting connections at that address. Check that the server is running and that apiBase is correct.",
+  ENOTFOUND:
+    "The host name couldn't be resolved. Check apiBase, your network connection and any proxy settings.",
+  EAI_AGAIN:
+    "The host name couldn't be resolved. Check your network connection and any proxy settings.",
+  ETIMEDOUT:
+    "The connection timed out. Check your network and proxy settings, or raise requestOptions.timeout.",
+  UND_ERR_CONNECT_TIMEOUT:
+    "The connection timed out. Check your network and proxy settings, or raise requestOptions.timeout.",
+  UND_ERR_HEADERS_TIMEOUT:
+    "The server didn't respond in time. Raise requestOptions.timeout if the model is slow to start.",
+  ECONNRESET:
+    "The connection was closed by the server or a proxy before the response finished.",
+  SELF_SIGNED_CERT_IN_CHAIN:
+    "The server's certificate isn't trusted. Point requestOptions.caBundlePath at your CA certificate.",
+  DEPTH_ZERO_SELF_SIGNED_CERT:
+    "The server's certificate isn't trusted. Point requestOptions.caBundlePath at your CA certificate.",
+  UNABLE_TO_VERIFY_LEAF_SIGNATURE:
+    "The server's certificate isn't trusted. Point requestOptions.caBundlePath at your CA certificate.",
+  UNABLE_TO_GET_ISSUER_CERT_LOCALLY:
+    "The server's certificate isn't trusted. Point requestOptions.caBundlePath at your CA certificate.",
+  CERT_HAS_EXPIRED: "The server's certificate has expired.",
+};
+
+/**
+ * Describes an error for people, not just its top-level message: wrappers
+ * such as "fetch failed" or "Connection error." hide the real reason in
+ * `cause`, so each distinct message in the cause chain is included, followed
+ * by a hint for common network error codes.
+ */
+export function describeError(err: unknown): string {
+  const messages: string[] = [];
+  let code: string | undefined;
+  let current: any = err;
+  for (let depth = 0; current && depth < 6; depth++) {
+    const message =
+      typeof current === "object" ? current.message : String(current);
+    if (
+      typeof message === "string" &&
+      message.trim() &&
+      !messages.some((seen) => seen.includes(message.trim()))
+    ) {
+      messages.push(message.trim());
+    }
+    if (
+      !code &&
+      typeof current === "object" &&
+      typeof current.code === "string"
+    ) {
+      code = current.code;
+    }
+    current = typeof current === "object" ? current.cause : undefined;
+  }
+
+  let description =
+    messages.length > 0 ? messages.join("\nCaused by: ") : String(err);
+  const hint = code ? ERROR_CODE_HINTS[code] : undefined;
+  if (hint) {
+    description += `\n\n${hint}`;
+  }
+  return description;
+}
+
 export class AivenueError extends Error {
   reason: AivenueErrorReason;
 

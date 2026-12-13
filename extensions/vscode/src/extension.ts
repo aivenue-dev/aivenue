@@ -5,6 +5,8 @@
 import { setupCa } from "core/util/ca";
 import * as vscode from "vscode";
 
+import { aivenueLog } from "./util/aivenueLog";
+
 export { default as buildTimestamp } from "./.buildTimestamp";
 
 async function dynamicImportAndActivate(context: vscode.ExtensionContext) {
@@ -15,17 +17,16 @@ async function dynamicImportAndActivate(context: vscode.ExtensionContext) {
 
 export function activate(context: vscode.ExtensionContext) {
   return dynamicImportAndActivate(context).catch((e) => {
-    console.log("Error activating extension: ", e);
+    aivenueLog.error(`Error activating extension: ${e?.message ?? e}`, e);
     vscode.window
       .showWarningMessage(
-        "Error activating the Aivenue extension.",
+        `Error activating the Aivenue extension: ${e?.message ?? e}`,
         "View Logs",
         "Retry",
       )
       .then((selection) => {
         if (selection === "View Logs") {
-          // Not aivenue.viewLogs: activation failed, so it was never registered
-          vscode.commands.executeCommand("workbench.action.toggleDevTools");
+          aivenueLog.show();
         } else if (selection === "Retry") {
           // Reload VS Code window
           vscode.commands.executeCommand("workbench.action.reloadWindow");

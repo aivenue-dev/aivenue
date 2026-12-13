@@ -632,12 +632,13 @@ export async function chat(prompt?: string, options: ChatOptions = {}) {
     if (options.headless) {
       const errorOutput = {
         status: "error",
-        message: err.message || String(err),
+        message: formatError(err),
       };
       safeStderr(JSON.stringify(errorOutput) + "\n");
     } else {
       // Use headless-aware error logging for non-headless mode
       logging.error(chalk.red(`Fatal error: ${formatError(err)}`));
+      logging.error(chalk.dim(`Full details are in ${logger.getLogPath()}`));
     }
 
     // Stop active time tracking BEFORE graceful exit

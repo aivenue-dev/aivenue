@@ -1,10 +1,12 @@
 import { FromWebviewProtocol, ToWebviewProtocol } from "core/protocol";
 import { Message } from "core/protocol/messenger";
+import { describeError } from "core/util/errors";
 import { v4 as uuidv4 } from "uuid";
 import * as vscode from "vscode";
 
 import { IMessenger } from "../../../core/protocol/messenger";
 
+import { aivenueLog } from "./util/aivenueLog";
 import { handleLLMError } from "./util/errorHandling";
 
 export class VsCodeWebviewProtocol
@@ -85,33 +87,13 @@ export class VsCodeWebviewProtocol
           }
         } catch (e: any) {
           if (await handleLLMError(e)) {
-            // Respond without an error, so the UI doesn't show the error component
+            // Shown as a notification, so the UI doesn't show the error component
             respond({ done: true, status: "error" });
-          }
-          let message = e.message;
-          respond({ done: true, error: message, status: "error" });
-
-          const stringified = JSON.stringify({ msg }, null, 2);
-          console.error(
-            `Error handling webview message: ${stringified}\n\n${e}`,
-          );
-
-          if (
-            stringified.includes("llm/streamChat") ||
-            stringified.includes("chatDescriber/describe")
-          ) {
             return;
           }
-
-          if (e.cause) {
-            if (e.cause.name === "ConnectTimeoutError") {
-              message = `Connection timed out. If you expect it to take a long time to connect, you can increase the timeout in your config by setting "requestOptions": { "timeout": 10000 }. You can find the full config reference here: https://docs.aivenue.dev/reference/config`;
-            } else if (e.cause.code === "ECONNREFUSED") {
-              message = `Connection was refused. This likely means that there is no server running at the specified URL. If you are running your own server you may need to set the "apiBase" parameter in config.json. For example, you can set up an OpenAI-compatible server like here: https://docs.aivenue.dev/reference/Model%20Providers/openai#openai-compatible-servers--apis`;
-            } else {
-              message = `The request failed with "${e.cause.name}": ${e.cause.message}. If you're having trouble setting up Aivenue, please see the troubleshooting guide for help.`;
-            }
-          }
+          const description = describeError(e);
+          respond({ done: true, error: description, status: "error" });
+          aivenueLog.error(`${msg.messageType} failed: ${description}`, e);
         }
       }
     };

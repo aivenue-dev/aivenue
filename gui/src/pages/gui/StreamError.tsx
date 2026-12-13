@@ -266,7 +266,7 @@ const StreamErrorDialog = ({ error }: StreamErrorProps) => {
             defaultOpen
           >
             <div className="flex flex-col gap-0 rounded-sm">
-              <code className="text-editor-foreground block max-h-48 overflow-y-auto p-3 font-mono text-xs">
+              <code className="text-editor-foreground block max-h-48 overflow-y-auto whitespace-pre-wrap break-words p-3 font-mono text-xs">
                 {parsedError}
               </code>
 

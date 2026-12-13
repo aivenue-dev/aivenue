@@ -1,9 +1,11 @@
+import { describeError } from "core/util/errors.js";
+
 /**
  * Safely formats an error object into a readable string
  */
 export function formatError(error: any): string {
   if (error instanceof Error) {
-    return error.message;
+    return describeError(error);
   }
 
   if (typeof error === "string") {

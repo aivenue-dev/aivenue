@@ -11,27 +11,26 @@ export interface ErrorAnalysis {
   customErrorMessage?: string;
 }
 
+/**
+ * Errors read "<summary>\n\n<details>", e.g. "HTTP 401 Unauthorized from
+ * <url>\n\n<response body>". Keep the summary, which says where the request
+ * went, and pretty-print a JSON body.
+ */
 function parseErrorMessage(fullErrMsg: string): string {
-  if (
-    !fullErrMsg ||
-    typeof fullErrMsg !== "string" ||
-    !fullErrMsg.includes("\n\n")
-  ) {
+  if (!fullErrMsg || !fullErrMsg.includes("\n\n")) {
     return fullErrMsg;
   }
 
-  const msg = fullErrMsg.split("\n\n").slice(1).join("\n\n");
+  const [summary, ...rest] = fullErrMsg.split("\n\n");
+  const details = rest.join("\n\n");
   try {
-    const parsed = JSON.parse(msg);
-    if (parsed.error !== undefined && parsed.error !== null) {
-      return JSON.stringify(parsed.error);
-    }
-    if (parsed.message !== undefined && parsed.message !== null) {
-      return JSON.stringify(parsed.message);
-    }
-    return msg;
-  } catch (e) {
-    return msg;
+    const parsed = JSON.parse(details);
+    const body = parsed?.error ?? parsed?.message ?? parsed;
+    const formatted =
+      typeof body === "string" ? body : JSON.stringify(body, null, 2);
+    return `${summary}\n\n${formatted}`;
+  } catch {
+    return fullErrMsg;
   }
 }
 

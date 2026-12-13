@@ -44,6 +44,7 @@ import {
   addEntireFileToContext,
   addHighlightedCodeToContext,
 } from "./util/addCode";
+import { aivenueLog } from "./util/aivenueLog";
 import { Battery } from "./util/battery";
 import { getMetaKeyLabel } from "./util/util";
 import { openEditorAndRevealRange } from "./util/vscode";
@@ -354,7 +355,7 @@ const getCommandsMap: (
       consoleView.clearLog();
     },
     "aivenue.viewLogs": async () => {
-      vscode.commands.executeCommand("workbench.action.toggleDevTools");
+      aivenueLog.show();
     },
     "aivenue.debugTerminal": async () => {
       const terminalContents = await ide.getTerminalContents();

@@ -340,7 +340,8 @@ export function useChat({
         return currentHistory;
       });
     } catch (error: any) {
-      const errorMessage = `Error: ${formatError(error)}`;
+      logger.error("Chat request failed", error);
+      const errorMessage = `Error: ${formatError(error)}\n\nFull details are in ${logger.getLogPath()}`;
       setChatHistory((prev) => [
         ...prev,
         {
