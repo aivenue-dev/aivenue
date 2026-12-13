@@ -49,11 +49,11 @@ models:
 
 | Value | Claude Code | Codex | Grok Build | Antigravity |
 |---|---|---|---|---|
-| `read-only` | Reads files and answers | Read-only sandbox | Grok Build's default | Tools that need approval are skipped |
-| `edit` (default) | Edits files in the workspace | Workspace-write sandbox | Grok Build's default | Tools that need approval are skipped |
+| `read-only` | Reads files and answers | Read-only sandbox | Reads files and answers | File writes and commands denied |
+| `edit` (default) | Edits files in the workspace | Workspace-write sandbox | Reads files and answers | Edits files, no commands |
 | `full` | Everything, no approval | No sandbox, no approval | `--always-approve` | `--dangerously-skip-permissions` |
 
-Antigravity has no edit-only mode, so it needs `full` to change files.
+Grok Build rejects edits and commands it can't get approval for, so it needs `full` to change files.
 
 ## Working folder
 
@@ -78,5 +78,3 @@ The agent's tool calls appear in the reply as lines such as *Read src/auth.ts* o
 
 - Agents only take the `chat` role. Use another model for [autocomplete](/customize/model-roles/autocomplete), [edit](/customize/model-roles/edit) and [apply](/customize/model-roles/apply).
 - Images in messages aren't passed to the agent.
-- Grok Build replies arrive in one piece rather than streaming.
-- Claude Code and Codex are tested; Grok Build and Antigravity follow their published docs.

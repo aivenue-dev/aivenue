@@ -16,6 +16,8 @@ export function summarizeToolCall(name: string, input?: unknown): string {
     const preferred =
       fields.file_path ??
       fields.path ??
+      fields.target_file ??
+      fields.target_directory ??
       fields.command ??
       fields.pattern ??
       fields.query ??
@@ -214,17 +216,17 @@ const codex: ExternalAgentDefinition = {
   },
 };
 
-// Grok Build does not document its streaming event format, so this uses the
-// documented single JSON object printed at the end of the run
 const grokBuild: ExternalAgentDefinition = {
   displayName: "Grok Build",
   command: "grok",
   installUrl: "https://docs.x.ai/build/overview",
+  // With no one to approve, Grok Build rejects edits and commands in every
+  // permission mode except --always-approve
   args: ({ prompt, cwd, approval, model, sessionId }) => [
     "-p",
     prompt,
     "--output-format",
-    "json",
+    "streaming-json",
     "--no-auto-update",
     "--cwd",
     cwd,
@@ -234,42 +236,70 @@ const grokBuild: ExternalAgentDefinition = {
   ],
   stdin: () => "",
   createParser: () => (line) => {
-    const events: AgentEvent[] = [];
-    if (typeof line.sessionId === "string") {
-      events.push({ type: "session", id: line.sessionId });
+    switch (line.type) {
+      case "text":
+        return typeof line.data === "string"
+          ? [{ type: "text", text: line.data }]
+          : [];
+      case "thought":
+        return typeof line.data === "string"
+          ? [{ type: "reasoning", text: line.data }]
+          : [];
+      case "tool_call":
+        return [
+          {
+            type: "tool",
+            summary: summarizeToolCall(
+              line.toolName ?? line.title ?? "Tool",
+              line.rawInput,
+            ),
+          },
+        ];
+      case "end":
+        return typeof line.sessionId === "string"
+          ? [{ type: "session", id: line.sessionId }]
+          : [];
+      case "error": {
+        const error = line.error ?? line.message ?? line.data;
+        return [
+          {
+            type: "error",
+            message:
+              typeof error === "string"
+                ? error
+                : (error?.message ?? JSON.stringify(line)),
+          },
+        ];
+      }
+      default:
+        return [];
     }
-    if (line.error) {
-      events.push({
-        type: "error",
-        message:
-          typeof line.error === "string"
-            ? line.error
-            : (line.error.message ?? JSON.stringify(line.error)),
-      });
-      return events;
-    }
-    const text = [line.result, line.response, line.text, line.output].find(
-      (value): value is string => typeof value === "string",
-    );
-    if (text) {
-      events.push({ type: "text", text });
-    }
-    return events;
   },
+};
+
+// Print mode soft-denies actions that need approval; deny rules apply in
+// every mode, including the auto mode print mode otherwise uses
+const ANTIGRAVITY_APPROVAL_ARGS: Record<ExternalAgentApproval, string[]> = {
+  "read-only": [
+    "--settings",
+    JSON.stringify({
+      permissions: { deny: ["write_file(*)", "command(*)"] },
+    }),
+  ],
+  edit: ["--mode", "accept-edits"],
+  full: ["--dangerously-skip-permissions"],
 };
 
 const antigravity: ExternalAgentDefinition = {
   displayName: "Antigravity",
   command: "agy",
   installUrl: "https://antigravity.google/docs/cli",
-  // Antigravity has no edit-only mode: without full approval its tools are
-  // soft-denied, so it can read and answer but not change files
   args: ({ approval, model, sessionId }) => [
     "--input-format",
     "stream-json",
     "--output-format",
     "stream-json",
-    ...(approval === "full" ? ["--dangerously-skip-permissions"] : []),
+    ...ANTIGRAVITY_APPROVAL_ARGS[approval],
     ...(model ? ["--model", model] : []),
     ...(sessionId ? ["--conversation", sessionId] : []),
   ],

@@ -111,14 +111,28 @@ describe("agent output parsers", () => {
     ]);
   });
 
-  test("Grok Build: final JSON object", () => {
+  test("Grok Build: streaming JSON events", () => {
     expect(
       parseAll(EXTERNAL_AGENTS["grok-build"], [
-        { sessionId: "g1", result: "Answer" },
+        { type: "available_commands", tools: ["read_file"] },
+        { type: "thought", data: "Look" },
+        { type: "text", data: "I'll " },
+        {
+          type: "tool_call",
+          toolName: "read_file",
+          rawInput: { target_file: "note.txt" },
+        },
+        { type: "tool_call_update", status: "completed" },
+        { type: "usage", usage: {} },
+        { type: "text", data: "Done" },
+        { type: "end", stopReason: "end_turn", sessionId: "g1" },
       ]),
     ).toEqual<AgentEvent[]>([
+      { type: "reasoning", text: "Look" },
+      { type: "text", text: "I'll " },
+      { type: "tool", summary: "read_file note.txt" },
+      { type: "text", text: "Done" },
       { type: "session", id: "g1" },
-      { type: "text", text: "Answer" },
     ]);
   });
 
