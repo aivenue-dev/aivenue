@@ -21,6 +21,7 @@ import CometAPI from "./CometAPI";
 import DeepInfra from "./DeepInfra";
 import Deepseek from "./Deepseek";
 import Docker from "./Docker";
+import { Antigravity, ClaudeCode, Codex, GrokBuild } from "./ExternalAgents";
 import Fireworks from "./Fireworks";
 import Flowise from "./Flowise";
 import FunctionNetwork from "./FunctionNetwork";
@@ -132,6 +133,10 @@ export const LLMClasses = [
   LlamaStack,
   TARS,
   zAI,
+  ClaudeCode,
+  Codex,
+  GrokBuild,
+  Antigravity,
 ];
 
 export async function llmFromDescription(

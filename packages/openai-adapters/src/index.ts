@@ -9,6 +9,7 @@ import { CohereApi } from "./apis/Cohere.js";
 import { CometAPIApi } from "./apis/CometAPI.js";
 
 import { DeepSeekApi } from "./apis/DeepSeek.js";
+import { ExternalAgentApi } from "./apis/externalAgents/ExternalAgentApi.js";
 import { GeminiApi } from "./apis/Gemini.js";
 import { InceptionApi } from "./apis/Inception.js";
 import { JinaApi } from "./apis/Jina.js";
@@ -206,6 +207,11 @@ export function constructLlmApi(config: LLMConfig): BaseLlmApi | undefined {
       return undefined;
     case "ai-sdk":
       return new AiSdkApi(config);
+    case "claude-code":
+    case "codex":
+    case "grok-build":
+    case "antigravity":
+      return new ExternalAgentApi(config);
     default:
       return undefined;
   }
@@ -244,6 +250,14 @@ export {
 } from "./apis/AnthropicUtils.js";
 
 export { isResponsesModel } from "./apis/openaiResponses.js";
+export {
+  EXTERNAL_AGENT_APPROVALS,
+  EXTERNAL_AGENT_PROVIDERS,
+  isExternalAgentProvider,
+  type ExternalAgentApproval,
+  type ExternalAgentProvider,
+} from "./apis/externalAgents/types.js";
+export { findInstalledExternalAgents } from "./apis/externalAgents/detect.js";
 export { OPENROUTER_HEADERS } from "./apis/OpenRouter.js";
 export { getVertexProjectApiBase } from "./apis/VertexAI.js";
 export { getDeepSeekFimEndpoint } from "./apis/DeepSeek.js";

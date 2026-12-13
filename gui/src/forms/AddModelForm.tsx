@@ -86,6 +86,8 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
     providers["azure"]?.title || "",
     providers["ollama"]?.title || "",
     providers["openrouter"]?.title || "",
+    providers["claude-code"]?.title || "",
+    providers["codex"]?.title || "",
   ];
 
   const allProviders = Object.entries(providers)

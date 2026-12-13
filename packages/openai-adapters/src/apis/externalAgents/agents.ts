@@ -1,0 +1,337 @@
+import type {
+  AgentEvent,
+  AgentRunOptions,
+  ExternalAgentApproval,
+  ExternalAgentDefinition,
+  ExternalAgentProvider,
+} from "./types.js";
+
+/** One-line description of a tool call, e.g. "Read src/index.ts" */
+export function summarizeToolCall(name: string, input?: unknown): string {
+  let detail = "";
+  if (typeof input === "string") {
+    detail = input;
+  } else if (input && typeof input === "object") {
+    const fields = input as Record<string, unknown>;
+    const preferred =
+      fields.file_path ??
+      fields.path ??
+      fields.command ??
+      fields.pattern ??
+      fields.query ??
+      fields.url ??
+      fields.description;
+    detail =
+      typeof preferred === "string"
+        ? preferred
+        : (Object.values(fields).find(
+            (value): value is string => typeof value === "string",
+          ) ?? "");
+  }
+  return `${name} ${detail}`.replace(/\s+/g, " ").trim();
+}
+
+const CLAUDE_PERMISSION_MODES: Record<ExternalAgentApproval, string> = {
+  // In print mode the default mode allows read-only tools and denies the rest
+  "read-only": "default",
+  edit: "acceptEdits",
+  full: "bypassPermissions",
+};
+
+const claudeCode: ExternalAgentDefinition = {
+  displayName: "Claude Code",
+  command: "claude",
+  installUrl: "https://code.claude.com/docs/en/setup",
+  args: ({ approval, model, sessionId }) => [
+    "-p",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--include-partial-messages",
+    "--permission-mode",
+    CLAUDE_PERMISSION_MODES[approval],
+    ...(model ? ["--model", model] : []),
+    ...(sessionId ? ["--resume", sessionId] : []),
+  ],
+  stdin: ({ prompt }) => prompt,
+  createParser: () => (line) => {
+    switch (line.type) {
+      case "system":
+        return line.subtype === "init" && line.session_id
+          ? [{ type: "session", id: line.session_id }]
+          : [];
+      case "stream_event": {
+        // Text arrives as deltas; the complete "assistant" message that
+        // follows repeats it, so only tool calls are taken from that one
+        const delta = line.event?.delta;
+        if (line.event?.type !== "content_block_delta" || !delta) {
+          return [];
+        }
+        if (delta.type === "text_delta") {
+          return [{ type: "text", text: delta.text }];
+        }
+        if (delta.type === "thinking_delta" && delta.thinking) {
+          return [{ type: "reasoning", text: delta.thinking }];
+        }
+        return [];
+      }
+      case "assistant":
+        return (line.message?.content ?? [])
+          .filter((block: any) => block.type === "tool_use")
+          .map(
+            (block: any): AgentEvent => ({
+              type: "tool",
+              summary: summarizeToolCall(block.name, block.input),
+            }),
+          );
+      case "result":
+        return line.is_error
+          ? [
+              {
+                type: "error",
+                message:
+                  typeof line.result === "string" && line.result
+                    ? line.result
+                    : `run ended with ${line.subtype}`,
+              },
+            ]
+          : [];
+      default:
+        return [];
+    }
+  },
+};
+
+/** Codex runs commands through a shell, e.g. `pwsh -Command '…'`; show the command */
+export function unwrapShellCommand(command: string): string {
+  const match = command.match(
+    /^(?:"[^"]*?|[^"\s]*?)(?:pwsh|powershell|bash|zsh|sh|cmd)(?:\.exe)?"?(?:\s+-NoProfile)?\s+(?:-Command|-lc|-c|\/c)\s+([\s\S]+)$/i,
+  );
+  if (!match) {
+    return command;
+  }
+  const inner = match[1].trim();
+  const quoted = inner.match(/^(['"])([\s\S]*)\1$/);
+  return quoted ? quoted[2] : inner;
+}
+
+const CODEX_SANDBOXES: Record<ExternalAgentApproval, string[]> = {
+  "read-only": ["-c", "sandbox_mode=read-only", "-c", "approval_policy=never"],
+  edit: ["-c", "sandbox_mode=workspace-write", "-c", "approval_policy=never"],
+  full: ["--dangerously-bypass-approvals-and-sandbox"],
+};
+
+const codex: ExternalAgentDefinition = {
+  displayName: "Codex",
+  command: "codex",
+  installUrl: "https://developers.openai.com/codex/cli",
+  args: ({ approval, model, sessionId }) => [
+    "exec",
+    ...(sessionId ? ["resume", sessionId] : []),
+    "--json",
+    "--skip-git-repo-check",
+    ...CODEX_SANDBOXES[approval],
+    ...(model ? ["--model", model] : []),
+    // Read the prompt from stdin
+    "-",
+  ],
+  stdin: ({ prompt }) => prompt,
+  createParser: () => {
+    let wroteMessage = false;
+    return (line) => {
+      const item = line.item;
+      switch (line.type) {
+        case "thread.started":
+          return line.thread_id
+            ? [{ type: "session", id: line.thread_id }]
+            : [];
+        case "item.started":
+          return item?.type === "command_execution"
+            ? [
+                {
+                  type: "tool",
+                  summary: summarizeToolCall(
+                    "Run",
+                    unwrapShellCommand(item.command ?? ""),
+                  ),
+                },
+              ]
+            : [];
+        case "item.completed":
+          switch (item?.type) {
+            case "agent_message": {
+              // Codex sends whole messages, so separate consecutive ones
+              const text = `${wroteMessage ? "\n\n" : ""}${item.text ?? ""}`;
+              wroteMessage = true;
+              return [{ type: "text", text }];
+            }
+            case "reasoning":
+              return item.text ? [{ type: "reasoning", text: item.text }] : [];
+            case "file_change":
+              return (item.changes ?? []).map(
+                (change: any): AgentEvent => ({
+                  type: "tool",
+                  summary: summarizeToolCall(
+                    change.kind === "add"
+                      ? "Create"
+                      : change.kind === "delete"
+                        ? "Delete"
+                        : "Edit",
+                    change.path,
+                  ),
+                }),
+              );
+            case "mcp_tool_call":
+              return [
+                {
+                  type: "tool",
+                  summary: summarizeToolCall(
+                    `${item.server}.${item.tool}`,
+                    item.arguments,
+                  ),
+                },
+              ];
+            case "web_search":
+              return [
+                {
+                  type: "tool",
+                  summary: summarizeToolCall("Search", item.query),
+                },
+              ];
+            default:
+              return [];
+          }
+        case "turn.failed":
+          return [
+            { type: "error", message: line.error?.message ?? "turn failed" },
+          ];
+        case "error":
+          return [{ type: "error", message: line.message ?? "unknown error" }];
+        default:
+          return [];
+      }
+    };
+  },
+};
+
+// Grok Build does not document its streaming event format, so this uses the
+// documented single JSON object printed at the end of the run
+const grokBuild: ExternalAgentDefinition = {
+  displayName: "Grok Build",
+  command: "grok",
+  installUrl: "https://docs.x.ai/build/overview",
+  args: ({ prompt, cwd, approval, model, sessionId }) => [
+    "-p",
+    prompt,
+    "--output-format",
+    "json",
+    "--no-auto-update",
+    "--cwd",
+    cwd,
+    ...(approval === "full" ? ["--always-approve"] : []),
+    ...(model ? ["--model", model] : []),
+    ...(sessionId ? ["--resume", sessionId] : []),
+  ],
+  stdin: () => "",
+  createParser: () => (line) => {
+    const events: AgentEvent[] = [];
+    if (typeof line.sessionId === "string") {
+      events.push({ type: "session", id: line.sessionId });
+    }
+    if (line.error) {
+      events.push({
+        type: "error",
+        message:
+          typeof line.error === "string"
+            ? line.error
+            : (line.error.message ?? JSON.stringify(line.error)),
+      });
+      return events;
+    }
+    const text = [line.result, line.response, line.text, line.output].find(
+      (value): value is string => typeof value === "string",
+    );
+    if (text) {
+      events.push({ type: "text", text });
+    }
+    return events;
+  },
+};
+
+const antigravity: ExternalAgentDefinition = {
+  displayName: "Antigravity",
+  command: "agy",
+  installUrl: "https://antigravity.google/docs/cli",
+  // Antigravity has no edit-only mode: without full approval its tools are
+  // soft-denied, so it can read and answer but not change files
+  args: ({ approval, model, sessionId }) => [
+    "--input-format",
+    "stream-json",
+    "--output-format",
+    "stream-json",
+    ...(approval === "full" ? ["--dangerously-skip-permissions"] : []),
+    ...(model ? ["--model", model] : []),
+    ...(sessionId ? ["--conversation", sessionId] : []),
+  ],
+  stdin: ({ prompt }) =>
+    `${JSON.stringify({ event: "user", message: { content: prompt } })}\n`,
+  createParser: () => {
+    // Short answers can arrive as a single DONE step without earlier deltas
+    const stepsWithDeltas = new Set<number>();
+    return (line) => {
+      switch (line.event) {
+        case "init":
+          return line.conversation_id
+            ? [{ type: "session", id: line.conversation_id }]
+            : [];
+        case "step_update": {
+          const step = line.step_update ?? {};
+          if (step.step_type === "agent_response" && step.text_delta) {
+            if (step.state === "ACTIVE") {
+              stepsWithDeltas.add(step.step_index);
+              return [{ type: "text", text: step.text_delta }];
+            }
+            if (!stepsWithDeltas.has(step.step_index)) {
+              return [{ type: "text", text: step.text_delta }];
+            }
+          }
+          if (step.step_type === "tool" && step.state === "DONE") {
+            const tool = step.tool_info ?? {};
+            return [
+              {
+                type: "tool",
+                summary: summarizeToolCall(
+                  tool.name ?? step.tool_name ?? "Tool",
+                  tool.parameters,
+                ),
+              },
+            ];
+          }
+          return [];
+        }
+        case "result":
+          // In stream-json input mode the process waits for more prompts
+          return line.result?.status === "ERROR"
+            ? [
+                { type: "error", message: line.result.error ?? "run failed" },
+                { type: "end" },
+              ]
+            : [{ type: "end" }];
+        default:
+          return [];
+      }
+    };
+  },
+};
+
+export const EXTERNAL_AGENTS: Record<
+  ExternalAgentProvider,
+  ExternalAgentDefinition
+> = {
+  "claude-code": claudeCode,
+  codex,
+  "grok-build": grokBuild,
+  antigravity,
+};
+
+export type { AgentRunOptions };

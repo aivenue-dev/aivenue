@@ -53,7 +53,64 @@ export const apiBaseInput: InputDescriptor = {
   required: false,
 };
 
+/**
+ * Coding agents the user installed and signed in to themselves. Aivenue runs
+ * the agent in the workspace for each chat message; it never sees the login.
+ */
+function externalAgentProvider(options: {
+  provider: string;
+  title: string;
+  cli: string;
+  signIn: string;
+  downloadUrl: string;
+}): ProviderInfo {
+  return {
+    title: options.title,
+    provider: options.provider,
+    description: `Chat with your own ${options.title}, using its login and tools`,
+    longDescription: `Aivenue runs the ${options.title} you installed, signed in with your own account, so no API key is needed.\n1. Install ${options.title} from [here](${options.downloadUrl})\n2. In a terminal, ${options.signIn} once\n3. Add it here. Each message you send runs ${options.title} in your workspace, and its tool activity is shown in the reply.\n\nBy default it may edit files in the workspace but not run other commands without approval. To change that, set \`env.approval\` on the model in your config to \`read-only\` or \`full\`. Agents can only chat, so use another model for autocomplete and edits.`,
+    tags: [ModelProviderTags.InstalledAgent],
+    packages: [
+      {
+        title: options.title,
+        description: `${options.title}'s default model`,
+        params: { model: "default", title: options.title },
+        isOpenSource: false,
+      },
+    ],
+    downloadUrl: options.downloadUrl,
+  };
+}
+
 export const providers: Partial<Record<string, ProviderInfo>> = {
+  "claude-code": externalAgentProvider({
+    provider: "claude-code",
+    title: "Claude Code",
+    cli: "claude",
+    signIn: "run `claude` and sign in with your Claude account",
+    downloadUrl: "https://code.claude.com/docs/en/setup",
+  }),
+  codex: externalAgentProvider({
+    provider: "codex",
+    title: "Codex",
+    cli: "codex",
+    signIn: "run `codex` and sign in with ChatGPT",
+    downloadUrl: "https://developers.openai.com/codex/cli",
+  }),
+  "grok-build": externalAgentProvider({
+    provider: "grok-build",
+    title: "Grok Build",
+    cli: "grok",
+    signIn: "run `grok` and sign in",
+    downloadUrl: "https://docs.x.ai/build/overview",
+  }),
+  antigravity: externalAgentProvider({
+    provider: "antigravity",
+    title: "Antigravity",
+    cli: "agy",
+    signIn: "run `agy` and sign in with Google",
+    downloadUrl: "https://antigravity.google/docs/cli",
+  }),
   cometapi: {
     title: "CometAPI",
     provider: "cometapi",

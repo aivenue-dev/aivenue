@@ -1,0 +1,255 @@
+import { describe, expect, test } from "vitest";
+import {
+  EXTERNAL_AGENTS,
+  summarizeToolCall,
+  unwrapShellCommand,
+} from "../apis/externalAgents/agents.js";
+import { ExternalAgentApi } from "../apis/externalAgents/ExternalAgentApi.js";
+import type {
+  AgentEvent,
+  ExternalAgentDefinition,
+} from "../apis/externalAgents/types.js";
+
+function parseAll(agent: ExternalAgentDefinition, lines: unknown[]) {
+  const parse = agent.createParser();
+  return lines.flatMap((line) => parse(line));
+}
+
+describe("agent output parsers", () => {
+  test("Claude Code: session, streamed text, tool calls, errors", () => {
+    const events = parseAll(EXTERNAL_AGENTS["claude-code"], [
+      { type: "system", subtype: "init", session_id: "s1" },
+      {
+        type: "stream_event",
+        event: {
+          type: "content_block_delta",
+          delta: { type: "text_delta", text: "Hi" },
+        },
+      },
+      {
+        type: "assistant",
+        message: {
+          content: [
+            { type: "text", text: "Hi" },
+            { type: "tool_use", name: "Read", input: { file_path: "a.txt" } },
+          ],
+        },
+      },
+      { type: "result", is_error: true, subtype: "error_max_turns" },
+    ]);
+    expect(events).toEqual<AgentEvent[]>([
+      { type: "session", id: "s1" },
+      { type: "text", text: "Hi" },
+      { type: "tool", summary: "Read a.txt" },
+      { type: "error", message: "run ended with error_max_turns" },
+    ]);
+  });
+
+  test("Codex: thread, separated messages, commands and file changes", () => {
+    const events = parseAll(EXTERNAL_AGENTS.codex, [
+      { type: "thread.started", thread_id: "t1" },
+      { type: "item.completed", item: { type: "agent_message", text: "One" } },
+      {
+        type: "item.started",
+        item: { type: "command_execution", command: "/bin/bash -lc 'ls'" },
+      },
+      {
+        type: "item.completed",
+        item: { type: "file_change", changes: [{ path: "b.ts", kind: "add" }] },
+      },
+      { type: "item.completed", item: { type: "agent_message", text: "Two" } },
+      { type: "turn.failed", error: { message: "quota" } },
+    ]);
+    expect(events).toEqual<AgentEvent[]>([
+      { type: "session", id: "t1" },
+      { type: "text", text: "One" },
+      { type: "tool", summary: "Run ls" },
+      { type: "tool", summary: "Create b.ts" },
+      { type: "text", text: "\n\nTwo" },
+      { type: "error", message: "quota" },
+    ]);
+  });
+
+  test("Antigravity: deltas, single DONE answers, tools, end", () => {
+    const step = (step_update: object) => ({
+      event: "step_update",
+      step_update,
+    });
+    const events = parseAll(EXTERNAL_AGENTS.antigravity, [
+      { event: "init", conversation_id: "c1" },
+      step({
+        step_type: "agent_response",
+        step_index: 1,
+        state: "ACTIVE",
+        text_delta: "Hel",
+      }),
+      step({
+        step_type: "agent_response",
+        step_index: 1,
+        state: "DONE",
+        text_delta: "Hello",
+      }),
+      step({
+        step_type: "tool",
+        state: "DONE",
+        tool_info: { name: "view_file", parameters: { path: "a.txt" } },
+      }),
+      step({
+        step_type: "agent_response",
+        step_index: 3,
+        state: "DONE",
+        text_delta: "Done",
+      }),
+      { event: "result", result: { status: "SUCCESS" } },
+    ]);
+    expect(events).toEqual<AgentEvent[]>([
+      { type: "session", id: "c1" },
+      { type: "text", text: "Hel" },
+      { type: "tool", summary: "view_file a.txt" },
+      { type: "text", text: "Done" },
+      { type: "end" },
+    ]);
+  });
+
+  test("Grok Build: final JSON object", () => {
+    expect(
+      parseAll(EXTERNAL_AGENTS["grok-build"], [
+        { sessionId: "g1", result: "Answer" },
+      ]),
+    ).toEqual<AgentEvent[]>([
+      { type: "session", id: "g1" },
+      { type: "text", text: "Answer" },
+    ]);
+  });
+
+  test("tool summaries and shell commands", () => {
+    expect(summarizeToolCall("Bash", { command: "npm  test\n" })).toBe(
+      "Bash npm test",
+    );
+    expect(
+      unwrapShellCommand(
+        String.raw`"C:\Program Files\PowerShell\7\pwsh.exe" -Command "Get-Content a.txt"`,
+      ),
+    ).toBe("Get-Content a.txt");
+    expect(unwrapShellCommand("git status")).toBe("git status");
+  });
+});
+
+/**
+ * A fake agent: a Node script that prints JSON lines. It echoes the prompt it
+ * got on stdin and the session it was asked to resume.
+ */
+function fakeAgent(script: string): ExternalAgentDefinition {
+  return {
+    displayName: "Fake",
+    command: process.execPath,
+    installUrl: "https://example.invalid",
+    args: ({ sessionId }) => ["-e", script, sessionId ?? ""],
+    stdin: ({ prompt }) => prompt,
+    createParser: () => (line) => line.events as AgentEvent[],
+  };
+}
+
+const ECHO_AGENT = `
+let input = "";
+process.stdin.on("data", (d) => (input += d));
+process.stdin.on("end", () => {
+  const resumed = process.argv[1] || "none";
+  const events = [
+    { type: "session", id: "session-" + input.length },
+    { type: "tool", summary: "Read " + process.cwd() + "/a.txt" },
+    { type: "text", text: "resumed=" + resumed + " prompt=" + JSON.stringify(input) },
+  ];
+  console.log(JSON.stringify({ events }));
+});`;
+
+async function reply(
+  api: ExternalAgentApi,
+  messages: { role: "system" | "user" | "assistant"; content: string }[],
+) {
+  let content = "";
+  for await (const chunk of api.chatCompletionStream(
+    { model: "default", messages, stream: true },
+    new AbortController().signal,
+  )) {
+    content += chunk.choices[0]?.delta?.content ?? "";
+  }
+  return content;
+}
+
+describe("ExternalAgentApi", () => {
+  test("runs a turn and resumes the session on the next one", async () => {
+    const cwd = process.cwd();
+    const api = new ExternalAgentApi(
+      { provider: "claude-code", env: { cwd } },
+      fakeAgent(ECHO_AGENT),
+    );
+
+    const first = await reply(api, [
+      { role: "system", content: "not forwarded" },
+      { role: "user", content: "hello" },
+    ]);
+    expect(first).toBe('*Read a.txt*\n\nresumed=none prompt="hello"');
+
+    const second = await reply(api, [
+      { role: "user", content: "hello" },
+      { role: "assistant", content: first },
+      { role: "user", content: "again" },
+    ]);
+    // "hello" is 5 characters, so the first run reported session-5
+    expect(second).toContain('resumed=session-5 prompt="again"');
+  });
+
+  test("passes the earlier conversation when there is no session", async () => {
+    const api = new ExternalAgentApi(
+      { provider: "claude-code" },
+      fakeAgent(ECHO_AGENT),
+    );
+    const content = await reply(api, [
+      { role: "user", content: "first" },
+      { role: "assistant", content: "answer" },
+      { role: "user", content: "second" },
+    ]);
+    expect(content).toContain("resumed=none");
+    expect(content).toContain("User: first");
+    expect(content).toContain("Assistant: answer");
+  });
+
+  test("reports agent errors and failed exits", async () => {
+    const failing = new ExternalAgentApi(
+      { provider: "codex" },
+      fakeAgent(
+        `console.log(JSON.stringify({ events: [{ type: "error", message: "not signed in" }] }))`,
+      ),
+    );
+    await expect(
+      reply(failing, [{ role: "user", content: "hi" }]),
+    ).rejects.toThrow("Fake: not signed in");
+
+    const crashing = new ExternalAgentApi(
+      { provider: "codex" },
+      fakeAgent(`process.stderr.write("boom"); process.exit(3)`),
+    );
+    await expect(
+      reply(crashing, [{ role: "user", content: "hi" }]),
+    ).rejects.toThrow("Fake exited with code 3: boom");
+  });
+
+  test("explains when the agent isn't installed", async () => {
+    const api = new ExternalAgentApi(
+      { provider: "codex" },
+      {
+        ...fakeAgent(""),
+        command: "aivenue-agent-that-does-not-exist",
+      },
+    );
+    await expect(reply(api, [{ role: "user", content: "hi" }])).rejects.toThrow(
+      "isn't installed",
+    );
+  });
+
+  test("is chat-only", async () => {
+    const api = new ExternalAgentApi({ provider: "claude-code" });
+    await expect(api.embed()).rejects.toThrow("runs as a chat agent");
+  });
+});

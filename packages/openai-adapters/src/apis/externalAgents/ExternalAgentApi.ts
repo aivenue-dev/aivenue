@@ -1,0 +1,234 @@
+import { createHash } from "node:crypto";
+import {
+  ChatCompletion,
+  ChatCompletionChunk,
+  ChatCompletionCreateParamsNonStreaming,
+  ChatCompletionCreateParamsStreaming,
+  ChatCompletionMessageParam,
+  Completion,
+  Model,
+} from "openai/resources/index";
+import type { ExternalAgentConfig } from "../../types.js";
+import { chatChunkFromDelta, chatCompletion } from "../../util.js";
+import type {
+  BaseLlmApi,
+  CreateRerankResponse,
+  FimCreateParamsStreaming,
+} from "../base.js";
+import { EXTERNAL_AGENTS } from "./agents.js";
+import { runExternalAgent } from "./runAgent.js";
+import type { ExternalAgentDefinition } from "./types.js";
+
+/** Conversations remembered for resuming their agent session */
+const MAX_REMEMBERED_SESSIONS = 200;
+const MAX_TOOL_SUMMARY_LENGTH = 120;
+
+function messageText(message: ChatCompletionMessageParam): string {
+  const { content } = message;
+  if (typeof content === "string") {
+    return content;
+  }
+  return (content ?? [])
+    .map((part) =>
+      part.type === "text"
+        ? part.text
+        : part.type === "image_url"
+          ? "[image omitted]"
+          : "",
+    )
+    .join("\n");
+}
+
+/** Shortens absolute paths inside the workspace, e.g. in "Read /repo/a.ts" */
+function relativeToWorkspace(text: string, cwd: string): string {
+  const variants = new Set([
+    cwd,
+    cwd.replace(/\\/g, "/"),
+    cwd.replace(/\//g, "\\"),
+  ]);
+  let result = text;
+  for (const prefix of variants) {
+    const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    result = result.replace(new RegExp(`${escaped}[\\\\/]?`, "gi"), "");
+  }
+  return result;
+}
+
+function conversationKey(userMessages: string[]): string {
+  return createHash("sha256")
+    .update(JSON.stringify(userMessages))
+    .digest("hex");
+}
+
+/**
+ * Chat with a coding agent the user installed and signed in to themselves.
+ * Each request runs one agent turn in the workspace. The agent uses its own
+ * tools, so Aivenue's tools and system prompt are not passed on; its tool
+ * activity is shown inline in the reply.
+ */
+export class ExternalAgentApi implements BaseLlmApi {
+  private readonly agent: ExternalAgentDefinition;
+  /** Hash of a conversation's user messages -> agent session to resume */
+  private readonly sessions = new Map<string, string>();
+
+  constructor(
+    private readonly config: ExternalAgentConfig,
+    agent: ExternalAgentDefinition = EXTERNAL_AGENTS[config.provider],
+  ) {
+    this.agent = agent;
+  }
+
+  async *chatCompletionStream(
+    body: ChatCompletionCreateParamsStreaming,
+    signal: AbortSignal,
+  ): AsyncGenerator<ChatCompletionChunk> {
+    const turns = body.messages.filter(
+      (message) => message.role === "user" || message.role === "assistant",
+    );
+    const latest = turns[turns.length - 1];
+    if (!latest || latest.role !== "user") {
+      throw new Error(
+        `${this.agent.displayName} needs a message to respond to`,
+      );
+    }
+
+    const userMessages = turns
+      .filter((message) => message.role === "user")
+      .map(messageText);
+    const sessionId =
+      userMessages.length > 1
+        ? this.sessions.get(conversationKey(userMessages.slice(0, -1)))
+        : undefined;
+
+    // Without a session to resume (e.g. after a restart), pass the earlier
+    // conversation along so the agent has its context
+    const earlier = turns.slice(0, -1);
+    const prompt =
+      sessionId || earlier.length === 0
+        ? messageText(latest)
+        : [
+            "Earlier in this conversation:",
+            ...earlier.map(
+              (message) =>
+                `${message.role === "user" ? "User" : "Assistant"}: ${messageText(message)}`,
+            ),
+            "",
+            "Reply to this message:",
+            messageText(latest),
+          ].join("\n\n");
+
+    const model =
+      body.model && body.model !== "default" ? body.model : undefined;
+    let output = "";
+    const chunk = (delta: ChatCompletionChunk.Choice["delta"]) =>
+      chatChunkFromDelta({ delta, model: body.model, finish_reason: null });
+
+    const cwd = this.config.env?.cwd ?? process.cwd();
+    for await (const event of runExternalAgent(
+      this.agent,
+      {
+        prompt,
+        cwd,
+        approval: this.config.env?.approval ?? "edit",
+        model,
+        sessionId,
+      },
+      signal,
+    )) {
+      switch (event.type) {
+        case "text": {
+          // A tool line already ends with a blank line
+          const text = output.endsWith("\n\n")
+            ? event.text.replace(/^\n+/, "")
+            : event.text;
+          output += text;
+          yield chunk({ content: text });
+          break;
+        }
+        case "reasoning":
+          yield chunk({ reasoning_content: event.text } as any);
+          break;
+        case "tool": {
+          // Each tool call on its own line, set apart from the reply text
+          const separator = output && !output.endsWith("\n\n") ? "\n\n" : "";
+          let summary = relativeToWorkspace(event.summary, cwd).replace(
+            /[*_`]/g,
+            "",
+          );
+          if (summary.length > MAX_TOOL_SUMMARY_LENGTH) {
+            summary = `${summary.slice(0, MAX_TOOL_SUMMARY_LENGTH - 1)}…`;
+          }
+          const line = `${separator}*${summary}*\n\n`;
+          output += line;
+          yield chunk({ content: line });
+          break;
+        }
+        case "session":
+          this.rememberSession(conversationKey(userMessages), event.id);
+          break;
+        case "error":
+          throw new Error(`${this.agent.displayName}: ${event.message}`);
+      }
+    }
+
+    yield chatChunkFromDelta({
+      delta: {},
+      model: body.model,
+      finish_reason: "stop",
+    });
+  }
+
+  async chatCompletionNonStream(
+    body: ChatCompletionCreateParamsNonStreaming,
+    signal: AbortSignal,
+  ): Promise<ChatCompletion> {
+    let content = "";
+    for await (const chunk of this.chatCompletionStream(
+      { ...body, stream: true },
+      signal,
+    )) {
+      content += chunk.choices[0]?.delta?.content ?? "";
+    }
+    return chatCompletion({ content, model: body.model });
+  }
+
+  private rememberSession(key: string, sessionId: string) {
+    this.sessions.delete(key);
+    this.sessions.set(key, sessionId);
+    if (this.sessions.size > MAX_REMEMBERED_SESSIONS) {
+      this.sessions.delete(this.sessions.keys().next().value!);
+    }
+  }
+
+  private chatOnly(): never {
+    throw new Error(
+      `${this.agent.displayName} runs as a chat agent, so it can't be used for autocomplete, edits, embeddings or reranking. Use another model for those roles.`,
+    );
+  }
+
+  async completionNonStream(): Promise<Completion> {
+    this.chatOnly();
+  }
+
+  async *completionStream(): AsyncGenerator<Completion> {
+    this.chatOnly();
+  }
+
+  async *fimStream(
+    _body: FimCreateParamsStreaming,
+  ): AsyncGenerator<ChatCompletionChunk> {
+    this.chatOnly();
+  }
+
+  async embed(): Promise<never> {
+    this.chatOnly();
+  }
+
+  async rerank(): Promise<CreateRerankResponse> {
+    this.chatOnly();
+  }
+
+  async list(): Promise<Model[]> {
+    return [];
+  }
+}

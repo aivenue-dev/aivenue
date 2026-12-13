@@ -12,7 +12,9 @@ import {
   unrollAssistant,
   validateConfigYaml,
 } from "@aivenue/config-yaml";
+import { isExternalAgentProvider } from "@aivenue/openai-adapters";
 import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import {
   AivenueConfig,
@@ -278,7 +280,19 @@ export async function configYamlToAivenueConfig(options: {
 
   // Models
   const defaultModelRoles: ModelRole[] = ["chat", "summarize", "apply", "edit"];
+  // External agents run in the first local workspace folder
+  const [workspaceUri] = await ide.getWorkspaceDirs();
+  const workspaceDir = workspaceUri?.startsWith("file:")
+    ? fileURLToPath(workspaceUri)
+    : undefined;
   for (const model of config.models ?? []) {
+    if (isExternalAgentProvider(model.provider)) {
+      // An agent replies with its own work, so it can only chat
+      model.roles = model.roles ?? ["chat"];
+      if (workspaceDir && !model.env?.cwd) {
+        model.env = { ...model.env, cwd: workspaceDir };
+      }
+    }
     model.roles = model.roles ?? defaultModelRoles; // Default to all 4 chat-esque roles if not specified
 
     try {

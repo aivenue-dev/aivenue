@@ -1,3 +1,4 @@
+import { isExternalAgentProvider } from "@aivenue/openai-adapters";
 import { ILLM, LLMFullCompletionOptions } from "..";
 
 import { removeCodeBlocksAndTrim, removeQuotesAndEscapes } from ".";
@@ -18,7 +19,8 @@ export class ChatDescriber {
     completionOptions: LLMFullCompletionOptions,
     message: string,
   ): Promise<string | undefined> {
-    if (!ChatDescriber.prompt) {
+    // An external agent would start a whole agent run just to name the chat
+    if (!ChatDescriber.prompt || isExternalAgentProvider(model.providerName)) {
       return;
     }
 
@@ -53,7 +55,10 @@ export class ChatDescriber {
     modelConfig: any, // ModelConfig - using any to avoid import issues
     message: string,
   ): Promise<string | undefined> {
-    if (!ChatDescriber.prompt) {
+    if (
+      !ChatDescriber.prompt ||
+      isExternalAgentProvider(modelConfig?.provider ?? "")
+    ) {
       return;
     }
 

@@ -1,0 +1,82 @@
+---
+title: "Installed agents"
+---
+
+Chat through a coding agent you already installed and signed in to: Claude Code, Codex, Grok Build or Antigravity. Each message runs that agent in your workspace with its own login, model and tools. Aivenue never sees your credentials and doesn't need an API key.
+
+## Prerequisites
+
+Install the agent and sign in once in a terminal:
+
+| Agent | Provider | Sign in |
+|---|---|---|
+| [Claude Code](https://code.claude.com/docs/en/setup) | `claude-code` | Run `claude` and sign in with your Claude account |
+| [Codex](https://developers.openai.com/codex/cli) | `codex` | Run `codex` and sign in with ChatGPT |
+| [Grok Build](https://docs.x.ai/build/overview) | `grok-build` | Run `grok` and sign in |
+| [Antigravity](https://antigravity.google/docs/cli) | `antigravity` | Run `agy` and sign in with Google |
+
+The agent's command (`claude`, `codex`, `grok` or `agy`) must be on your `PATH`.
+
+## Configuration
+
+```yaml title="config.yaml"
+name: My Config
+version: 0.0.1
+schema: v1
+
+models:
+  - name: Claude Code
+    provider: claude-code
+    model: default
+```
+
+`model: default` uses the agent's own default. To pick one, use a model name the agent accepts, such as `sonnet` for Claude Code or `gpt-5.5` for Codex.
+
+In VS Code and JetBrains you can also add one from **Add Chat model**.
+
+## Approval
+
+The agent runs without a terminal, so it can't ask before it acts. Set what it may do with `env.approval`:
+
+```yaml title="config.yaml"
+models:
+  - name: Codex
+    provider: codex
+    model: default
+    env:
+      approval: read-only
+```
+
+| Value | Claude Code | Codex | Grok Build | Antigravity |
+|---|---|---|---|---|
+| `read-only` | Reads files and answers | Read-only sandbox | Grok Build's default | Tools that need approval are skipped |
+| `edit` (default) | Edits files in the workspace | Workspace-write sandbox | Grok Build's default | Tools that need approval are skipped |
+| `full` | Everything, no approval | No sandbox, no approval | `--always-approve` | `--dangerously-skip-permissions` |
+
+Antigravity has no edit-only mode, so it needs `full` to change files.
+
+## Working folder
+
+In the IDE extensions the agent runs in the first workspace folder; in the CLI it runs in the current directory. To use another folder, set `env.cwd`:
+
+```yaml title="config.yaml"
+models:
+  - name: Claude Code
+    provider: claude-code
+    model: default
+    env:
+      cwd: /home/me/projects/api
+```
+
+## Conversations
+
+Follow-up messages resume the agent's session, so it keeps its own context. After Aivenue restarts, the first follow-up starts a new agent session with the earlier messages included.
+
+The agent's tool calls appear in the reply as lines such as *Read src/auth.ts* or *Run npm test*. Aivenue's own tools, rules and system message aren't passed to the agent; it uses its own.
+
+## Limitations
+
+- Agents only take the `chat` role. Use another model for [autocomplete](/customize/model-roles/autocomplete), [edit](/customize/model-roles/edit) and [apply](/customize/model-roles/apply).
+- Images in messages aren't passed to the agent.
+- Grok Build replies arrive in one piece rather than streaming.
+- Claude Code and Codex are tested; Grok Build and Antigravity follow their published docs.

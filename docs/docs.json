@@ -88,6 +88,7 @@
                   {
                     "group": "Popular Providers",
                     "pages": [
+                      "customize/model-providers/top-level/installed-agents",
                       "customize/model-providers/top-level/anthropic",
                       "customize/model-providers/top-level/azure",
                       "customize/model-providers/top-level/bedrock",

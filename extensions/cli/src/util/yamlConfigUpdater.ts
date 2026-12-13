@@ -134,3 +134,27 @@ export function updateAnthropicModelInYaml(
     return doc.toString();
   }
 }
+
+/**
+ * Adds a chat model that runs an installed coding agent (e.g. Claude Code)
+ * with its own login, unless the config already has one for that agent.
+ */
+export function addExternalAgentModelToYaml(
+  yamlContent: string,
+  provider: string,
+  name: string,
+): string {
+  const doc = parseDocument(yamlContent);
+  if (!doc.contents) {
+    doc.set("name", "Main Config");
+    doc.set("version", "1.0.0");
+    doc.set("schema", "v1");
+  }
+  const config = (doc.toJS() ?? {}) as any;
+  const models: any[] = Array.isArray(config.models) ? config.models : [];
+  if (!models.some((model) => model?.provider === provider)) {
+    models.unshift({ name, provider, model: "default", roles: ["chat"] });
+    doc.set("models", models);
+  }
+  return doc.toString();
+}

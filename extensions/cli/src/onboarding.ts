@@ -1,6 +1,7 @@
 import * as fs from "fs";
 import * as path from "path";
 
+import { findInstalledExternalAgents } from "@aivenue/openai-adapters";
 import chalk from "chalk";
 import { setConfigFilePermissions } from "core/util/paths.js";
 
@@ -12,7 +13,10 @@ import {
   isValidAnthropicApiKey,
 } from "./util/apiKeyValidation.js";
 import { question } from "./util/prompt.js";
-import { updateAnthropicModelInYaml } from "./util/yamlConfigUpdater.js";
+import {
+  addExternalAgentModelToYaml,
+  updateAnthropicModelInYaml,
+} from "./util/yamlConfigUpdater.js";
 
 const CONFIG_PATH = path.join(env.aivenueHome, "config.yaml");
 
@@ -37,7 +41,7 @@ export async function checkHasAcceptableModel(
   }
 }
 
-export async function createOrUpdateConfig(apiKey: string): Promise<void> {
+function updateConfigFile(update: (content: string) => string): void {
   const configDir = path.dirname(CONFIG_PATH);
 
   if (!fs.existsSync(configDir)) {
@@ -48,9 +52,51 @@ export async function createOrUpdateConfig(apiKey: string): Promise<void> {
     ? fs.readFileSync(CONFIG_PATH, "utf8")
     : "";
 
-  const updatedContent = updateAnthropicModelInYaml(existingContent, apiKey);
-  fs.writeFileSync(CONFIG_PATH, updatedContent);
+  fs.writeFileSync(CONFIG_PATH, update(existingContent));
   setConfigFilePermissions(CONFIG_PATH);
+}
+
+export async function createOrUpdateConfig(apiKey: string): Promise<void> {
+  updateConfigFile((content) => updateAnthropicModelInYaml(content, apiKey));
+}
+
+/**
+ * Offers the coding agents found on the PATH (Claude Code, Codex, ...).
+ * Returns true if the user picked one and it was added to the config.
+ */
+async function offerInstalledAgent(): Promise<boolean> {
+  const agents = findInstalledExternalAgents();
+  if (agents.length === 0) {
+    return false;
+  }
+
+  console.log(chalk.yellow("To get started, choose a model:"));
+  agents.forEach(({ displayName }, index) => {
+    console.log(
+      `  ${index + 1}. ${displayName} ${chalk.gray("(installed, uses your own login)")}`,
+    );
+  });
+  console.log(`  ${agents.length + 1}. Anthropic API key`);
+
+  const answer = (await question(chalk.white("\nChoice [1]: "))).trim();
+  const choice = answer === "" ? 1 : Number(answer);
+  const agent = agents[choice - 1];
+  if (!agent) {
+    if (choice === agents.length + 1) {
+      return false;
+    }
+    throw new Error(`Choose a number from 1 to ${agents.length + 1}`);
+  }
+
+  updateConfigFile((content) =>
+    addExternalAgentModelToYaml(content, agent.provider, agent.displayName),
+  );
+  console.log(
+    chalk.green(
+      `✓ ${agent.displayName} added to ${CONFIG_PATH}. Aivenue runs it with your own login; it must be signed in.`,
+    ),
+  );
+  return true;
 }
 
 export async function runOnboardingFlow(
@@ -90,7 +136,12 @@ export async function runOnboardingFlow(
     return false;
   }
 
-  // Step 4: Prompt for API key
+  // Step 4: Offer an installed coding agent, which needs no API key
+  if (await offerInstalledAgent()) {
+    return true;
+  }
+
+  // Step 5: Prompt for API key
   console.log(chalk.yellow("To get started, enter your Anthropic API key."));
 
   const apiKey = await question(

@@ -26,7 +26,7 @@ aivenue --version
 ### Requirements
 
 - **Node.js 20+** — needed for the npm install path. The shell installer bundles its own runtime.
-- An API key for a model provider (Anthropic, OpenAI, xAI, and others), or a local model server such as Ollama or LM Studio.
+- One of: a coding agent you already use, such as Claude Code or Codex ([installed agents](/customize/model-providers/top-level/installed-agents)); an API key for a model provider (Anthropic, OpenAI, xAI, and others); or a local model server such as Ollama or LM Studio.
 
 ## First run
 
@@ -35,7 +35,7 @@ cd your-project
 aivenue
 ```
 
-If `~/.aivenue/config.yaml` doesn't exist yet, `aivenue` asks for an Anthropic API key and writes a starter config. After that, you're in a session and can start typing.
+If `~/.aivenue/config.yaml` doesn't exist yet, `aivenue` lists any [installed agents](/customize/model-providers/top-level/installed-agents) it finds, such as Claude Code or Codex, and adds the one you pick. Without one it asks for an Anthropic API key. Either way it writes a starter config, and you're in a session.
 
 ## Configure models
 

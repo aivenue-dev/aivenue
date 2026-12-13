@@ -1,4 +1,8 @@
 import * as z from "zod";
+import {
+  EXTERNAL_AGENT_APPROVALS,
+  EXTERNAL_AGENT_PROVIDERS,
+} from "./apis/externalAgents/types.js";
 
 export const ClientCertificateOptionsSchema = z.object({
   cert: z.string(),
@@ -254,6 +258,18 @@ export const AiSdkConfigSchema = BasePlusConfig.extend({
 });
 export type AiSdkConfig = z.infer<typeof AiSdkConfigSchema>;
 
+export const ExternalAgentConfigSchema = BasePlusConfig.extend({
+  provider: z.enum(EXTERNAL_AGENT_PROVIDERS),
+  env: z
+    .object({
+      /** Folder the agent works in; defaults to the current directory */
+      cwd: z.string().optional(),
+      approval: z.enum(EXTERNAL_AGENT_APPROVALS).optional(),
+    })
+    .optional(),
+});
+export type ExternalAgentConfig = z.infer<typeof ExternalAgentConfigSchema>;
+
 // Discriminated union
 export const LLMConfigSchema = z.discriminatedUnion("provider", [
   OpenAIConfigSchema,
@@ -274,5 +290,6 @@ export const LLMConfigSchema = z.discriminatedUnion("provider", [
   CometAPIConfigSchema,
   AskSageConfigSchema,
   AiSdkConfigSchema,
+  ExternalAgentConfigSchema,
 ]);
 export type LLMConfig = z.infer<typeof LLMConfigSchema>;

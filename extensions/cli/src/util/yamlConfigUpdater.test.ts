@@ -1,6 +1,9 @@
 import { parse } from "yaml";
 
-import { updateAnthropicModelInYaml } from "./yamlConfigUpdater.js";
+import {
+  addExternalAgentModelToYaml,
+  updateAnthropicModelInYaml,
+} from "./yamlConfigUpdater.js";
 
 describe("updateAnthropicModelInYaml", () => {
   const testApiKey = "sk-ant-test123456789";
@@ -233,5 +236,47 @@ models: "not an array"
         expect(result).toContain(`apiKey: ${key}`);
       });
     });
+  });
+});
+
+describe("addExternalAgentModelToYaml", () => {
+  test("creates a config with the agent as a chat model", () => {
+    const result = parse(
+      addExternalAgentModelToYaml("", "claude-code", "Claude Code"),
+    );
+    expect(result).toMatchObject({ name: "Main Config", schema: "v1" });
+    expect(result.models).toEqual([
+      {
+        name: "Claude Code",
+        provider: "claude-code",
+        model: "default",
+        roles: ["chat"],
+      },
+    ]);
+  });
+
+  test("puts the agent first and keeps existing models", () => {
+    const existing = `name: Mine
+version: 1.0.0
+schema: v1
+models:
+  - name: Local
+    provider: ollama
+    model: qwen3
+`;
+    const result = parse(
+      addExternalAgentModelToYaml(existing, "codex", "Codex"),
+    );
+    expect(result.name).toBe("Mine");
+    expect(result.models.map((m: any) => m.provider)).toEqual([
+      "codex",
+      "ollama",
+    ]);
+  });
+
+  test("doesn't add the same agent twice", () => {
+    const once = addExternalAgentModelToYaml("", "codex", "Codex");
+    const twice = addExternalAgentModelToYaml(once, "codex", "Codex");
+    expect(parse(twice).models).toHaveLength(1);
   });
 });
