@@ -14,7 +14,7 @@ import {
   showSuggestion as showSuggestionInEditor,
 } from "../suggestions";
 
-import { getUniqueId, openEditorAndRevealRange } from "./vscode";
+import { openEditorAndRevealRange } from "./vscode";
 
 import type { Range, Thread } from "core";
 
@@ -76,10 +76,6 @@ export class VsCodeIdeUtils {
 
   setWokspaceDirectories(dirs: vscode.Uri[] | undefined): void {
     this._workspaceDirectories = dirs;
-  }
-
-  getUniqueId() {
-    return getUniqueId();
   }
 
   showSuggestion(uri: vscode.Uri, range: Range, suggestion: string) {

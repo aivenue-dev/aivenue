@@ -4,7 +4,6 @@ import { ConfigYaml } from "../schemas/index.js";
 export const BLOCK_TYPES = [
   "models",
   "context",
-  "data",
   "mcpServers",
   "rules",
   "prompts",
@@ -22,8 +21,6 @@ export function getBlockType(block: ConfigYaml): BlockType | undefined {
     return "docs";
   } else if (block.mcpServers?.length) {
     return "mcpServers";
-  } else if (block.data?.length) {
-    return "data";
   } else if (block.rules?.length) {
     return "rules";
   } else if (block.prompts?.length) {

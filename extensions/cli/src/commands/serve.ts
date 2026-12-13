@@ -26,7 +26,6 @@ import {
 } from "../session.js";
 import { messageQueue } from "../stream/messageQueue.js";
 import { constructSystemMessage } from "../systemMessage.js";
-import { telemetryService } from "../telemetry/telemetryService.js";
 import { gracefulExit } from "../util/exit.js";
 import { formatError } from "../util/formatError.js";
 import { getGitDiffSnapshot } from "../util/git.js";
@@ -43,7 +42,7 @@ import {
 interface ServeOptions extends ExtendedCommandOptions {
   timeout?: string;
   port?: string;
-  /** Storage identifier for remote sync */
+  /** Session ID to create or resume */
   id?: string;
 }
 
@@ -174,10 +173,6 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
       );
     }
   };
-
-  // Record session start
-  telemetryService.recordSessionStart();
-  telemetryService.startActiveTime();
 
   const app = express();
   app.use(express.json());
@@ -336,8 +331,6 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
     // Give a moment for the response to be sent
     const handleExitResponse = async () => {
       server.close(async () => {
-        telemetryService.stopActiveTime();
-
         gracefulExit(0).catch((err) => {
           logger.error(`Graceful exit failed: ${formatError(err)}`);
           process.exit(1);
@@ -479,8 +472,6 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
       );
       state.serverRunning = false;
       server.close(async () => {
-        telemetryService.stopActiveTime();
-
         gracefulExit(0).catch((err) => {
           logger.error(`Graceful exit failed: ${formatError(err)}`);
           process.exit(1);
@@ -502,8 +493,6 @@ export async function serve(prompt?: string, options: ServeOptions = {}) {
       inactivityChecker = null;
     }
     server.close(async () => {
-      telemetryService.stopActiveTime();
-
       gracefulExit(0).catch((err) => {
         logger.error(`Graceful exit failed: ${formatError(err)}`);
         process.exit(1);

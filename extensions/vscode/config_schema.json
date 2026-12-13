@@ -2734,13 +2734,6 @@
             "required": ["title", "startUrl"]
           }
         },
-        "allowAnonymousTelemetry": {
-          "title": "Allow Anonymous Telemetry",
-          "markdownDescription": "If this field is set to `true`, we will collect anonymous telemetry as described in the documentation page on telemetry. If set to `false`, we will not collect any data. Learn more in [the docs](https://docs.aivenue.dev/telemetry).",
-          "x-intellij-html-description": "If this field is set to `true`, we will collect anonymous telemetry as described in the documentation page on telemetry. If set to `false`, we will not collect any data. Learn more in <a href='https://docs.aivenue.dev/telemetry'>the docs</a>.",
-          "default": true,
-          "type": "boolean"
-        },
         "models": {
           "title": "Models",
           "markdownDescription": "Learn about setting up models in [the documentation](https://docs.aivenue.dev/model-setup/overview).",
@@ -3317,39 +3310,6 @@
               "default": false
             }
           }
-        },
-        "analytics": {
-          "type": "object",
-          "properties": {
-            "provider": {
-              "type": "string",
-              "enum": ["logstash"],
-              "description": "The 3rd party analytics provider to use."
-            },
-            "url": {
-              "type": "string",
-              "description": "The URL to which analytics will be sent"
-            },
-            "clientKey": {
-              "type": "string",
-              "description": "The client key to use for analytics"
-            }
-          },
-          "required": ["provider"],
-          "allOf": [
-            {
-              "if": {
-                "properties": {
-                  "provider": {
-                    "enum": ["logstash"]
-                  }
-                }
-              },
-              "then": {
-                "required": ["url"]
-              }
-            }
-          ]
         },
         "experimental": {
           "type": "object",

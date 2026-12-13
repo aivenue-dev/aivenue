@@ -37,13 +37,6 @@ describe("mergeUnrolledAssistants", () => {
         startUrl: "https://api.example.com/docs",
       },
     ],
-    data: [
-      {
-        name: "user-data",
-        destination: "memory",
-        schema: "0.1.0",
-      },
-    ],
     mcpServers: [
       {
         name: "filesystem",
@@ -97,13 +90,6 @@ describe("mergeUnrolledAssistants", () => {
       {
         name: "user-guide",
         startUrl: "https://docs.example.com/guide",
-      },
-    ],
-    data: [
-      {
-        name: "project-data",
-        destination: "filesystem",
-        schema: "0.1.0",
       },
     ],
     mcpServers: [
@@ -160,13 +146,6 @@ describe("mergeUnrolledAssistants", () => {
     expect(result.docs?.map((d) => d?.name)).toEqual([
       "user-guide",
       "api-docs",
-    ]);
-
-    // Should have data from both configs (incoming first due to priority)
-    expect(result.data).toHaveLength(2);
-    expect(result.data?.map((d) => d?.name)).toEqual([
-      "project-data",
-      "user-data",
     ]);
 
     // Should have mcpServers from both configs (incoming first due to priority)
@@ -393,37 +372,6 @@ describe("mergeUnrolledAssistants", () => {
     expect(result.docs?.[0]?.startUrl).toBe(
       "https://different-api.example.com/docs",
     );
-  });
-
-  it("should deduplicate data by name", () => {
-    const base = createBaseConfig();
-    const incoming: AssistantUnrolled = {
-      name: "Incoming Assistant",
-      version: "1.1.0",
-      data: [
-        {
-          name: "user-data", // Duplicate name
-          destination: "different-provider",
-          schema: "0.1.0",
-        },
-        {
-          name: "system-data",
-          destination: "system",
-          schema: "0.1.0",
-        },
-      ],
-    };
-
-    const result = mergeUnrolledAssistants(base, incoming);
-
-    // Should only have 2 data sources (incoming user-data and incoming system-data)
-    expect(result.data).toHaveLength(2);
-    expect(result.data?.map((d) => d?.name)).toEqual([
-      "user-data",
-      "system-data",
-    ]);
-    // Should keep the incoming version of user-data (base version filtered as duplicate)
-    expect(result.data?.[0]?.destination).toBe("different-provider");
   });
 
   it("should deduplicate mcpServers by name", () => {

@@ -164,7 +164,6 @@ const createMockNextEditOutcome = (
       max_tokens: 1000,
     },
     completionId: "comp_12345abcde",
-    uniqueId: "ne_67890fghij",
     timestamp: Date.now(),
     gitRepo: "itslowis/aivenue",
 

@@ -36,7 +36,6 @@ The top-level properties in the `config.yaml` configuration file are:
 - [`prompts`](#prompts)
 - [`docs`](#docs)
 - [`mcpServers`](#mcpservers)
-- [`data`](#data)
 - [`webSearch`](#websearch)
 
 ---
@@ -336,42 +335,6 @@ mcpServers:
       NODE_ENV: production
 ```
 
-### `data`
-
-Destinations to which [development data](/customize/deep-dives/development-data) will be sent.
-
-**Properties:**
-
-- `name` (**required**): The display name of the data destination
-- `destination` (**required**): The destination/endpoint that will receive the data. Can be:
-  - an HTTP endpoint that will receive a POST request with a JSON blob
-  - a file URL to a directory in which events will be dumpted to `.jsonl` files
-- `schema` (**required**): the schema version of the JSON blobs to be sent. Options include `0.1.0` and `0.2.0`
-- `events`: an array of event names to include. Defaults to all events if not specified.
-- `level`: a pre-defined filter for event fields. Options include `all` and `noCode`; the latter excludes data like file contents, prompts, and completions. Defaults to `all`
-- `apiKey`: api key to be sent with request (Bearer header)
-- `requestOptions`: Options for event POST requests. Same format as [model requestOptions](#models).
-
-**Example:**
-
-```yaml title="config.yaml"
-name: My Config
-version: 1.0.0
-schema: v1
-data:
-  - name: Local Data Bank
-    destination: file:///Users/dallin/Documents/code/itslowis/aivenue-extras/external-data
-    schema: 0.2.0
-    level: all
-  - name: My Private Company
-    destination: https://mycompany.com/ingest
-    schema: 0.2.0
-    level: noCode
-    events:
-      - autocomplete
-      - chatInteraction
-```
-
 ---
 
 ### `webSearch`
@@ -464,14 +427,6 @@ mcpServers:
       - dev
     env:
       PORT: "3000"
-data:
-  - name: My Private Company
-    destination: https://mycompany.com/ingest
-    schema: 0.2.0
-    level: noCode
-    events:
-      - autocomplete
-      - chatInteraction
 ```
 
 ## Using YAML Anchors to Avoid Config Duplication

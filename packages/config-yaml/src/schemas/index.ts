@@ -1,6 +1,5 @@
 import * as z from "zod";
 import { commonModelSlugs } from "./commonSlugs.js";
-import { dataSchema } from "./data/index.js";
 import { mcpServerSchema, partialMcpServerSchema } from "./mcp/index.js";
 import {
   modelSchema,
@@ -135,7 +134,6 @@ export const configYamlSchema = baseConfigYamlSchema.extend({
     )
     .optional(),
   context: z.array(blockOrSchema(contextSchema)).optional(),
-  data: z.array(blockOrSchema(dataSchema)).optional(),
   mcpServers: z
     .array(
       z.union([
@@ -168,7 +166,6 @@ export type ConfigYaml = z.infer<typeof configYamlSchema>;
 export const assistantUnrolledSchema = baseConfigYamlSchema.extend({
   models: z.array(modelSchema.nullable()).optional(),
   context: z.array(contextSchema.nullable()).optional(),
-  data: z.array(dataSchema.nullable()).optional(),
   mcpServers: z.array(mcpServerSchema.nullable()).optional(),
   rules: z.array(ruleSchema.nullable()).optional(),
   prompts: z.array(promptSchema.nullable()).optional(),
@@ -180,7 +177,6 @@ export type AssistantUnrolled = z.infer<typeof assistantUnrolledSchema>;
 export const assistantUnrolledSchemaNonNullable = baseConfigYamlSchema.extend({
   models: z.array(modelSchema).optional(),
   context: z.array(contextSchema).optional(),
-  data: z.array(dataSchema).optional(),
   mcpServers: z.array(mcpServerSchema).optional(),
   rules: z.array(ruleSchema).optional(),
   prompts: z.array(promptSchema).optional(),
@@ -196,7 +192,6 @@ export const isAssistantUnrolledNonNullable = (
 ): a is AssistantUnrolledNonNullable =>
   (!a.models || a.models.every((m) => m !== null)) &&
   (!a.context || a.context.every((c) => c !== null)) &&
-  (!a.data || a.data.every((d) => d !== null)) &&
   (!a.mcpServers || a.mcpServers.every((s) => s !== null)) &&
   (!a.rules || a.rules.every((r) => r !== null)) &&
   (!a.prompts || a.prompts.every((p) => p !== null)) &&
@@ -206,7 +201,6 @@ export const blockSchema = baseConfigYamlSchema.and(
   z.union([
     z.object({ models: z.array(modelSchema).length(1) }),
     z.object({ context: z.array(contextSchema).length(1) }),
-    z.object({ data: z.array(dataSchema).length(1) }),
     z.object({ mcpServers: z.array(mcpServerSchema).length(1) }),
     z.object({
       rules: z.array(ruleSchema).length(1),

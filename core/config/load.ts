@@ -135,10 +135,6 @@ function loadSerializedConfig(
     };
   }
 
-  if (config.allowAnonymousTelemetry === undefined) {
-    config.allowAnonymousTelemetry = true;
-  }
-
   if (ideSettings.remoteConfigServerUrl) {
     try {
       const remoteConfigJson = resolveSerializedConfig(
@@ -236,7 +232,6 @@ async function intermediateToFinalConfig({
   ide,
   ideSettings,
   ideInfo,
-  uniqueId,
   llmLogger,
   loadPromptFiles = true,
 }: {
@@ -244,7 +239,6 @@ async function intermediateToFinalConfig({
   ide: IDE;
   ideSettings: IdeSettings;
   ideInfo: IdeInfo;
-  uniqueId: string;
   llmLogger: ILLMLogger;
   loadPromptFiles?: boolean;
 }): Promise<{ config: AivenueConfig; errors: ConfigValidationError[] }> {
@@ -262,7 +256,6 @@ async function intermediateToFinalConfig({
           desc,
           ide.readFile.bind(ide),
           getUriFromPath,
-          uniqueId,
           ideSettings,
           llmLogger,
           config.completionOptions,
@@ -285,7 +278,6 @@ async function intermediateToFinalConfig({
                   },
                   ide.readFile.bind(ide),
                   getUriFromPath,
-                  uniqueId,
                   ideSettings,
                   llmLogger,
                   copyOf(config.completionOptions),
@@ -356,7 +348,6 @@ async function intermediateToFinalConfig({
             desc,
             ide.readFile.bind(ide),
             getUriFromPath,
-            uniqueId,
             ideSettings,
             llmLogger,
             config.completionOptions,
@@ -627,7 +618,6 @@ async function finalToBrowserConfig(
   ide: IDE,
 ): Promise<BrowserSerializedAivenueConfig> {
   return {
-    allowAnonymousTelemetry: final.allowAnonymousTelemetry,
     completionOptions: final.completionOptions,
     slashCommands: final.slashCommands?.map(({ run, ...rest }) => ({
       ...rest,
@@ -793,7 +783,6 @@ async function loadAivenueConfigFromJson(
   ide: IDE,
   ideSettings: IdeSettings,
   ideInfo: IdeInfo,
-  uniqueId: string,
   llmLogger: ILLMLogger,
   overrideConfigJson: SerializedAivenueConfig | undefined,
 ): Promise<ConfigResult<AivenueConfig>> {
@@ -888,7 +877,6 @@ async function loadAivenueConfigFromJson(
       ide,
       ideSettings,
       ideInfo,
-      uniqueId,
       llmLogger,
     });
   return {

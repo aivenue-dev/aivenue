@@ -143,7 +143,6 @@ export async function llmFromDescription(
   desc: JSONModelDescription,
   readFile: (filepath: string) => Promise<string>,
   getUriFromPath: (path: string) => Promise<string | undefined>,
-  uniqueId: string,
   ideSettings: IdeSettings,
   llmLogger: ILLMLogger,
   completionOptions?: BaseCompletionOptions,
@@ -186,7 +185,6 @@ export async function llmFromDescription(
     basePlanSystemMessage: baseChatSystemMessage,
     baseAgentSystemMessage: baseChatSystemMessage,
     logger: llmLogger,
-    uniqueId,
   };
 
   return new cls(options);

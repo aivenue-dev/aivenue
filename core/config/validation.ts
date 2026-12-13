@@ -143,9 +143,9 @@ export function validateConfig(config: SerializedAivenueConfig) {
   const booleanFlags: Array<
     keyof Pick<
       SerializedAivenueConfig,
-      "allowAnonymousTelemetry" | "disableIndexing" | "disableSessionTitles"
+      "disableIndexing" | "disableSessionTitles"
     >
-  > = ["allowAnonymousTelemetry", "disableIndexing", "disableSessionTitles"];
+  > = ["disableIndexing", "disableSessionTitles"];
 
   booleanFlags.forEach((flag) => {
     if (config[flag] !== undefined && typeof config[flag] !== "boolean") {

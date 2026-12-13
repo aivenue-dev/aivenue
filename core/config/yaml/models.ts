@@ -49,13 +49,11 @@ function getModelClass(
 
 async function modelConfigToBaseLLM({
   model,
-  uniqueId,
   llmLogger,
   config,
   isFromAutoDetect,
 }: {
   model: ModelConfig;
-  uniqueId: string;
   llmLogger: ILLMLogger;
   config: AivenueConfig;
   isFromAutoDetect?: boolean;
@@ -87,7 +85,6 @@ async function modelConfigToBaseLLM({
         cls.defaultOptions?.completionOptions?.maxTokens,
     },
     logger: llmLogger,
-    uniqueId,
     title: model.name,
     template: model.promptTemplates?.chat,
     promptTemplates: model.promptTemplates,
@@ -148,13 +145,11 @@ async function modelConfigToBaseLLM({
 async function autodetectModels({
   llm,
   model,
-  uniqueId,
   llmLogger,
   config,
 }: {
   llm: BaseLLM;
   model: ModelConfig;
-  uniqueId: string;
   llmLogger: ILLMLogger;
   config: AivenueConfig;
 }): Promise<BaseLLM[]> {
@@ -172,7 +167,6 @@ async function autodetectModels({
             model: modelName,
             name: modelName,
           },
-          uniqueId,
           llmLogger,
           config,
           isFromAutoDetect: true,
@@ -188,18 +182,15 @@ async function autodetectModels({
 
 export async function llmsFromModelConfig({
   model,
-  uniqueId,
   llmLogger,
   config,
 }: {
   model: ModelConfig;
-  uniqueId: string;
   llmLogger: ILLMLogger;
   config: AivenueConfig;
 }): Promise<BaseLLM[]> {
   const baseLlm = await modelConfigToBaseLLM({
     model,
-    uniqueId,
     llmLogger,
     config,
   });
@@ -211,7 +202,6 @@ export async function llmsFromModelConfig({
     const models = await autodetectModels({
       llm: baseLlm,
       model,
-      uniqueId,
       llmLogger,
       config,
     });

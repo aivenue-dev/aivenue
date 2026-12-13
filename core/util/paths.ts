@@ -4,7 +4,7 @@ import * as path from "path";
 import * as URI from "uri-js";
 import * as YAML from "yaml";
 
-import { ConfigYaml, DevEventName } from "@aivenue/config-yaml";
+import { ConfigYaml } from "@aivenue/config-yaml";
 import * as JSONC from "comment-json";
 import dotenv from "dotenv";
 
@@ -234,17 +234,6 @@ export function getDevDataSqlitePath(): string {
   return path.join(getDevDataPath(), "devdata.sqlite");
 }
 
-export function getDevDataFilePath(
-  eventName: DevEventName,
-  schema: string,
-): string {
-  const versionPath = path.join(getDevDataPath(), schema);
-  if (!fs.existsSync(versionPath)) {
-    fs.mkdirSync(versionPath);
-  }
-  return path.join(versionPath, `${String(eventName)}.jsonl`);
-}
-
 function editConfigJson(
   callback: (config: SerializedAivenueConfig) => SerializedAivenueConfig,
 ): void {
@@ -433,27 +422,6 @@ export function getRepoMapFilePath(): string {
 
 export function getEsbuildBinaryPath(): string {
   return path.join(getAivenueUtilsPath(), "esbuild");
-}
-
-export function migrateV1DevDataFiles() {
-  const devDataPath = getDevDataPath();
-  function moveToV1FolderIfExists(
-    oldFileName: string,
-    newFileName: DevEventName,
-  ) {
-    const oldFilePath = path.join(devDataPath, `${oldFileName}.jsonl`);
-    if (fs.existsSync(oldFilePath)) {
-      const newFilePath = getDevDataFilePath(newFileName, "0.1.0");
-      if (!fs.existsSync(newFilePath)) {
-        fs.copyFileSync(oldFilePath, newFilePath);
-        fs.unlinkSync(oldFilePath);
-      }
-    }
-  }
-  moveToV1FolderIfExists("tokens_generated", "tokensGenerated");
-  moveToV1FolderIfExists("chat", "chatFeedback");
-  moveToV1FolderIfExists("quickEdit", "quickEdit");
-  moveToV1FolderIfExists("autocomplete", "autocomplete");
 }
 
 export function getLocalEnvironmentDotFilePath(): string {

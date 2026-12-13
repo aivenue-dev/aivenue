@@ -195,10 +195,6 @@ class IntelliJIDE(
         return this.getIdeInfo().remoteName != "local"
     }
 
-    override suspend fun getUniqueId(): String {
-        return getMachineUniqueID()
-    }
-
     override suspend fun getTerminalContents(): String {
         return withContext(Dispatchers.EDT) {
             try {

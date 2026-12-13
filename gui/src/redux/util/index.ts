@@ -98,29 +98,3 @@ export function findChatHistoryItemByToolCallId(
       item.message.role === "tool" && item.message.toolCallId === toolCallId,
   );
 }
-
-export function logToolUsage(
-  toolCallState: ToolCallState,
-  accepted: boolean,
-  success: boolean,
-  messenger: IIdeMessenger,
-  finalOutput?: ContextItem[],
-) {
-  messenger.post("devdata/log", {
-    name: "toolUsage",
-    data: {
-      toolCallId: toolCallState.toolCallId,
-
-      functionName:
-        toolCallState.tool?.function?.name ||
-        toolCallState.toolCall.function.name,
-
-      functionParams: toolCallState.tool?.function.parameters,
-
-      toolCallArgs: toolCallState.toolCall.function.arguments,
-      accepted: accepted,
-      output: finalOutput || toolCallState.output || [],
-      succeeded: success,
-    },
-  });
-}

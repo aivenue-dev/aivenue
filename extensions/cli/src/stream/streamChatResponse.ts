@@ -10,7 +10,6 @@ import type {
 
 import { pruneLastMessage } from "../compaction.js";
 import { services } from "../services/index.js";
-import { telemetryService } from "../telemetry/telemetryService.js";
 import { applyChatCompletionToolOverrides } from "../tools/applyToolOverrides.js";
 import { ToolCall } from "../tools/index.js";
 import {
@@ -31,8 +30,7 @@ import {
 import {
   processChunkContent,
   processToolCallDelta,
-  recordStreamTelemetry,
-  trackFirstTokenTime,
+  recordStreamUsage,
 } from "./streamChatResponse.helpers.js";
 import {
   getDefaultCompletionOptions,
@@ -198,7 +196,7 @@ interface ProcessStreamingResponseOptions {
 }
 
 // Process a single streaming response and return whether we need to continue
-// eslint-disable-next-line max-statements, complexity
+// eslint-disable-next-line max-statements
 export async function processStreamingResponse(
   options: ProcessStreamingResponseOptions,
 ): Promise<{
@@ -285,7 +283,6 @@ export async function processStreamingResponse(
   let finalContent = "";
   const toolCallsMap = new Map<string, ToolCall>();
   const indexToIdMap = new Map<number, string>(); // Track index to ID mapping
-  let firstTokenTime: number | null = null;
   let inputTokens = 0;
   let outputTokens = 0;
   let fullUsage: any = null;
@@ -316,14 +313,6 @@ export async function processStreamingResponse(
       }
 
       // Track first token time
-      firstTokenTime = trackFirstTokenTime(
-        firstTokenTime,
-        chunk,
-        requestStartTime,
-        model,
-        tools,
-      );
-
       const result = processChunk({
         chunk,
         aiResponse,
@@ -337,13 +326,10 @@ export async function processStreamingResponse(
     }
 
     const responseEndTime = Date.now();
-    const cost = recordStreamTelemetry({
-      requestStartTime,
-      responseEndTime,
+    const cost = recordStreamUsage({
       inputTokens,
       outputTokens,
       model,
-      tools,
       fullUsage,
     });
     const totalDuration = responseEndTime - requestStartTime;
@@ -366,16 +352,6 @@ export async function processStreamingResponse(
       duration: totalDuration,
     });
   } catch (error: any) {
-    const errorDuration = Date.now() - requestStartTime;
-
-    // Log failed API request
-    telemetryService.logApiRequest({
-      model: model.model,
-      durationMs: errorDuration,
-      success: false,
-      error: error.message || String(error),
-    });
-
     if (error.name === "AbortError" || abortController?.signal.aborted) {
       logger.debug("Stream aborted by user");
       return {

@@ -280,7 +280,6 @@ export class CompletionProvider {
         numLines: completion.split("\n").length,
         completionId: helper.input.completionId,
         gitRepo: await this.ide.getRepoName(helper.filepath),
-        uniqueId: await this.ide.getUniqueId(),
         timestamp: new Date().toISOString(),
         ...helper.options,
       };

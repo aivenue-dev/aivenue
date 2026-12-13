@@ -10,19 +10,18 @@ import { getAllSlashCommands } from "./commands/commands.js";
 import { handleInit } from "./commands/init.js";
 import { handleInfoSlashCommand } from "./infoScreen.js";
 import { getCurrentSession, updateSessionTitle } from "./session.js";
-import { telemetryService } from "./telemetry/telemetryService.js";
 import { buildImportSkillPrompt } from "./tools/skills.js";
+import { SlashCommandResult } from "./ui/hooks/useChat.types.js";
+import {
+  getSkillSlashCommandName,
+  loadMarkdownSkills,
+} from "./util/loadMarkdownSkills.js";
 import {
   getWebSearchConfig,
   getWebSearchState,
   setWebSearchMode,
   setWebSearchSource,
 } from "./webSearch.js";
-import { SlashCommandResult } from "./ui/hooks/useChat.types.js";
-import {
-  getSkillSlashCommandName,
-  loadMarkdownSkills,
-} from "./util/loadMarkdownSkills.js";
 
 type CommandHandler = (
   args: string[],
@@ -343,8 +342,6 @@ export async function handleSlashCommands(
   }
 
   const [command, ...args] = input.slice(1).split(" ");
-
-  telemetryService.recordSlashCommand(command);
 
   const handler = commandHandlers[command];
   if (handler) {

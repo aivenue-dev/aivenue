@@ -191,25 +191,6 @@ export const rerankerSchema = z.object({
 });
 export type Reranker = z.infer<typeof rerankerSchema>;
 
-export const analyticsSchema = z.object({
-  provider: z.enum([
-    "amplitude",
-    "segment",
-    "logstash",
-    "mixpanel",
-    "splunk",
-    "datadog",
-  ]),
-  url: z.string().optional(),
-  clientKey: z.string().optional(),
-});
-export type Analytics = z.infer<typeof analyticsSchema>;
-
-export const devDataSchema = z.object({
-  url: z.string().optional(),
-});
-export type DevData = z.infer<typeof devDataSchema>;
-
 export const siteIndexingConfigSchema = z.object({
   startUrl: z.string(),
   rootUrl: z.string().optional(),
@@ -225,9 +206,6 @@ export const configJsonSchema = z.object({
   tabAutocompleteModel: modelDescriptionSchema.optional(),
   embeddingsProvider: embeddingsProviderSchema.optional(),
   reranker: rerankerSchema.optional(),
-  analytics: analyticsSchema,
-  devData: devDataSchema,
-  allowAnonymousTelemetry: z.boolean().optional(),
   systemMessage: z.string().optional(),
   completionOptions: completionOptionsSchema.optional(),
   requestOptions: requestOptionsSchema.optional(),

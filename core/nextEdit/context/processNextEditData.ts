@@ -2,7 +2,6 @@ import { IDE, Position } from "../..";
 import { AutocompleteCodeSnippet } from "../../autocomplete/snippets/types";
 import { GetLspDefinitionsFunction } from "../../autocomplete/types";
 import { ConfigHandler } from "../../config/ConfigHandler";
-import { DataLogger } from "../../data/log";
 import { NextEditProvider } from "../NextEditProvider";
 import { RecentlyEditedRange } from "../types";
 import { getAutocompleteContext } from "./autocompleteContextFetching";
@@ -33,11 +32,6 @@ interface ProcessNextEditDataParams {
   recentlyVisitedRanges: AutocompleteCodeSnippet[];
   workspaceDir: string;
   modelNameOrInstance?: string | undefined;
-}
-
-interface filenameAndDiff {
-  filename: string;
-  diff: string;
 }
 
 export const processNextEditData = async ({
@@ -83,8 +77,6 @@ export const processNextEditData = async ({
   //   createDiff(beforeContent, afterContent, filePath, DiffFormatType.Unified),
   // );
 
-  let filenamesAndDiffs: filenameAndDiff[] = [];
-
   const timestamp = Date.now();
   let prevEdits: prevEdit[] = getPrevEditsDescending(); // edits from most to least recent
   if (prevEdits.length > 0) {
@@ -96,40 +88,6 @@ export const processNextEditData = async ({
       prevEditLruCache.clear();
       prevEdits = [];
     }
-
-    // extract filenames and diffs for logging
-    filenamesAndDiffs = prevEdits.map(
-      (edit) =>
-        ({
-          // filename relative to workspace dir
-          filename: edit.fileUri
-            .replace(edit.workspaceUri, "")
-            .replace(/^[/\\]/, ""),
-
-          // diff without the first 4 lines (the file header)
-          diff: edit.unidiff.split("\n").slice(4).join("\n"),
-        }) as filenameAndDiff,
-    );
-  }
-
-  if (filenamesAndDiffs.length > 0) {
-    // if there are previous edits, log
-    void DataLogger.getInstance().logDevData({
-      name: "nextEditWithHistory",
-      data: {
-        previousEdits: filenamesAndDiffs,
-        fileURI: filePath,
-        workspaceDirURI: workspaceDir,
-        beforeContent,
-        afterContent,
-        beforeCursorPos: cursorPosBeforeEdit,
-        afterCursorPos: cursorPosAfterPrevEdit,
-        context: autocompleteContext,
-        modelProvider,
-        modelName,
-        modelTitle: modelName,
-      },
-    });
   }
 
   // add current edit to history

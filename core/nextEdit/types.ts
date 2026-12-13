@@ -49,7 +49,6 @@ export interface NextEditOutcome extends TabAutocompleteOptions {
   // filepath: string;
   completionId: string;
   gitRepo?: string;
-  uniqueId: string;
   requestId?: string;
   timestamp: number;
 

@@ -25,7 +25,6 @@ export function getDefaultToolPolicies(
     { tool: "Search", permission: "allow" },
     { tool: "Status", permission: "allow" },
     { tool: "ReportFailure", permission: "allow" },
-    { tool: "UploadArtifact", permission: "allow" },
   ];
 
   // MCP and Bash are ask in TUI mode, auto in headless
@@ -62,7 +61,6 @@ export const PLAN_MODE_POLICIES: ToolPermissionPolicy[] = [
   { tool: "Search", permission: "allow" },
   { tool: "Skills", permission: "allow" },
   { tool: "Status", permission: "allow" },
-  { tool: "UploadArtifact", permission: "allow" },
 
   // MCP tools may have side effects
   { tool: "*", permission: "ask" },

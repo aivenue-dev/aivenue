@@ -158,8 +158,6 @@ interface IDE {
 
     suspend fun isWorkspaceRemote(): Boolean
 
-    suspend fun getUniqueId(): String
-
     suspend fun getTerminalContents(): String
 
     suspend fun getDebugLocals(threadIndex: Int): String

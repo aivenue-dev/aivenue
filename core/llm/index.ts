@@ -9,7 +9,6 @@ import {
 import Handlebars from "handlebars";
 
 import { DevDataSqliteDb } from "../data/devdataSqlite.js";
-import { DataLogger } from "../data/log.js";
 import {
   CacheBehavior,
   ChatMessage,
@@ -142,7 +141,6 @@ export abstract class BaseLLM implements ILLM {
     return ["ollama", "anthropic", "mistral"].includes(this.providerName);
   }
 
-  uniqueId: string;
   model: string;
 
   title?: string;
@@ -222,7 +220,6 @@ export abstract class BaseLLM implements ILLM {
       options.template ?? autodetectTemplateType(options.model);
 
     this.title = options.title;
-    this.uniqueId = options.uniqueId ?? "None";
     this.baseAgentSystemMessage = options.baseAgentSystemMessage;
     this.basePlanSystemMessage = options.basePlanSystemMessage;
     this.baseChatSystemMessage = options.baseChatSystemMessage;
@@ -356,16 +353,6 @@ export abstract class BaseLLM implements ILLM {
       promptTokens,
       generatedTokens,
     );
-
-    void DataLogger.getInstance().logDevData({
-      name: "tokensGenerated",
-      data: {
-        model: model,
-        provider: this.underlyingProviderName,
-        promptTokens: promptTokens,
-        generatedTokens: generatedTokens,
-      },
-    });
 
     if (typeof error === "undefined") {
       interaction?.logItem({

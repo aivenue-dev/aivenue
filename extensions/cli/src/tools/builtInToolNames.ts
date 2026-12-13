@@ -19,8 +19,8 @@ export const BUILT_IN_TOOL_NAMES = [
   "Status",
   "Subagent",
   "Skills",
-  "UploadArtifact",
   "Diff",
   "Checklist",
+  "WebSearch",
   "Write",
 ] as const;

@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import { IDE, ILLM, RuleWithSource } from "core";
 import { ConfigHandler } from "core/config/ConfigHandler";
-import { DataLogger } from "core/data/log";
 import * as vscode from "vscode";
 
 import { VerticalDiffManager } from "../diff/vertical/manager";
@@ -209,19 +208,6 @@ export class QuickEdit {
         default:
           break;
       }
-      let model = await this.getCurModel();
-
-      void DataLogger.getInstance().logDevData({
-        name: "quickEdit",
-        data: {
-          prompt,
-          path,
-          label,
-          diffs: this.verticalDiffManager.logDiffs,
-          model: model?.title,
-        },
-      });
-
       quickPick.dispose();
     });
   }

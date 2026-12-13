@@ -2,7 +2,6 @@ package com.github.aivenue.aivenueintellijextension.utils
 
 import com.github.aivenue.aivenueintellijextension.FimResult
 import com.intellij.openapi.vfs.VirtualFile
-import java.net.NetworkInterface
 import java.util.*
 import java.awt.event.KeyEvent.*
 enum class OS {
@@ -49,31 +48,6 @@ fun getShiftKeyLabel(): String {
         OS.MAC -> "⇧"
         OS.WINDOWS, OS.LINUX -> "↑"
     }
-}
-
-fun getMachineUniqueID(): String {
-    val sb = StringBuilder()
-    val networkInterfaces = NetworkInterface.getNetworkInterfaces()
-
-    while (networkInterfaces.hasMoreElements()) {
-        val networkInterface = networkInterfaces.nextElement()
-        val mac = networkInterface.hardwareAddress
-
-        if (mac != null) {
-            for (i in mac.indices) {
-                sb.append(
-                    String.format(
-                        "%02X%s",
-                        mac[i],
-                        if (i < mac.size - 1) "-" else ""
-                    )
-                )
-            }
-            return sb.toString()
-        }
-    }
-
-    return "No MAC Address Found"
 }
 
 fun uuid(): String {

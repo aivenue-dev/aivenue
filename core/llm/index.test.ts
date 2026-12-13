@@ -38,7 +38,6 @@ describe("BaseLLM", () => {
       const llmLogger = new LLMLogger();
       const options: LLMOptions = {
         model: "gpt-3.5-turbo",
-        uniqueId: "testId",
         contextLength: 1024,
         completionOptions: {
           model: "some-model",
@@ -63,7 +62,6 @@ describe("BaseLLM", () => {
       const instance = new DummyLLM(options);
 
       expect(instance.title).toBeDefined();
-      expect(instance.uniqueId).toBe("testId");
       expect(instance.model).toBe("gpt-3.5-turbo");
       expect(instance.contextLength).toBe(1024);
       expect(instance.completionOptions.maxTokens).toBe(150);

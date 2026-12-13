@@ -43,7 +43,6 @@ data class NextEditOutcome(
     val completionOptions: Any, // Using Any since TypeScript uses 'any'
     val completionId: String,
     val gitRepo: String?,
-    val uniqueId: String,
     val timestamp: Long,
 
     // New for Next Edit

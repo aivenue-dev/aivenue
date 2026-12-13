@@ -10,7 +10,6 @@ import {
 export const sharedConfigSchema = z
   .object({
     // boolean fields in config.json
-    allowAnonymousTelemetry: z.boolean(),
     disableIndexing: z.boolean(),
     disableSessionTitles: z.boolean(),
 
@@ -47,12 +46,6 @@ export type SharedConfigSchema = z.infer<typeof sharedConfigSchema>;
 // For security in case of damaged config file, try to salvage any security-related values
 export function salvageSharedConfig(sharedConfig: object): SharedConfigSchema {
   const salvagedConfig: SharedConfigSchema = {};
-  if ("allowAnonymousTelemetry" in sharedConfig) {
-    const val = z.boolean().safeParse(sharedConfig.allowAnonymousTelemetry);
-    if (val.success) {
-      salvagedConfig.allowAnonymousTelemetry = val.data;
-    }
-  }
   if ("disableIndexing" in sharedConfig) {
     const val = z.boolean().safeParse(sharedConfig.disableIndexing);
     if (val.success) {
@@ -83,7 +76,7 @@ export function salvageSharedConfig(sharedConfig: object): SharedConfigSchema {
 // - BrowserSerializedAivenueConfig (final converted to be passed to GUI)
 
 // This modify function is split into two steps
-// - rectifySharedModelsFromSharedConfig - includes boolean flags like allowAnonymousTelemetry which
+// - rectifySharedModelsFromSharedConfig - includes boolean flags like disableIndexing which
 //   must be added BEFORE config.ts and remote server config apply for JSON
 //   for security reasons
 // - setSharedModelsFromSharedConfig - exists because of selectedModelsByRole
@@ -140,9 +133,6 @@ export function modifyAnyConfigWithSharedConfig<
     configCopy.ui.showChatScrollbar = sharedConfig.showChatScrollbar;
   }
 
-  if (sharedConfig.allowAnonymousTelemetry !== undefined) {
-    configCopy.allowAnonymousTelemetry = sharedConfig.allowAnonymousTelemetry;
-  }
   if (sharedConfig.disableIndexing !== undefined) {
     configCopy.disableIndexing = sharedConfig.disableIndexing;
   }

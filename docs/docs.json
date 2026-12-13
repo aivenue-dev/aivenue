@@ -153,7 +153,6 @@
                   "customize/deep-dives/rules",
                   "customize/deep-dives/prompts",
                   "customize/deep-dives/autocomplete",
-                  "customize/deep-dives/development-data",
                   "customize/deep-dives/mcp",
                   "customize/deep-dives/mcp-examples",
                   "customize/deep-dives/web-search",
@@ -251,14 +250,8 @@
     "suggestEdit": true,
     "raiseIssue": false
   },
-  "integrations": {
-    "ga4": {
-      "measurementId": "G-M3JWW8N2XQ"
-    }
-  },
   "custom": {
-    "css": ["custom.css"],
-    "js": ["reo-tracking.js"]
+    "css": ["custom.css"]
   },
   "redirects": [
     {
@@ -516,18 +509,6 @@
     {
       "source": "/advanced/custom-providers",
       "destination": "/customize/deep-dives/custom-providers"
-    },
-    {
-      "source": "/development-data",
-      "destination": "/customize/deep-dives/development-data"
-    },
-    {
-      "source": "/customize/development-data",
-      "destination": "/customize/deep-dives/development-data"
-    },
-    {
-      "source": "/advanced/deep-dives/development-data",
-      "destination": "/customize/deep-dives/development-data"
     },
     {
       "source": "/features/talk-to-your-docs",
@@ -848,14 +829,6 @@
     {
       "source": "/agent/how-it-works",
       "destination": "/ide-extensions/agent/how-it-works"
-    },
-    {
-      "source": "/telemetry",
-      "destination": "/customize/telemetry"
-    },
-    {
-      "source": "/advanced/telemetry",
-      "destination": "/customize/telemetry"
     },
     {
       "source": "/yaml-migration",

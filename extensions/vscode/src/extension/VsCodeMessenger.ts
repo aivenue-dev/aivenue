@@ -1,5 +1,4 @@
 import { ConfigHandler } from "core/config/ConfigHandler";
-import { DataLogger } from "core/data/log";
 import { EDIT_MODE_STREAM_ID } from "core/edit/constants";
 import {
   FromCoreProtocol,
@@ -231,19 +230,6 @@ export class VsCodeMessenger {
         isApply: false,
       });
 
-      // Log dev data
-      await DataLogger.getInstance().logDevData({
-        name: "editInteraction",
-        data: {
-          prompt: stripImages(prompt),
-          completion: fileAfterEdit ?? "",
-          modelProvider: model.underlyingProviderName,
-          modelName: model.title ?? "",
-          modelTitle: model.title ?? "",
-          filepath: msg.data.range.filepath,
-        },
-      });
-
       return fileAfterEdit;
     });
 
@@ -409,14 +395,6 @@ export class VsCodeMessenger {
 
     this.onWebviewOrCore("getIdeInfo", async (msg) => {
       return await ide.getIdeInfo();
-    });
-
-    this.onWebviewOrCore("isTelemetryEnabled", async (msg) => {
-      return await ide.isTelemetryEnabled();
-    });
-
-    this.onWebviewOrCore("getUniqueId", async (msg) => {
-      return await ide.getUniqueId();
     });
 
     this.onWebviewOrCore("reportError", async (msg) => {

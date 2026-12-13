@@ -401,19 +401,6 @@ describe("streamResponseThunk", () => {
       expect.any(AbortSignal),
     );
 
-    // Verify dev data logging call
-    expect(postSpy).toHaveBeenCalledWith("devdata/log", {
-      name: "chatInteraction",
-      data: {
-        prompt: "Hello",
-        completion: "Hi there!",
-        modelProvider: "anthropic",
-        modelName: "Claude 3.5 Sonnet",
-        modelTitle: "Claude 3.5 Sonnet",
-        sessionId: "session-123",
-      },
-    });
-
     // Verify session save was called
     expect(requestSpy).toHaveBeenCalledWith("history/save", expect.anything());
 
@@ -1222,9 +1209,6 @@ describe("streamResponseThunk", () => {
       },
       expect.any(AbortSignal),
     );
-
-    // Dev data logging should not occur since streaming was stopped early
-    expect(postSpy).not.toHaveBeenCalledWith("devdata/log", expect.anything());
 
     // Verify session save was called despite abort
     expect(requestSpy).toHaveBeenCalledWith("history/save", expect.anything());

@@ -176,11 +176,11 @@ describe("GlobalContext", () => {
   });
 
   describe("salvage functionality", () => {
-    it("should salvage allowAnonymousTelemetry from corrupted sharedConfig", () => {
+    it("should salvage disableIndexing from corrupted sharedConfig", () => {
       // Create a file with partially corrupted JSON that contains salvageable sharedConfig
       const corruptedContent = `{
   "indexingPaused": true,
-  "sharedConfig": {"allowAnonymousTelemetry": false},
+  "sharedConfig": {"disableIndexing": false},
   "corrupted": { invalid json
 }`;
       fs.writeFileSync(globalContextFilePath, corruptedContent);
@@ -189,7 +189,7 @@ describe("GlobalContext", () => {
         .spyOn(console, "warn")
         .mockImplementation(() => {});
 
-      // Try to update - this should salvage the allowAnonymousTelemetry value
+      // Try to update - this should salvage the disableIndexing value
       globalContext.update("indexingPaused", false);
 
       expect(consoleWarnMock).toHaveBeenCalledWith(
@@ -201,9 +201,9 @@ describe("GlobalContext", () => {
       // Should have the new value
       expect(globalContext.get("indexingPaused")).toBe(false);
 
-      // Should have salvaged the sharedConfig with allowAnonymousTelemetry
+      // Should have salvaged the sharedConfig with disableIndexing
       const salvaged = globalContext.get("sharedConfig");
-      expect(salvaged).toEqual({ allowAnonymousTelemetry: false });
+      expect(salvaged).toEqual({ disableIndexing: false });
 
       consoleWarnMock.mockRestore();
     });
@@ -236,10 +236,10 @@ describe("GlobalContext", () => {
       consoleWarnMock.mockRestore();
     });
 
-    it("should handle salvage when sharedConfig has invalid allowAnonymousTelemetry", () => {
+    it("should handle salvage when sharedConfig has invalid disableIndexing", () => {
       const corruptedContent = `{
   "indexingPaused": true,
-  "sharedConfig": {"allowAnonymousTelemetry": "not-a-boolean"},
+  "sharedConfig": {"disableIndexing": "not-a-boolean"},
   "corrupted": { invalid json
 }`;
       fs.writeFileSync(globalContextFilePath, corruptedContent);
@@ -257,10 +257,10 @@ describe("GlobalContext", () => {
       consoleWarnMock.mockRestore();
     });
 
-    it("should handle salvage with valid allowAnonymousTelemetry set to true", () => {
+    it("should handle salvage with valid disableIndexing set to true", () => {
       const corruptedContent = `{
   "indexingPaused": true,
-  "sharedConfig": {"allowAnonymousTelemetry": true, "otherField": "value"},
+  "sharedConfig": {"disableIndexing": true, "otherField": "value"},
   "corrupted": { invalid json
 }`;
       fs.writeFileSync(globalContextFilePath, corruptedContent);
@@ -271,9 +271,9 @@ describe("GlobalContext", () => {
 
       globalContext.update("hasAlreadyCreatedAPromptFile", true);
 
-      // Should have salvaged only the allowAnonymousTelemetry value
+      // Should have salvaged only the disableIndexing value
       const salvaged = globalContext.get("sharedConfig");
-      expect(salvaged).toEqual({ allowAnonymousTelemetry: true });
+      expect(salvaged).toEqual({ disableIndexing: true });
 
       consoleWarnMock.mockRestore();
     });
@@ -300,7 +300,7 @@ describe("GlobalContext", () => {
     it("should preserve multiple salvageable values when updating different key", () => {
       const corruptedContent = `{
   "indexingPaused": true,
-  "sharedConfig": {"allowAnonymousTelemetry": false},
+  "sharedConfig": {"disableIndexing": false},
   "hasAlreadyCreatedAPromptFile": true,
   "corrupted": { invalid json
 }`;
@@ -318,7 +318,7 @@ describe("GlobalContext", () => {
 
       // Should have salvaged the security-sensitive value
       expect(globalContext.get("sharedConfig")).toEqual({
-        allowAnonymousTelemetry: false,
+        disableIndexing: false,
       });
 
       consoleWarnMock.mockRestore();

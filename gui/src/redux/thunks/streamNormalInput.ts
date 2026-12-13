@@ -252,31 +252,6 @@ export const streamNormalInput = createAsyncThunk<
       // Attach prompt log and end thinking for reasoning models
       if (next.done && next.value) {
         dispatch(addPromptCompletionPair([next.value]));
-
-        try {
-          extra.ideMessenger.post("devdata/log", {
-            name: "chatInteraction",
-            data: {
-              prompt: next.value.prompt,
-              completion: next.value.completion,
-              modelProvider: selectedChatModel.underlyingProviderName,
-              modelName: selectedChatModel.title,
-              modelTitle: selectedChatModel.title,
-              sessionId: state.session.id,
-              ...(!!activeTools.length && {
-                tools: activeTools.map((tool) => tool.function.name),
-              }),
-              ...(appliedRules.length > 0 && {
-                rules: appliedRules.map((rule) => ({
-                  id: getRuleId(rule),
-                  slug: rule.slug,
-                })),
-              }),
-            },
-          });
-        } catch (e) {
-          console.error("Failed to send dev data interaction log", e);
-        }
       }
     } catch (e) {
       const toolCallsToCancel = selectCurrentToolCalls(getState());

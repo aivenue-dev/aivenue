@@ -2,10 +2,6 @@ import { vi } from "vitest";
 
 import { resetConsoleOverrides } from "./src/init.js";
 
-// Disable telemetry for tests
-process.env.AIVENUE_CLI_ENABLE_TELEMETRY = "0";
-process.env.AIVENUE_ALLOW_ANONYMOUS_TELEMETRY = "0";
-
 // Mock fetch to prevent actual API calls in tests
 const originalFetch = global.fetch;
 global.fetch = vi

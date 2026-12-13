@@ -1,5 +1,4 @@
 import {
-  DataDestination,
   ModelRole,
   PromptTemplates,
   ToolOverrideConfig,
@@ -17,7 +16,6 @@ declare global {
     ide?: "vscode";
     windowId: string;
     serverUrl: string;
-    vscMachineId: string;
     vscMediaUrl: string;
     fullColorTheme?: {
       rules?: {
@@ -89,7 +87,6 @@ export type PromptTemplateFunction = (
 export type PromptTemplate = string | PromptTemplateFunction;
 
 type RequiredLLMOptions =
-  | "uniqueId"
   | "contextLength"
   | "embeddingId"
   | "maxEmbeddingChunkSize"
@@ -652,7 +649,6 @@ export interface LLMOptions {
   model: string;
 
   title?: string;
-  uniqueId?: string;
   baseAgentSystemMessage?: string;
   basePlanSystemMessage?: string;
   baseChatSystemMessage?: string;
@@ -842,11 +838,7 @@ export interface IDE {
 
   getClipboardContent(): Promise<{ text: string; copiedAt: string }>;
 
-  isTelemetryEnabled(): Promise<boolean>;
-
   isWorkspaceRemote(): Promise<boolean>;
-
-  getUniqueId(): Promise<string>;
 
   getTerminalContents(): Promise<string>;
 
@@ -1721,12 +1713,6 @@ export interface ExperimentalConfig {
   enableStaticContextualization?: boolean;
 }
 
-export interface AnalyticsConfig {
-  provider: string;
-  url?: string;
-  clientKey?: string;
-}
-
 export interface JSONModelDescription {
   title: string;
   provider: string;
@@ -1762,7 +1748,6 @@ export interface JSONModelDescription {
 // config.json
 export interface SerializedAivenueConfig {
   env?: string[];
-  allowAnonymousTelemetry?: boolean;
   models: JSONModelDescription[];
   systemMessage?: string;
   completionOptions?: BaseCompletionOptions;
@@ -1779,9 +1764,7 @@ export interface SerializedAivenueConfig {
   ui?: AivenueUIConfig;
   reranker?: RerankerDescription;
   experimental?: ExperimentalConfig;
-  analytics?: AnalyticsConfig;
   docs?: SiteIndexingConfig[];
-  data?: DataDestination[];
 }
 
 export type ConfigMergeType = "merge" | "overwrite";
@@ -1792,8 +1775,6 @@ export type AivenueRcJson = Partial<SerializedAivenueConfig> & {
 
 // config.ts - give users simplified interfaces
 export interface Config {
-  /** If set to true, Aivenue will collect anonymous usage data to improve the product. If set to false, we will collect nothing. Read here to learn more: https://docs.aivenue.dev/telemetry */
-  allowAnonymousTelemetry?: boolean;
   /** Each entry in this array will originally be a JSONModelDescription, the same object from your config.json, but you may add CustomLLMs.
    * A CustomLLM requires you only to define an AsyncGenerator that calls the LLM and yields string updates. You can choose to define either `streamCompletion` or `streamChat` (or both).
    * Aivenue will do the rest of the work to construct prompt templates, handle context items, prune context, etc.
@@ -1832,15 +1813,11 @@ export interface Config {
   reranker?: RerankerDescription | ILLM;
   /** Experimental configuration */
   experimental?: ExperimentalConfig;
-  /** Analytics configuration */
-  analytics?: AnalyticsConfig;
   docs?: SiteIndexingConfig[];
-  data?: DataDestination[];
 }
 
 // in the actual Aivenue source code
 export interface AivenueConfig {
-  allowAnonymousTelemetry?: boolean;
   // systemMessage?: string;
   completionOptions?: BaseCompletionOptions;
   requestOptions?: RequestOptions;
@@ -1852,19 +1829,16 @@ export interface AivenueConfig {
   tabAutocompleteOptions?: Partial<TabAutocompleteOptions>;
   ui?: AivenueUIConfig;
   experimental?: ExperimentalConfig;
-  analytics?: AnalyticsConfig;
   docs?: SiteIndexingConfig[];
   tools: Tool[];
   mcpServerStatuses: MCPServerStatus[];
   rules: RuleWithSource[];
   modelsByRole: Record<ModelRole, ILLM[]>;
   selectedModelByRole: Record<ModelRole, ILLM | null>;
-  data?: DataDestination[];
   webSearch?: WebSearchConfig;
 }
 
 export interface BrowserSerializedAivenueConfig {
-  allowAnonymousTelemetry?: boolean;
   // systemMessage?: string;
   completionOptions?: BaseCompletionOptions;
   requestOptions?: RequestOptions;
@@ -1875,7 +1849,6 @@ export interface BrowserSerializedAivenueConfig {
   userToken?: string;
   ui?: AivenueUIConfig;
   experimental?: ExperimentalConfig;
-  analytics?: AnalyticsConfig;
   docs?: SiteIndexingConfig[];
   tools: Omit<Tool, "preprocessArgs", "evaluateToolCallPolicy">[];
   mcpServerStatuses: MCPServerStatus[];

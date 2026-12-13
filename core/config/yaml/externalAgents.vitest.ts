@@ -18,7 +18,6 @@ describe("external agent models", () => {
       unrolledAssistant: { name: "Test", version: "1.0.0", models },
       ide: testIde,
       ideInfo: await testIde.getIdeInfo(),
-      uniqueId: "test",
       llmLogger: new LLMLogger(),
     });
     return config;

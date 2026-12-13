@@ -21,7 +21,6 @@ const BLOCK_TYPE_CONFIG: Record<
   docs: { singular: "doc", filename: "doc" },
   prompts: { singular: "prompt", filename: "prompt" },
   mcpServers: { singular: "MCP server", filename: "mcp-server" },
-  data: { singular: "data", filename: "data" },
 };
 
 function getContentsForNewBlock(blockType: BlockType): ConfigYaml {

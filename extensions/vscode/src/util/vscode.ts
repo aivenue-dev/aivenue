@@ -1,4 +1,3 @@
-import { machineIdSync } from "node-machine-id";
 import * as URI from "uri-js";
 import * as vscode from "vscode";
 
@@ -104,12 +103,4 @@ export function openEditorAndRevealRange(
       }
     });
   });
-}
-
-export function getUniqueId() {
-  const id = vscode.env.machineId;
-  if (id === "someValue.machineId") {
-    return machineIdSync();
-  }
-  return vscode.env.machineId;
 }

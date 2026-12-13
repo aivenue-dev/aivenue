@@ -14,5 +14,4 @@ export const testConfigHandler = new ConfigHandler(testIde, new LLMLogger());
 export const testLLM = new Mock({
   model: "mock-model",
   title: "Mock LLM",
-  uniqueId: "not-unique",
 });

@@ -32,7 +32,6 @@ export type ToIdeFromWebviewProtocol = ToIdeFromWebviewOrCoreProtocol & {
       windowId: string;
       serverUrl: string;
       workspacePaths: string[];
-      vscMachineId: string;
       vscMediaUrl: string;
     },
   ];

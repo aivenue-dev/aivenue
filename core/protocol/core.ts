@@ -1,9 +1,4 @@
-import {
-  BlockType,
-  ConfigResult,
-  DevDataLogEvent,
-  ModelRole,
-} from "@aivenue/config-yaml";
+import { BlockType, ConfigResult, ModelRole } from "@aivenue/config-yaml";
 import { ToolPolicy } from "@aivenue/terminal-security";
 
 import {
@@ -73,7 +68,6 @@ export type ToCoreFromIdeOrWebviewProtocol = {
   "history/save": [Session, void];
   "history/share": [{ id: string; outputDir?: string }, void];
   "history/clear": [undefined, void];
-  "devdata/log": [DevDataLogEvent, void];
   "config/addOpenAiKey": [string, void];
   "config/addModel": [
     {

@@ -60,9 +60,7 @@ class BinaryIdeHandler {
     h["listDir"] = (d) => ide.listDir(d.dir);
     h["getRepoName"] = (d) => ide.getRepoName(d.dir);
     h["getTags"] = (d) => ide.getTags(d);
-    h["isTelemetryEnabled"] = () => ide.isTelemetryEnabled();
     h["isWorkspaceRemote"] = () => false;
-    h["getUniqueId"] = () => ide.getUniqueId();
     h["getDiff"] = (d) => ide.getDiff(d.includeUnstaged);
     h["getTerminalContents"] = () => ide.getTerminalContents();
     h["getOpenFiles"] = () => ide.getOpenFiles();

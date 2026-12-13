@@ -40,7 +40,6 @@ export interface AutocompleteOutcome extends TabAutocompleteOptions {
   filepath: string;
   gitRepo?: string;
   completionId: string;
-  uniqueId: string;
   timestamp: string;
   enabledStaticContextualization?: boolean;
 }

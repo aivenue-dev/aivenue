@@ -11,7 +11,6 @@ import com.github.aivenue.aivenueintellijextension.protocol.*
 import com.github.aivenue.aivenueintellijextension.services.AivenueExtensionSettings
 import com.github.aivenue.aivenueintellijextension.services.AivenuePluginService
 import com.github.aivenue.aivenueintellijextension.services.GsonService
-import com.github.aivenue.aivenueintellijextension.utils.getMachineUniqueID
 import com.github.aivenue.aivenueintellijextension.utils.uuid
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.command.WriteCommandAction
@@ -78,7 +77,6 @@ class IdeProtocolClient(
                         val jsonData = mutableMapOf(
                             "windowId" to aivenuePluginService.windowId,
                             "workspacePaths" to aivenuePluginService.workspacePaths,
-                            "vscMachineId" to getMachineUniqueID(),
                             "vscMediaUrl" to "http://continue",
                         )
                         respond(jsonData)
@@ -103,10 +101,6 @@ class IdeProtocolClient(
                         respond(ideInfo)
                     }
 
-                    "getUniqueId" -> {
-                        val uniqueId = ide.getUniqueId()
-                        respond(uniqueId)
-                    }
 
                     "copyText" -> {
                         val params = gsonService.gson.fromJson(

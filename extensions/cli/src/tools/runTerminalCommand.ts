@@ -1,19 +1,14 @@
 import { ChildProcess, spawn } from "child_process";
 import fs from "fs";
 
-import { getWindowsPowerShell } from "core/util/windowsPowerShell.js";
 import {
   evaluateTerminalCommandSecurity,
   type ToolPolicy,
 } from "@aivenue/terminal-security";
+import { getWindowsPowerShell } from "core/util/windowsPowerShell.js";
 
 import { backgroundJobService } from "../services/BackgroundJobService.js";
 import { services } from "../services/index.js";
-import { telemetryService } from "../telemetry/telemetryService.js";
-import {
-  isGitCommitCommand,
-  isPullRequestCommand,
-} from "../telemetry/utils.js";
 import { backgroundSignalManager } from "../util/backgroundSignalManager.js";
 import { emitBashToolEnded, emitBashToolStarted } from "../util/cli.js";
 import {
@@ -357,15 +352,6 @@ IMPORTANT: To edit files, use Edit/MultiEdit tools instead of bash commands (sed
         if (code !== 0 && stderr) {
           reject(truncate(`Error (exit code ${code}): ${stderr}`));
           return;
-        }
-
-        // Track specific git operations only after successful execution
-        if (code === 0) {
-          if (isGitCommitCommand(command)) {
-            telemetryService.recordCommitCreated();
-          } else if (isPullRequestCommand(command)) {
-            telemetryService.recordPullRequestCreated();
-          }
         }
 
         let output = stdout;

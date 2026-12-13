@@ -292,7 +292,6 @@ class AivenueNextEditService(private val project: Project) : NextEditService {
                 completionOptions = contentMap["completionOptions"] ?: emptyMap<String, Any>(),
                 completionId = contentMap["completionId"] as? String ?: "",
                 gitRepo = contentMap["gitRepo"] as? String,
-                uniqueId = contentMap["uniqueId"] as? String ?: "",
                 timestamp = (contentMap["timestamp"] as? Number)?.toLong() ?: System.currentTimeMillis(),
 
                 // Next Edit specific fields

@@ -678,7 +678,7 @@ export class CodebaseIndexer {
     }
   }
 
-  private async sendIndexingErrorTelemetry(update: IndexingProgressUpdate) {
+  private async logIndexingError(update: IndexingProgressUpdate) {
     console.debug(
       "Indexing failed with error: ",
       update.desc,
@@ -746,7 +746,7 @@ export class CodebaseIndexer {
         this.updateProgress(update);
 
         if (update.status === "failed") {
-          await this.sendIndexingErrorTelemetry(update);
+          await this.logIndexingError(update);
         }
       }
     } catch (e: any) {
@@ -781,7 +781,7 @@ export class CodebaseIndexer {
         this.updateProgress(update);
 
         if (update.status === "failed") {
-          await this.sendIndexingErrorTelemetry(update);
+          await this.logIndexingError(update);
         }
       }
     } catch (e: any) {
@@ -814,7 +814,7 @@ export class CodebaseIndexer {
     };
 
     this.updateProgress(updateToSend);
-    void this.sendIndexingErrorTelemetry(updateToSend);
+    void this.logIndexingError(updateToSend);
   }
 
   public get currentIndexingState(): IndexingProgressUpdate {

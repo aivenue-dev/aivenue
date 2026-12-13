@@ -4,7 +4,6 @@ class MessageTypes {
     companion object {
         val IDE_MESSAGE_TYPES = listOf(
             "readRangeInFile",
-            "getUniqueId",
             "getDiff",
             "getTerminalContents",
             "getWorkspaceDirs",
@@ -77,7 +76,6 @@ class MessageTypes {
             "history/save",
             "history/loadRemote",
             "history/clear",
-            "devdata/log",
             "config/addModel",
             "config/newPromptFile",
             "config/newAssistantFile",

@@ -15,7 +15,6 @@ import { ApplyAbortManager } from "core/edit/applyAbortManager";
 import { EDIT_MODE_STREAM_ID } from "core/edit/constants";
 import { stripImages } from "core/util/messageContent";
 import { getLastNPathParts } from "core/util/uri";
-import { editOutcomeTracker } from "../../extension/EditOutcomeTracker";
 import { VerticalDiffHandler, VerticalDiffHandlerOptions } from "./handler";
 import { getFirstChangedLine } from "./util";
 
@@ -32,8 +31,6 @@ export class VerticalDiffManager {
   fileUriToCodeLens: Map<string, VerticalDiffCodeLens[]> = new Map();
 
   private userChangeListener: vscode.Disposable | undefined;
-
-  logDiffs: DiffLine[] | undefined;
 
   constructor(
     private readonly webviewProtocol: VsCodeWebviewProtocol,
@@ -269,7 +266,7 @@ export class VerticalDiffManager {
     vscode.commands.executeCommand("setContext", "aivenue.streamingDiff", true);
 
     try {
-      this.logDiffs = await diffHandler.run(diffStream);
+      await diffHandler.run(diffStream);
 
       // enable a listener for user edits to file while diff is open
       this.enableDocumentChangeListener();
@@ -555,7 +552,7 @@ export class VerticalDiffManager {
         }
       }
 
-      this.logDiffs = await diffHandler.run(recordedStream());
+      await diffHandler.run(recordedStream());
 
       // enable a listener for user edits to file while diff is open
       this.enableDocumentChangeListener();
@@ -565,13 +562,6 @@ export class VerticalDiffManager {
       }
 
       const fileAfterEdit = `${prefix}${streamedLines.join("\n")}${suffix}`;
-      await this.trackEditInteraction({
-        model: llm,
-        filepath: fileUri,
-        prompt: input,
-        fileAfterEdit,
-      });
-
       return fileAfterEdit;
     } catch (e) {
       this.disableDocumentChangeListener();
@@ -590,41 +580,5 @@ export class VerticalDiffManager {
         false,
       );
     }
-  }
-
-  async trackEditInteraction({
-    model,
-    filepath,
-    prompt,
-    fileAfterEdit,
-  }: {
-    model: ILLM;
-    filepath: string;
-    prompt: string;
-    fileAfterEdit: string | undefined;
-  }) {
-    // Get previous code content for outcome tracking
-    const previousCode = await this.ide.readFile(filepath);
-    const newCode = fileAfterEdit ?? "";
-    const previousCodeLines = previousCode.split("\n").length;
-    const newCodeLines = newCode.split("\n").length;
-    const lineChange = newCodeLines - previousCodeLines;
-
-    // Store pending edit data for outcome tracking
-    editOutcomeTracker.trackEditInteraction({
-      streamId: EDIT_MODE_STREAM_ID,
-      timestamp: new Date().toISOString(),
-      modelProvider: model.underlyingProviderName,
-      modelName: model.title ?? "",
-      modelTitle: model.title ?? "",
-      prompt: stripImages(prompt),
-      completion: newCode,
-      previousCode,
-      newCode,
-      filepath: filepath,
-      previousCodeLines,
-      newCodeLines,
-      lineChange,
-    });
   }
 }

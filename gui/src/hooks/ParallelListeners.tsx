@@ -188,7 +188,6 @@ function ParallelListeners() {
           (window as any).windowId = msg.windowId;
           (window as any).serverUrl = msg.serverUrl;
           (window as any).workspacePaths = msg.workspacePaths;
-          (window as any).vscMachineId = msg.vscMachineId;
           (window as any).vscMediaUrl = msg.vscMediaUrl;
         });
     }

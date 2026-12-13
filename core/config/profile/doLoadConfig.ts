@@ -27,7 +27,6 @@ import { getMCPToolName } from "../../tools/mcpToolName";
 import { GlobalContext } from "../../util/GlobalContext";
 import { getConfigJsonPath, getConfigYamlPath } from "../../util/paths";
 import { localPathOrUriToPath } from "../../util/pathToUri";
-import { IdeInfoService } from "../../util/IdeInfoService";
 import { TTS } from "../../util/tts";
 import { getWorkspaceAivenueRuleDotFiles } from "../getWorkspaceAivenueRuleDotFiles";
 import { loadAivenueConfigFromJson } from "../load";
@@ -81,7 +80,6 @@ export default async function doLoadConfig(options: {
   } = options;
 
   const ideInfo = await ide.getIdeInfo();
-  const uniqueId = await ide.getUniqueId();
   const ideSettings = await ide.getIdeSettings();
 
   // Migrations for old config files
@@ -113,7 +111,6 @@ export default async function doLoadConfig(options: {
       ide,
       ideSettings,
       ideInfo,
-      uniqueId,
       llmLogger,
       overrideConfigYaml,
       packageIdentifier,
@@ -127,7 +124,6 @@ export default async function doLoadConfig(options: {
       ide,
       ideSettings,
       ideInfo,
-      uniqueId,
       llmLogger,
       overrideConfigJson,
     );
@@ -338,20 +334,6 @@ export default async function doLoadConfig(options: {
       });
     }
   });
-
-  // VS Code has an IDE telemetry setting
-  // Since it's a security concern we use OR behavior on false
-  if (
-    newConfig.allowAnonymousTelemetry !== false &&
-    ideInfo.ideType === "vscode"
-  ) {
-    if ((await ide.isTelemetryEnabled()) === false) {
-      newConfig.allowAnonymousTelemetry = false;
-    }
-  }
-
-  // Setup IdeInfoService
-  IdeInfoService.setup(uniqueId, ideInfo);
 
   // TODO: pass config to pre-load non-system TTS models
   await TTS.setup();

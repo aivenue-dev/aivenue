@@ -12,7 +12,6 @@ const stubConfig = {
   modelsByRole: { chat: [], edit: [], apply: [], summarize: [], rerank: [] },
   selectedModelByRole: {},
   mcpServerStatuses: [],
-  allowAnonymousTelemetry: false,
   experimental: {},
 };
 const mockLoadYaml = vi.fn().mockResolvedValue({
@@ -98,10 +97,8 @@ const mockIde = {
     remoteName: "wsl",
     extensionVersion: "1.3.31",
   }),
-  getUniqueId: vi.fn().mockResolvedValue("test-id"),
   getIdeSettings: vi.fn().mockResolvedValue({}),
   showToast: vi.fn(),
-  isTelemetryEnabled: vi.fn().mockResolvedValue(true),
   isWorkspaceRemote: vi.fn().mockResolvedValue(true),
 } as any;
 

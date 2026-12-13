@@ -243,21 +243,8 @@ class VsCodeIde implements IDE {
     return this.ideUtils.getRepo(vscode.Uri.parse(dir));
   }
 
-  async isTelemetryEnabled(): Promise<boolean> {
-    const globalEnabled = vscode.env.isTelemetryEnabled;
-    const aivenueEnabled: boolean =
-      (await vscode.workspace
-        .getConfiguration(EXTENSION_NAME)
-        .get("telemetryEnabled")) ?? true;
-    return globalEnabled && aivenueEnabled;
-  }
-
   isWorkspaceRemote(): Promise<boolean> {
     return Promise.resolve(vscode.env.remoteName !== undefined);
-  }
-
-  getUniqueId(): Promise<string> {
-    return Promise.resolve(vscode.env.machineId);
   }
 
   async getDiff(includeUnstaged: boolean): Promise<string[]> {

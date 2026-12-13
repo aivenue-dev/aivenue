@@ -145,7 +145,6 @@ function nonNullifyConfigYaml(
 ): AssistantUnrolledNonNullable {
   return {
     ...unrolledAssistant,
-    data: unrolledAssistant.data?.filter((k) => !!k),
     context: unrolledAssistant.context?.filter((k) => !!k),
     docs: unrolledAssistant.docs?.filter((k) => !!k),
     mcpServers: unrolledAssistant.mcpServers?.filter((k) => !!k),
@@ -159,10 +158,9 @@ export async function configYamlToAivenueConfig(options: {
   unrolledAssistant: AssistantUnrolled;
   ide: IDE;
   ideInfo: IdeInfo;
-  uniqueId: string;
   llmLogger: ILLMLogger;
 }): Promise<{ config: AivenueConfig; errors: ConfigValidationError[] }> {
-  let { unrolledAssistant, ide, ideInfo, uniqueId, llmLogger } = options;
+  let { unrolledAssistant, ide, ideInfo, llmLogger } = options;
 
   const localErrors: ConfigValidationError[] = [];
 
@@ -203,13 +201,6 @@ export async function configYamlToAivenueConfig(options: {
     aivenueConfig.rules.push(convertedRule);
   }
 
-  aivenueConfig.data = config.data?.map((d) => ({
-    ...d,
-    requestOptions: mergeConfigYamlRequestOptions(
-      d.requestOptions,
-      aivenueConfig.requestOptions,
-    ),
-  }));
   aivenueConfig.docs = config.docs?.map((doc) => ({
     title: doc.name,
     startUrl: doc.startUrl,
@@ -299,7 +290,6 @@ export async function configYamlToAivenueConfig(options: {
     try {
       const llms = await llmsFromModelConfig({
         model,
-        uniqueId,
         llmLogger,
         config: aivenueConfig,
       });
@@ -401,7 +391,6 @@ export async function loadAivenueConfigFromYaml(options: {
   ide: IDE;
   ideSettings: IdeSettings;
   ideInfo: IdeInfo;
-  uniqueId: string;
   llmLogger: ILLMLogger;
   overrideConfigYaml: AssistantUnrolled | undefined;
   packageIdentifier: PackageIdentifier;
@@ -410,7 +399,6 @@ export async function loadAivenueConfigFromYaml(options: {
     ide,
     ideSettings,
     ideInfo,
-    uniqueId,
     llmLogger,
     overrideConfigYaml,
     packageIdentifier,
@@ -437,7 +425,6 @@ export async function loadAivenueConfigFromYaml(options: {
       unrolledAssistant: configYamlResult.config,
       ide,
       ideInfo,
-      uniqueId,
       llmLogger,
     });
 
@@ -449,9 +436,6 @@ export async function loadAivenueConfigFromYaml(options: {
     aivenueConfig,
     sharedConfig,
   );
-  if (withShared.allowAnonymousTelemetry === undefined) {
-    withShared.allowAnonymousTelemetry = true;
-  }
 
   return {
     config: withShared,

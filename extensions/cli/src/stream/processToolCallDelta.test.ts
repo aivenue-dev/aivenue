@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { processToolCallDelta } from "./streamChatResponse.helpers.js";
 import type { ToolCall } from "../tools/types.js";
+
+import { processToolCallDelta } from "./streamChatResponse.helpers.js";
 
 function stream(deltas: any[]) {
   const toolCalls = new Map<string, ToolCall>();
