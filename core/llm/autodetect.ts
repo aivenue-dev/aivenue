@@ -4,7 +4,9 @@ import {
   ModelDescription,
   TemplateType,
 } from "../index.js";
-import { EXTERNAL_AGENT_PROVIDERS } from "@aivenue/openai-adapters";
+// The types module alone: the GUI imports this file, and the package's index
+// pulls in server-only SDKs
+import { EXTERNAL_AGENT_PROVIDERS } from "@aivenue/openai-adapters/dist/apis/externalAgents/types.js";
 import { NEXT_EDIT_MODELS } from "./constants.js";
 
 import {
