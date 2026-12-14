@@ -17,9 +17,11 @@ import { RulesSection } from "./sections/RulesSection";
 import { ToolsSection } from "./sections/ToolsSection";
 import { UserSettingsSection } from "./sections/UserSettingsSection";
 
+import { useTranslation } from "../../i18n";
+
 interface TabOption {
   id: string;
-  label: string;
+  label: Parameters<ReturnType<typeof useTranslation>>[0];
   component: React.ReactNode;
   icon: React.ReactNode;
 }

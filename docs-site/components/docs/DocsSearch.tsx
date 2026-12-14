@@ -21,7 +21,15 @@ interface SearchResult {
   section: string;
 }
 
-export function DocsSearch({ resolve }: { resolve: (path: string) => string }) {
+import { translate, type Locale } from "@/lib/i18n";
+
+export function DocsSearch({
+  resolve,
+  locale,
+}: {
+  resolve: (path: string) => string;
+  locale: Locale;
+}) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -45,10 +53,16 @@ export function DocsSearch({ resolve }: { resolve: (path: string) => string }) {
   useEffect(() => {
     if (!open || dbRef.current) return;
     setLoading(true);
-    fetch(withBasePath("/search-index.json"))
+    const language = { en: "english", fr: "french", es: "spanish" } as const;
+    fetch(
+      withBasePath(
+        locale === "en" ? "/search-index.json" : `/search-index-${locale}.json`,
+      ),
+    )
       .then((res) => res.json())
       .then((data) => {
         const db = create({
+          language: language[locale],
           schema: {
             title: "string" as const,
             path: "string" as const,
@@ -66,8 +80,9 @@ export function DocsSearch({ resolve }: { resolve: (path: string) => string }) {
           );
         setAllDocs(toResults(allResult));
       })
+      .catch(() => setAllDocs([]))
       .finally(() => setLoading(false));
-  }, [open]);
+  }, [locale, open]);
 
   // Search when query changes
   useEffect(() => {
@@ -103,7 +118,9 @@ export function DocsSearch({ resolve }: { resolve: (path: string) => string }) {
         className="flex h-9 w-full max-w-md items-center gap-2 rounded-lg border border-black/10 bg-black/[0.02] px-3 text-[13px] text-black/40 transition-colors hover:border-black/20 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/40 dark:hover:border-white/20"
       >
         <Search className="h-4 w-4 flex-shrink-0" />
-        <span className="flex-1 text-left">Search...</span>
+        <span className="flex-1 text-left">
+          {translate(locale, "Search...")}
+        </span>
         <kbd className="hidden h-5 items-center gap-0.5 rounded border border-black/10 bg-black/[0.03] px-1.5 font-mono text-[10px] text-black/40 sm:inline-flex dark:border-white/10 dark:bg-white/[0.06] dark:text-white/40">
           <span className="text-xs">&#8984;</span>K
         </kbd>
@@ -114,20 +131,27 @@ export function DocsSearch({ resolve }: { resolve: (path: string) => string }) {
         dialogClassName="top-[15%] translate-y-0 data-[state=closed]:slide-out-to-top-[10%] data-[state=open]:slide-in-from-top-[10%]"
       >
         <CommandInput
-          placeholder="Search documentation..."
+          placeholder={translate(locale, "Search documentation...")}
           value={query}
           onValueChange={setQuery}
         />
         <CommandList className="max-h-[400px]">
           {loading ? (
             <div className="text-muted-foreground py-6 text-center text-sm">
-              Loading search index...
+              {translate(locale, "Loading search index...")}
             </div>
           ) : (
             <>
-              <CommandEmpty>No results found.</CommandEmpty>
+              <CommandEmpty>
+                {translate(locale, "No results found.")}
+              </CommandEmpty>
               {displayResults.length > 0 && (
-                <CommandGroup heading={query.trim() ? "Results" : "All pages"}>
+                <CommandGroup
+                  heading={translate(
+                    locale,
+                    query.trim() ? "Results" : "All pages",
+                  )}
+                >
                   {displayResults.map((result) => (
                     <CommandItem
                       key={result.path}

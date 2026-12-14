@@ -3,6 +3,8 @@ import path from "path";
 import matter from "gray-matter";
 import { type NavItem, type NavTab } from "@/config/docsNav";
 
+import { type Locale } from "./i18n";
+
 const DOCS_DIR = process.env.DOCS_DIR || path.resolve(process.cwd(), "../docs");
 
 export function getDocsDir() {
@@ -74,22 +76,36 @@ export interface DocFile {
   frontmatter: Record<string, any>;
   content: string;
   slug: string[];
+  language: Locale;
 }
 
-export async function loadMdxFile(slug: string[]): Promise<DocFile | null> {
-  const slugPath = slug.join("/");
-  const filePath = path.join(DOCS_DIR, slugPath + ".mdx");
-
-  if (fs.existsSync(filePath)) {
-    return readDocFile(filePath, slug);
+export async function loadMdxFile(
+  slug: string[],
+  locale: Locale = "en",
+): Promise<DocFile | null> {
+  if (
+    slug.some((part) => part === "." || part === ".." || /[/\\]/.test(part))
+  ) {
+    return null;
   }
 
-  // Try index.mdx inside directory
-  const indexPath = path.join(DOCS_DIR, slugPath, "index.mdx");
-  if (fs.existsSync(indexPath)) {
-    return readDocFile(indexPath, slug);
-  }
+  const file = findMdxFile(slug, locale);
+  return file ? readDocFile(file.path, slug, file.language) : null;
+}
 
+function findMdxFile(slug: string[], locale: Locale) {
+  const sources =
+    locale === "en" ? (["en"] as const) : ([locale, "en"] as const);
+  for (const language of sources) {
+    const directory =
+      language === "en"
+        ? DOCS_DIR
+        : path.join(DOCS_DIR, "translations", language);
+    const base = path.join(directory, ...slug);
+    for (const candidate of [base + ".mdx", path.join(base, "index.mdx")]) {
+      if (fs.existsSync(candidate)) return { path: candidate, language };
+    }
+  }
   return null;
 }
 
@@ -123,13 +139,17 @@ export async function loadRawMdxFile(
   return null;
 }
 
-function readDocFile(filePath: string, slug: string[]): DocFile {
+function readDocFile(
+  filePath: string,
+  slug: string[],
+  language: Locale,
+): DocFile {
   const raw = fs.readFileSync(filePath, "utf8");
   const { data: frontmatter, content } = matter(raw);
 
   const processed = preprocessMdx(content, slug);
 
-  return { frontmatter, content: processed, slug };
+  return { frontmatter, content: processed, slug, language };
 }
 
 /**
@@ -218,24 +238,6 @@ export interface Heading {
   id: string;
 }
 
-export function getHeadings(content: string): Heading[] {
-  const regex = /^(#{2,4})\s+(.+)$/gm;
-  const headings: Heading[] = [];
-  let match;
-
-  while ((match = regex.exec(content)) !== null) {
-    const level = match[1]!.length;
-    const text = match[2]!.trim();
-    const id = text
-      .toLowerCase()
-      .replace(/[^\w\s-]/g, "")
-      .replace(/\s+/g, "-");
-    headings.push({ level, text, id });
-  }
-
-  return headings;
-}
-
 export function getAllDocSlugs(): string[] {
   const slugs: string[] = [];
   function walk(items: NavItem[]) {
@@ -256,28 +258,21 @@ export function getAllDocSlugs(): string[] {
  * Build a map of slug → display title by reading frontmatter from all docs.
  * Prefers sidebarTitle over title, falls back to slug-derived name.
  */
-export function getAllDocTitles(): Record<string, string> {
-  const slugs = getAllDocSlugs();
+const titleMaps = new Map<Locale, Record<string, string>>();
+
+export function getAllDocTitles(locale: Locale = "en"): Record<string, string> {
+  const existing = titleMaps.get(locale);
+  if (existing) return existing;
+
   const titles: Record<string, string> = {};
-
-  for (const slug of slugs) {
-    const slugPath = slug;
-    const filePath = path.join(DOCS_DIR, slugPath + ".mdx");
-    const indexPath = path.join(DOCS_DIR, slugPath, "index.mdx");
-
-    let resolved: string | null = null;
-    if (fs.existsSync(filePath)) resolved = filePath;
-    else if (fs.existsSync(indexPath)) resolved = indexPath;
-
-    if (resolved) {
-      const raw = fs.readFileSync(resolved, "utf8");
-      const { data } = matter(raw);
-      const title = data.sidebarTitle || data.title;
-      if (title) {
-        titles[slug] = title;
-      }
-    }
+  for (const slug of getAllDocSlugs()) {
+    const file = findMdxFile(slug.split("/"), locale);
+    if (!file) continue;
+    const { data } = matter(fs.readFileSync(file.path, "utf8"));
+    const title = data.sidebarTitle || data.title;
+    if (title) titles[slug] = title;
   }
 
+  titleMaps.set(locale, titles);
   return titles;
 }

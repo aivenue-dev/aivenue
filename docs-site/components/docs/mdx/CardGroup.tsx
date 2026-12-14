@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { resolveHref } from "@/lib/resolveHref";
+import { resolveLocalizedHref, type Locale } from "@/lib/i18n";
 
 export function CardGroup({
   cols = 2,
@@ -24,11 +24,13 @@ export function CardGroup({
 
 export function Card({
   title,
+  locale = "en",
   icon,
   href,
   children,
 }: {
   title: string;
+  locale?: Locale;
   icon?: string;
   href?: string;
   children?: React.ReactNode;
@@ -50,10 +52,8 @@ export function Card({
     </div>
   );
 
-  const resolve = resolveHref;
-
   if (href) {
-    const isExternal = href.startsWith("http");
+    const isExternal = href.startsWith("http") || href.startsWith("//");
 
     if (isExternal) {
       return (
@@ -69,7 +69,7 @@ export function Card({
     }
 
     const internalPath = href.startsWith("/docs") ? href : `/docs${href}`;
-    const resolved = resolve(internalPath);
+    const resolved = resolveLocalizedHref(internalPath, locale);
 
     return (
       <Link href={resolved} className="!text-inherit no-underline">

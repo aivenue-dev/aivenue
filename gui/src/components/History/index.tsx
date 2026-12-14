@@ -27,7 +27,10 @@ import { Button } from "../ui";
 import { HistoryTableRow } from "./HistoryTableRow";
 import { groupSessionsByDate, parseDate } from "./util";
 
+import { useTranslation } from "../../i18n";
+
 export function History() {
+  const t = useTranslation();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const searchInputRef = React.useRef<HTMLInputElement>(null);
@@ -152,7 +155,7 @@ export function History() {
         <input
           className="bg-vsc-input-background text-vsc-foreground flex-1 rounded-md border border-none py-1 pl-2 pr-8 text-sm outline-none focus:outline-none"
           ref={searchInputRef}
-          placeholder="Search past sessions"
+          placeholder={t("Search past sessions")}
           type="text"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}

@@ -7,7 +7,10 @@ import { useNavigationListener } from "../../hooks/useNavigationListener";
 import { bottomTabSections, getAllTabs, topTabSections } from "./configTabs";
 import { AccountDropdown } from "./features/account/AccountDropdown";
 
+import { useTranslation } from "../../i18n";
+
 function ConfigPage() {
+  const t = useTranslation();
   useNavigationListener();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -31,7 +34,10 @@ function ConfigPage() {
           {topTabSections.map((section) => (
             <React.Fragment key={section.id}>
               <TabGroup
-                tabs={section.tabs}
+                tabs={section.tabs.map((tab) => ({
+                  ...tab,
+                  label: t(tab.label),
+                }))}
                 activeTab={activeTab}
                 onTabClick={handleTabClick}
                 showTopDivider={section.showTopDivider}
@@ -46,7 +52,10 @@ function ConfigPage() {
           {bottomTabSections.map((section) => (
             <TabGroup
               key={section.id}
-              tabs={section.tabs}
+              tabs={section.tabs.map((tab) => ({
+                ...tab,
+                label: t(tab.label),
+              }))}
               activeTab={activeTab}
               onTabClick={handleTabClick}
               showTopDivider={section.showTopDivider}
@@ -67,10 +76,11 @@ function ConfigPage() {
         <div className="block px-4 py-4 sm:hidden">
           <Alert type="warning" className="max-w-md">
             <div className="flex flex-col">
-              <div className="font-medium">Screen width too small</div>
+              <div className="font-medium">{t("Screen width too small")}</div>
               <div className="text-description mt-1 text-sm">
-                To view settings, please expand the sidebar by dragging the
-                left/right border
+                {t(
+                  "To view settings, please expand the sidebar by dragging the left/right border",
+                )}
               </div>
             </div>
           </Alert>

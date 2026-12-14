@@ -11,7 +11,10 @@ import { setLocalStorage } from "../../../util/localStorage";
 import { ConfigHeader } from "../components/ConfigHeader";
 import { UserSetting } from "../components/UserSetting";
 
+import { LanguageSetting, useTranslation } from "../../../i18n";
+
 export function UserSettingsSection() {
+  const t = useTranslation();
   /////// User settings section //////
   const dispatch = useAppDispatch();
   const ideMessenger = useContext(IdeMessengerContext);
@@ -85,31 +88,38 @@ export function UserSettingsSection() {
   return (
     <div>
       <div className="flex flex-col">
-        <ConfigHeader title="User Settings" />
+        <ConfigHeader title={t("User Settings")} />
         <div className="space-y-6">
+          <Card>
+            <LanguageSetting />
+          </Card>
           {/* Chat Interface Settings */}
           <div>
-            <ConfigHeader title="Chat" variant="sm" />
+            <ConfigHeader title={t("Chat")} variant="sm" />
             <Card>
               <div className="flex flex-col gap-4">
                 <UserSetting
                   type="toggle"
-                  title="Show Session Tabs"
-                  description="Displays tabs above the chat as an alternative way to organize and access your sessions."
+                  title={t("Show Session Tabs")}
+                  description={t(
+                    "Displays tabs above the chat as an alternative way to organize and access your sessions.",
+                  )}
                   value={showSessionTabs}
                   onChange={(value) => handleUpdate({ showSessionTabs: value })}
                 />
                 <UserSetting
                   type="toggle"
-                  title="Wrap Codeblocks"
-                  description="Wraps long lines in code blocks instead of showing horizontal scroll."
+                  title={t("Wrap Codeblocks")}
+                  description={t(
+                    "Wraps long lines in code blocks instead of showing horizontal scroll.",
+                  )}
                   value={codeWrap}
                   onChange={(value) => handleUpdate({ codeWrap: value })}
                 />
                 <UserSetting
                   type="toggle"
-                  title="Show Chat Scrollbar"
-                  description="Enables a scrollbar in the chat window."
+                  title={t("Show Chat Scrollbar")}
+                  description={t("Enables a scrollbar in the chat window.")}
                   value={showChatScrollbar}
                   onChange={(value) =>
                     handleUpdate({ showChatScrollbar: value })
@@ -117,15 +127,17 @@ export function UserSettingsSection() {
                 />
                 <UserSetting
                   type="toggle"
-                  title="Text-to-Speech Output"
-                  description="Reads LLM responses aloud with TTS."
+                  title={t("Text-to-Speech Output")}
+                  description={t("Reads LLM responses aloud with TTS.")}
                   value={readResponseTTS}
                   onChange={(value) => handleUpdate({ readResponseTTS: value })}
                 />
                 <UserSetting
                   type="toggle"
-                  title="Enable Session Titles"
-                  description="Generates summary titles for each chat session after the first message, using the current Chat model."
+                  title={t("Enable Session Titles")}
+                  description={t(
+                    "Generates summary titles for each chat session after the first message, using the current Chat model.",
+                  )}
                   value={!disableSessionTitles}
                   onChange={(value) =>
                     handleUpdate({ disableSessionTitles: !value })
@@ -133,8 +145,8 @@ export function UserSettingsSection() {
                 />
                 <UserSetting
                   type="toggle"
-                  title="Format Markdown"
-                  description="If off, shows responses as raw text."
+                  title={t("Format Markdown")}
+                  description={t("If off, shows responses as raw text.")}
                   value={!displayRawMarkdown}
                   onChange={(value) =>
                     handleUpdate({ displayRawMarkdown: !value })
@@ -146,13 +158,13 @@ export function UserSettingsSection() {
 
           {/* Appearance Settings */}
           <div>
-            <ConfigHeader title="Appearance" variant="sm" />
+            <ConfigHeader title={t("Appearance")} variant="sm" />
             <Card>
               <div className="flex flex-col gap-4">
                 <UserSetting
                   type="number"
-                  title="Font Size"
-                  description="Specifies base font size for UI elements."
+                  title={t("Font Size")}
+                  description={t("Specifies base font size for UI elements.")}
                   value={fontSize}
                   onChange={(val) => {
                     setLocalStorage("fontSize", val);
@@ -167,13 +179,15 @@ export function UserSettingsSection() {
 
           {/* Autocomplete Settings */}
           <div>
-            <ConfigHeader title="Autocomplete" variant="sm" />
+            <ConfigHeader title={t("Autocomplete")} variant="sm" />
             <Card>
               <div className="flex flex-col gap-4">
                 <UserSetting
                   type="select"
-                  title="Multiline Autocompletions"
-                  description="Controls multiline completions for autocomplete."
+                  title={t("Multiline Autocompletions")}
+                  description={t(
+                    "Controls multiline completions for autocomplete.",
+                  )}
                   value={useAutocompleteMultilineCompletions}
                   onChange={(value) =>
                     handleUpdate({
@@ -184,15 +198,17 @@ export function UserSettingsSection() {
                     })
                   }
                   options={[
-                    { label: "Auto", value: "auto" },
-                    { label: "Always", value: "always" },
-                    { label: "Never", value: "never" },
+                    { label: t("Auto"), value: "auto" },
+                    { label: t("Always"), value: "always" },
+                    { label: t("Never"), value: "never" },
                   ]}
                 />
                 <UserSetting
                   type="number"
-                  title="Autocomplete Timeout (ms)"
-                  description="Maximum time in milliseconds for autocomplete request/retrieval."
+                  title={t("Autocomplete Timeout (ms)")}
+                  description={t(
+                    "Maximum time in milliseconds for autocomplete request/retrieval.",
+                  )}
                   value={modelTimeout}
                   onChange={(val) => handleUpdate({ modelTimeout: val })}
                   min={100}
@@ -200,8 +216,10 @@ export function UserSettingsSection() {
                 />
                 <UserSetting
                   type="number"
-                  title="Autocomplete Debounce (ms)"
-                  description="Minimum time in milliseconds to trigger an autocomplete request after a change."
+                  title={t("Autocomplete Debounce (ms)")}
+                  description={t(
+                    "Minimum time in milliseconds to trigger an autocomplete request after a change.",
+                  )}
                   value={debounceDelay}
                   onChange={(val) => handleUpdate({ debounceDelay: val })}
                   min={0}
@@ -209,8 +227,10 @@ export function UserSettingsSection() {
                 />
                 <UserSetting
                   type="input"
-                  title="Disable autocomplete in files"
-                  description="List of comma-separated glob pattern to disable autocomplete in matching files."
+                  title={t("Disable autocomplete in files")}
+                  description={t(
+                    "List of comma-separated glob pattern to disable autocomplete in matching files.",
+                  )}
                   placeholder="**/*.(txt,md)"
                   value={formDisableAutocomplete}
                   onChange={setFormDisableAutocomplete}
@@ -227,18 +247,20 @@ export function UserSettingsSection() {
 
           {/* Experimental Settings */}
           <div>
-            <ConfigHeader title="Experimental" variant="sm" />
+            <ConfigHeader title={t("Experimental")} variant="sm" />
             <Card>
               <Toggle
                 isOpen={showExperimental}
                 onToggle={() => setShowExperimental(!showExperimental)}
-                title="Show Experimental Settings"
+                title={t("Show Experimental Settings")}
               >
                 <div className="flex flex-col gap-x-1 gap-y-4">
                   <UserSetting
                     type="toggle"
-                    title="Add Current File by Default"
-                    description=" the currently open file is added as context in every new conversation."
+                    title={t("Add Current File by Default")}
+                    description={t(
+                      " the currently open file is added as context in every new conversation.",
+                    )}
                     value={useCurrentFileAsContext}
                     onChange={(value) =>
                       handleUpdate({ useCurrentFileAsContext: value })
@@ -246,8 +268,10 @@ export function UserSettingsSection() {
                   />
                   <UserSetting
                     type="toggle"
-                    title="Enable experimental tools"
-                    description=" enables access to experimental tools that are still in development."
+                    title={t("Enable experimental tools")}
+                    description={t(
+                      " enables access to experimental tools that are still in development.",
+                    )}
                     value={enableExperimentalTools}
                     onChange={(value) =>
                       handleUpdate({ enableExperimentalTools: value })
@@ -255,8 +279,10 @@ export function UserSettingsSection() {
                   />
                   <UserSetting
                     type="toggle"
-                    title="Only use system message tools"
-                    description=" Aivenue will not attempt to use native tool calling and will only use system message tools."
+                    title={t("Only use system message tools")}
+                    description={t(
+                      " Aivenue will not attempt to use native tool calling and will only use system message tools.",
+                    )}
                     value={onlyUseSystemMessageTools}
                     onChange={(value) =>
                       handleUpdate({ onlyUseSystemMessageTools: value })
@@ -264,8 +290,10 @@ export function UserSettingsSection() {
                   />
                   <UserSetting
                     type="toggle"
-                    title="@Codebase: use tool calling only"
-                    description=" @codebase context provider will only use tool calling for code retrieval."
+                    title={t("@Codebase: use tool calling only")}
+                    description={t(
+                      " @codebase context provider will only use tool calling for code retrieval.",
+                    )}
                     value={codebaseToolCallingOnly}
                     onChange={(value) =>
                       handleUpdate({ codebaseToolCallingOnly: value })
@@ -273,8 +301,10 @@ export function UserSettingsSection() {
                   />
                   <UserSetting
                     type="toggle"
-                    title="Stream after tool rejection"
-                    description=" streaming will continue after the tool call is rejected."
+                    title={t("Stream after tool rejection")}
+                    description={t(
+                      " streaming will continue after the tool call is rejected.",
+                    )}
                     value={continueAfterToolRejection}
                     onChange={(value) =>
                       handleUpdate({ continueAfterToolRejection: value })

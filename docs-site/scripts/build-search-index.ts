@@ -4,33 +4,9 @@
  */
 import fs from "fs";
 import path from "path";
-import matter from "gray-matter";
 import { create, insert, save } from "@orama/orama";
-
-const DOCS_DIR = path.resolve(__dirname, "../../docs");
-
-function loadDocsNav() {
-  const docsJsonPath = path.join(DOCS_DIR, "docs.json");
-  if (!fs.existsSync(docsJsonPath)) return [];
-  const raw = JSON.parse(fs.readFileSync(docsJsonPath, "utf8"));
-  return raw.navigation?.tabs ?? [];
-}
-
-function getAllDocSlugs(nav: any[]): string[] {
-  const slugs: string[] = [];
-  function walk(items: any[]) {
-    for (const item of items) {
-      if (typeof item === "string") slugs.push(item);
-      else if (item.pages) walk(item.pages);
-    }
-  }
-  for (const tab of nav) {
-    for (const group of tab.groups) {
-      walk(group.pages);
-    }
-  }
-  return Array.from(new Set(slugs));
-}
+import { getAllDocSlugs, loadMdxFile } from "../lib/docs";
+import { translatedLocales, type Locale } from "../lib/i18n";
 
 function stripMdx(content: string): string {
   // Iteratively strip HTML tags to handle nested/malformed tags
@@ -52,27 +28,12 @@ function stripMdx(content: string): string {
     .trim();
 }
 
-function loadMdxFile(slug: string) {
-  const filePath = path.join(DOCS_DIR, slug + ".mdx");
-  if (fs.existsSync(filePath)) {
-    const raw = fs.readFileSync(filePath, "utf8");
-    const { data, content } = matter(raw);
-    return { frontmatter: data, content };
-  }
-  const indexPath = path.join(DOCS_DIR, slug, "index.mdx");
-  if (fs.existsSync(indexPath)) {
-    const raw = fs.readFileSync(indexPath, "utf8");
-    const { data, content } = matter(raw);
-    return { frontmatter: data, content };
-  }
-  return null;
-}
-
-async function main() {
-  const nav = loadDocsNav();
-  const slugs = getAllDocSlugs(nav);
+async function buildIndex(locale: Locale) {
+  const slugs = Array.from(new Set(["index", ...getAllDocSlugs()]));
+  const language = { en: "english", fr: "french", es: "spanish" } as const;
 
   const db = create({
+    language: language[locale],
     schema: {
       title: "string" as const,
       path: "string" as const,
@@ -82,7 +43,7 @@ async function main() {
   });
 
   for (const slug of slugs) {
-    const doc = loadMdxFile(slug);
+    const doc = await loadMdxFile(slug.split("/"), locale);
     if (!doc) continue;
 
     const title =
@@ -103,16 +64,17 @@ async function main() {
   const data = save(db);
   const outDir = path.resolve(__dirname, "../public");
   if (!fs.existsSync(outDir)) fs.mkdirSync(outDir, { recursive: true });
-  fs.writeFileSync(
-    path.join(outDir, "search-index.json"),
-    JSON.stringify(data),
-  );
+  const filename =
+    locale === "en" ? "search-index.json" : `search-index-${locale}.json`;
+  fs.writeFileSync(path.join(outDir, filename), JSON.stringify(data));
   console.log(
-    `Search index written to public/search-index.json (${slugs.length} docs)`,
+    `Search index written to public/${filename} (${slugs.length} docs)`,
   );
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+Promise.all((["en", ...translatedLocales] as const).map(buildIndex)).catch(
+  (err) => {
+    console.error(err);
+    process.exit(1);
+  },
+);

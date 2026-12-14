@@ -203,19 +203,32 @@ function SidebarItem({
 /*  Main shell                                                         */
 /* ------------------------------------------------------------------ */
 
+import {
+  docsHref,
+  languages,
+  resolveLocalizedHref,
+  translate,
+  type Locale,
+} from "@/lib/i18n";
+import { useRouter } from "next/navigation";
+
 export function DocsShell({
   currentSlug,
+  locale,
   headings,
   titleMap,
   docsNav,
   children,
 }: {
   currentSlug: string;
+  locale: Locale;
   headings: Heading[];
   titleMap?: Record<string, string>;
   docsNav: NavTab[];
   children: React.ReactNode;
 }) {
+  const router = useRouter();
+  const resolve = (path: string) => resolveLocalizedHref(path, locale);
   const activeTab = findActiveTab(docsNav, currentSlug) ?? docsNav[0]!;
   const [selectedTab, setSelectedTab] = useState(activeTab.tab);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -224,7 +237,7 @@ export function DocsShell({
   const navLinks = NAV_LINKS;
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col" lang={locale}>
       {/* ---- Header: nav + tabs ---- */}
       <div className="z-30 flex-shrink-0 bg-white dark:bg-[#0a0a0a]">
         {/* Top nav bar */}
@@ -254,31 +267,51 @@ export function DocsShell({
             </div>
             {/* Centered search */}
             <div className="flex flex-1 items-center justify-center px-5 py-3">
-              <DocsSearch resolve={resolveHref} />
+              <DocsSearch key={locale} resolve={resolve} locale={locale} />
             </div>
             {/* Right nav */}
             <div className="flex items-center gap-6 px-5 py-3">
               <div className="hidden items-center gap-6 md:flex">
                 {navLinks.map((link) => (
                   <Link
-                    key={link.label}
-                    href={link.href}
+                    key={translate(locale, link.label)}
+                    href={
+                      link.label === "Docs"
+                        ? docsHref(locale, "index")
+                        : link.href
+                    }
                     className={`${NAV_LINK_CLASSES} ${
                       link.label === "Docs"
                         ? "text-black/70 dark:text-white/70"
                         : ""
                     }`}
                   >
-                    {link.label}
+                    {translate(locale, link.label)}
                   </Link>
                 ))}
               </div>
+              <select
+                aria-label={translate(locale, "Language")}
+                value={locale}
+                onChange={(event) =>
+                  router.push(
+                    docsHref(event.target.value as Locale, currentSlug),
+                  )
+                }
+                className="max-w-24 bg-transparent text-xs"
+              >
+                {Object.entries(languages).map(([code, name]) => (
+                  <option key={code} value={code} lang={code}>
+                    {name}
+                  </option>
+                ))}
+              </select>
               <ThemeToggle />
               {/* Mobile menu button */}
               <button
                 className="p-2 text-black/40 transition-colors hover:text-black/70 md:hidden dark:text-white/40 dark:hover:text-white/70"
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
-                aria-label="Toggle menu"
+                aria-label={translate(locale, "Toggle menu")}
               >
                 {mobileMenuOpen ? (
                   <X className="h-5 w-5" />
@@ -292,12 +325,16 @@ export function DocsShell({
             <div className="flex flex-col gap-4 px-5 pb-2 pt-4 md:hidden">
               {navLinks.map((link) => (
                 <Link
-                  key={link.label}
-                  href={link.href}
+                  key={translate(locale, link.label)}
+                  href={
+                    link.label === "Docs"
+                      ? docsHref(locale, "index")
+                      : link.href
+                  }
                   className={NAV_LINK_CLASSES}
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  {link.label}
+                  {translate(locale, link.label)}
                 </Link>
               ))}
             </div>
@@ -309,7 +346,7 @@ export function DocsShell({
           <div className="mx-auto flex max-w-[90rem] gap-6 px-5">
             {docsNav.map((tab) => (
               <button
-                key={tab.tab}
+                key={translate(locale, tab.tab)}
                 onClick={() => setSelectedTab(tab.tab)}
                 className={`relative py-2.5 text-sm font-medium transition-colors ${
                   selectedTab === tab.tab
@@ -317,7 +354,7 @@ export function DocsShell({
                     : "text-black/35 hover:text-black/60 dark:text-white/35 dark:hover:text-white/60"
                 }`}
               >
-                {tab.tab}
+                {translate(locale, tab.tab)}
                 {selectedTab === tab.tab && (
                   <span className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-black/70 dark:bg-white/70" />
                 )}
@@ -340,7 +377,7 @@ export function DocsShell({
                 group={group}
                 currentSlug={currentSlug}
                 titleMap={titleMap}
-                resolve={resolveHref}
+                resolve={resolve}
               />
             ))}
           </nav>
@@ -352,7 +389,7 @@ export function DocsShell({
         </main>
 
         {/* Table of contents */}
-        <TableOfContents headings={headings} />
+        <TableOfContents headings={headings} locale={locale} />
       </div>
 
       {/* ---- Mobile sidebar ---- */}
@@ -374,7 +411,7 @@ export function DocsShell({
             <div className="mb-4 flex gap-4 border-b border-black/[0.06] pb-2 dark:border-white/[0.06]">
               {docsNav.map((tab) => (
                 <button
-                  key={tab.tab}
+                  key={translate(locale, tab.tab)}
                   onClick={() => setSelectedTab(tab.tab)}
                   className={`relative pb-2 text-sm font-medium transition-colors ${
                     selectedTab === tab.tab
@@ -382,7 +419,7 @@ export function DocsShell({
                       : "text-black/35 hover:text-black/60 dark:text-white/35 dark:hover:text-white/60"
                   }`}
                 >
-                  {tab.tab}
+                  {translate(locale, tab.tab)}
                   {selectedTab === tab.tab && (
                     <span className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-black/70 dark:bg-white/70" />
                   )}
@@ -396,7 +433,7 @@ export function DocsShell({
                   group={group}
                   currentSlug={currentSlug}
                   titleMap={titleMap}
-                  resolve={resolveHref}
+                  resolve={resolve}
                 />
               ))}
             </nav>
