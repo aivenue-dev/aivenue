@@ -140,31 +140,60 @@ describe("agent output parsers", () => {
     ]);
   });
 
-  test("Mistral Vibe: whole messages with reasoning, text and tool calls", () => {
+  test("Mistral Vibe: entries with messages, reasoning and effects", () => {
+    const entry = (id: string, fields: Record<string, unknown>) => ({
+      id,
+      sessionId: "v1",
+      generationStatus: "completed",
+      ...fields,
+    });
     const events = parseAll(EXTERNAL_AGENTS["mistral-vibe"], [
-      { role: "user", content: "fix the test" },
-      {
-        role: "assistant",
-        reasoning_content: "Look first",
-        content: "Reading it.",
-        tool_calls: [
-          {
-            id: "c1",
-            type: "function",
-            function: {
-              name: "read_file",
-              arguments: '{"path":"tests/auth.test.ts"}',
-            },
+      entry("u1", {
+        type: "message",
+        role: "user",
+        content: [{ type: "text", text: "fix the test" }],
+      }),
+      entry("r1", { type: "reasoning", text: "Look first" }),
+      entry("e1", {
+        type: "effect",
+        title: "file_system.read_file",
+        detail: {
+          toolName: "file_system.read_file",
+          display: {
+            settledVerb: "Read",
+            settledMessage: "tests/auth.test.ts",
           },
-        ],
+          input: { filePath: "tests/auth.test.ts" },
+        },
+        state: { decision: "execute" },
+      }),
+      // The same entry again isn't shown twice
+      entry("e1", { type: "effect", title: "file_system.read_file" }),
+      entry("e2", {
+        type: "effect",
+        title: "file_system.bash",
+        detail: {
+          toolName: "file_system.bash",
+          display: { summary: "bash: rm -rf dist" },
+        },
+        state: { decision: "skip" },
+      }),
+      entry("c1", { type: "callback", title: "Approve file_system.bash" }),
+      {
+        ...entry("a0", { type: "message", role: "assistant" }),
+        generationStatus: "streaming",
       },
-      { role: "tool", tool_call_id: "c1", content: "file contents" },
-      { role: "assistant", content: "Fixed." },
+      entry("a1", {
+        type: "message",
+        role: "assistant",
+        content: [{ type: "text", text: "Fixed." }],
+      }),
     ]);
     expect(events).toEqual([
+      { type: "session", id: "v1" },
       { type: "reasoning", text: "Look first" },
-      { type: "text", text: "Reading it." },
-      { type: "tool", summary: "read_file tests/auth.test.ts" },
+      { type: "tool", summary: "Read tests/auth.test.ts" },
+      { type: "tool", summary: "bash: rm -rf dist (denied)" },
       { type: "text", text: "Fixed." },
     ]);
   });
@@ -180,16 +209,14 @@ describe("agent output parsers", () => {
     expect(args({ approval: "full" })).toContain(
       "--approval-policy auto-approve",
     );
-    expect(args({ model: "devstral", newSessionId: "s1" })).toContain(
-      "--model devstral --session-id s1",
-    );
+    expect(args({ model: "devstral" })).toContain("--model devstral");
     // The model is fixed when the session starts
     expect(args({ model: "devstral", sessionId: "s1" })).not.toContain(
       "--model",
     );
     expect(args({ sessionId: "s1" })).toContain("--resume s1");
     expect(args({ webSearch: "off" })).toContain(
-      "--disabled-tools web_search --disabled-tools web_fetch",
+      "--disabled-tools web_search --disabled-tools web_fetch --disabled-tools connector_web_search*",
     );
   });
 
@@ -411,20 +438,14 @@ describe("ExternalAgentApi", () => {
     );
   });
 
-  test("an agent can get an API key and a session ID chosen for it", async () => {
-    // Prints the API key it got and its session argument
-    const script = `console.log(JSON.stringify({ events: [{ type: "text", text: (process.env.FAKE_API_KEY ?? "none") + " " + process.argv[1] }] }));`;
+  test("an agent can be given an API key in its environment", async () => {
+    // Prints the API key it got
+    const script = `console.log(JSON.stringify({ events: [{ type: "text", text: process.env.FAKE_API_KEY ?? "none" }] }));`;
     const agent: ExternalAgentDefinition = {
       ...fakeAgent(script),
       apiKeyEnv: "FAKE_API_KEY",
-      choosesSessionId: true,
-      args: ({ newSessionId, sessionId }) => [
-        "-e",
-        script,
-        newSessionId ?? `resumed:${sessionId}`,
-      ],
+      args: () => ["-e", script],
     };
-
     const run = async (options: Record<string, unknown>) => {
       const events: AgentEvent[] = [];
       for await (const event of runExternalAgent(
@@ -436,19 +457,10 @@ describe("ExternalAgentApi", () => {
       }
       return events;
     };
-
-    const first = await run({ apiKey: "sk-test" });
-    const session = first.find((event) => event.type === "session") as
-      | { type: "session"; id: string }
-      | undefined;
-    expect(session?.id).toMatch(/^[0-9a-f-]{36}$/);
-    expect(first[0]).toEqual({ type: "text", text: `sk-test ${session?.id}` });
-
-    // Resuming doesn't pick a new session, and no key means none is set
-    const resumed = await run({ sessionId: session?.id });
-    expect(resumed).toEqual([
-      { type: "text", text: `none resumed:${session?.id}` },
+    expect(await run({ apiKey: "sk-test" })).toEqual([
+      { type: "text", text: "sk-test" },
     ]);
+    expect(await run({})).toEqual([{ type: "text", text: "none" }]);
   });
 
   test("explains when the agent isn't installed", async () => {

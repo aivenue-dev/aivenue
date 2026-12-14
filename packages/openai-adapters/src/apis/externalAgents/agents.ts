@@ -423,33 +423,65 @@ const VIBE_APPROVAL_POLICIES: Record<ExternalAgentApproval, string> = {
   full: "auto-approve",
 };
 
-/** Mistral Vibe prints each finished message as an OpenAI-style JSON object */
-function vibeMessageEvents(line: any): AgentEvent[] {
-  if (line?.role !== "assistant") {
-    return [];
-  }
-  const events: AgentEvent[] = [];
-  if (typeof line.reasoning_content === "string" && line.reasoning_content) {
-    events.push({ type: "reasoning", text: line.reasoning_content });
-  }
-  if (typeof line.content === "string" && line.content) {
-    events.push({ type: "text", text: line.content });
-  }
-  for (const call of Array.isArray(line.tool_calls) ? line.tool_calls : []) {
-    let input: unknown = call?.function?.arguments;
-    if (typeof input === "string") {
-      try {
-        input = JSON.parse(input);
-      } catch {
-        // Show the raw arguments
+/**
+ * Mistral Vibe's streaming output is one JSON entry per line: messages,
+ * reasoning and effects (tool calls), each carrying the session ID
+ */
+function createVibeParser() {
+  let sessionId: string | undefined;
+  const seen = new Set<string>();
+  return (line: any): AgentEvent[] => {
+    const events: AgentEvent[] = [];
+    if (typeof line.sessionId === "string" && line.sessionId !== sessionId) {
+      sessionId = line.sessionId;
+      events.push({ type: "session", id: line.sessionId });
+    }
+    // Only finished entries, each once
+    if (
+      (line.generationStatus && line.generationStatus !== "completed") ||
+      (typeof line.id === "string" && seen.has(line.id))
+    ) {
+      return events;
+    }
+    if (typeof line.id === "string") {
+      seen.add(line.id);
+    }
+
+    switch (line.type) {
+      case "message":
+        if (line.role === "assistant") {
+          for (const part of Array.isArray(line.content) ? line.content : []) {
+            if (part?.type === "text" && typeof part.text === "string") {
+              events.push({ type: "text", text: part.text });
+            }
+          }
+        }
+        break;
+      case "reasoning":
+        if (typeof line.text === "string" && line.text) {
+          events.push({ type: "reasoning", text: line.text });
+        }
+        break;
+      case "effect": {
+        const display = line.detail?.display;
+        const summary =
+          display?.settledVerb && display?.settledMessage
+            ? `${display.settledVerb} ${display.settledMessage}`
+            : (display?.summary ??
+              summarizeToolCall(
+                line.detail?.toolName ?? line.title ?? "Tool",
+                line.detail?.input,
+              ));
+        events.push({
+          type: "tool",
+          summary:
+            line.state?.decision === "skip" ? `${summary} (denied)` : summary,
+        });
+        break;
       }
     }
-    events.push({
-      type: "tool",
-      summary: summarizeToolCall(call?.function?.name ?? "Tool", input),
-    });
-  }
-  return events;
+    return events;
+  };
 }
 
 const mistralVibe: ExternalAgentDefinition = {
@@ -457,8 +489,7 @@ const mistralVibe: ExternalAgentDefinition = {
   command: "vibe",
   installUrl: "https://docs.mistral.ai/mistral-vibe/terminal/quickstart",
   apiKeyEnv: "MISTRAL_API_KEY",
-  choosesSessionId: true,
-  args: ({ cwd, approval, model, sessionId, newSessionId, webSearch }) => [
+  args: ({ cwd, approval, model, sessionId, webSearch }) => [
     // -p with no text reads the prompt from stdin
     "-p",
     "--output",
@@ -467,16 +498,23 @@ const mistralVibe: ExternalAgentDefinition = {
     cwd,
     "--approval-policy",
     VIBE_APPROVAL_POLICIES[approval],
+    // Its own tools and, if set up, its web connector
     ...(webSearch === "off"
-      ? ["--disabled-tools", "web_search", "--disabled-tools", "web_fetch"]
+      ? [
+          "--disabled-tools",
+          "web_search",
+          "--disabled-tools",
+          "web_fetch",
+          "--disabled-tools",
+          "connector_web_search*",
+        ]
       : []),
     // Vibe picks the model of a session when it starts
     ...(model && !sessionId ? ["--model", model] : []),
     ...(sessionId ? ["--resume", sessionId] : []),
-    ...(newSessionId ? ["--session-id", newSessionId] : []),
   ],
   stdin: ({ prompt }) => prompt,
-  createParser: () => vibeMessageEvents,
+  createParser: createVibeParser,
 };
 
 export const EXTERNAL_AGENTS: Record<

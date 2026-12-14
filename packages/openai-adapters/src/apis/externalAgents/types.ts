@@ -62,8 +62,6 @@ export interface AgentRunOptions {
    * apiKeyEnv); passed in the agent's environment, never as an argument
    */
   apiKey?: string;
-  /** The session a new run starts, for agents that let Aivenue choose it */
-  newSessionId?: string;
 }
 
 export interface AgentToolServer {
@@ -78,11 +76,6 @@ export interface ExternalAgentDefinition {
   supportsToolServer?: boolean;
   /** The environment variable the agent reads an API key from */
   apiKeyEnv?: string;
-  /**
-   * The agent doesn't report its session ID, so Aivenue picks one for each
-   * new run (newSessionId) and resumes it later
-   */
-  choosesSessionId?: boolean;
   command: string;
   installUrl: string;
   args(options: AgentRunOptions): string[];
