@@ -4,40 +4,178 @@
   "title": "Design System: Aivenue",
   "extensions": {
     "colorMeta": {
-      "ruby": { "role": "primary", "displayName": "Ruby", "canonical": "#A90E38", "tonalRamp": ["#2E0410", "#4D061A", "#6E0925", "#A90E38", "#D4234F", "#EE6A86", "#F6A9B9", "#FBDDE4"] },
-      "ruby-deep": { "role": "primary", "displayName": "Ruby Deep", "canonical": "#8E0B2F" },
-      "neon-crimson": { "role": "primary", "displayName": "Neon Crimson", "canonical": "#FF536F", "tonalRamp": ["#3A0612", "#650D20", "#9A1532", "#D8264C", "#FF536F", "#FF8A9D", "#FFBAC5", "#FFE5EA"] },
-      "electric-rose": { "role": "primary", "displayName": "Electric Rose", "canonical": "#FF7188" },
-      "midnight": { "role": "neutral", "displayName": "Midnight", "canonical": "#190E17", "tonalRamp": ["#120A11", "#190E17", "#21111A", "#29151E", "#3A1F2B", "#48283A", "#A3909A", "#F7EDF1"] },
-      "dark-ink": { "role": "neutral", "displayName": "Dark Ink", "canonical": "#29151E" },
-      "soft-white": { "role": "neutral", "displayName": "Soft White", "canonical": "#F7EDF1" },
-      "plum-raised": { "role": "neutral", "displayName": "Raised Plum", "canonical": "#3A1F2B" },
-      "plum-raised-hover": { "role": "neutral", "displayName": "Raised Plum Hover", "canonical": "#48283A" },
-      "code-well": { "role": "neutral", "displayName": "Code Well", "canonical": "#120A11" },
-      "odd-row": { "role": "neutral", "displayName": "Odd Row", "canonical": "#21111A" },
-      "mauve-text": { "role": "neutral", "displayName": "Mauve Text", "canonical": "#C9B8C0" },
-      "mauve-muted": { "role": "neutral", "displayName": "Mauve Muted", "canonical": "#A3909A" },
-      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "rgba(247, 237, 241, 0.09)" },
-      "hairline-control": { "role": "neutral", "displayName": "Hairline Control", "canonical": "rgba(247, 237, 241, 0.12)" },
-      "row-hover": { "role": "neutral", "displayName": "Row Hover", "canonical": "rgba(247, 237, 241, 0.06)" },
-      "row-active-dark": { "role": "primary", "displayName": "Row Active (dark)", "canonical": "rgba(255, 83, 111, 0.16)" },
-      "row-active-light": { "role": "primary", "displayName": "Row Active (light)", "canonical": "rgba(169, 14, 56, 0.1)" }
+      "ruby": {
+        "role": "primary",
+        "displayName": "Ruby",
+        "canonical": "#A90E38",
+        "tonalRamp": [
+          "#2E0410",
+          "#4D061A",
+          "#6E0925",
+          "#A90E38",
+          "#D4234F",
+          "#EE6A86",
+          "#F6A9B9",
+          "#FBDDE4"
+        ]
+      },
+      "ruby-deep": {
+        "role": "primary",
+        "displayName": "Ruby Deep",
+        "canonical": "#8E0B2F"
+      },
+      "neon-crimson": {
+        "role": "primary",
+        "displayName": "Neon Crimson",
+        "canonical": "#FF536F",
+        "tonalRamp": [
+          "#3A0612",
+          "#650D20",
+          "#9A1532",
+          "#D8264C",
+          "#FF536F",
+          "#FF8A9D",
+          "#FFBAC5",
+          "#FFE5EA"
+        ]
+      },
+      "electric-rose": {
+        "role": "primary",
+        "displayName": "Electric Rose",
+        "canonical": "#FF7188"
+      },
+      "midnight": {
+        "role": "neutral",
+        "displayName": "Midnight",
+        "canonical": "#190E17",
+        "tonalRamp": [
+          "#120A11",
+          "#190E17",
+          "#21111A",
+          "#29151E",
+          "#3A1F2B",
+          "#48283A",
+          "#A3909A",
+          "#F7EDF1"
+        ]
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Dark Ink",
+        "canonical": "#29151E"
+      },
+      "soft-white": {
+        "role": "neutral",
+        "displayName": "Soft White",
+        "canonical": "#F7EDF1"
+      },
+      "plum-raised": {
+        "role": "neutral",
+        "displayName": "Raised Plum",
+        "canonical": "#3A1F2B"
+      },
+      "plum-raised-hover": {
+        "role": "neutral",
+        "displayName": "Raised Plum Hover",
+        "canonical": "#48283A"
+      },
+      "code-well": {
+        "role": "neutral",
+        "displayName": "Code Well",
+        "canonical": "#120A11"
+      },
+      "odd-row": {
+        "role": "neutral",
+        "displayName": "Odd Row",
+        "canonical": "#21111A"
+      },
+      "mauve-text": {
+        "role": "neutral",
+        "displayName": "Mauve Text",
+        "canonical": "#C9B8C0"
+      },
+      "mauve-muted": {
+        "role": "neutral",
+        "displayName": "Mauve Muted",
+        "canonical": "#A3909A"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "rgba(247, 237, 241, 0.09)"
+      },
+      "hairline-control": {
+        "role": "neutral",
+        "displayName": "Hairline Control",
+        "canonical": "rgba(247, 237, 241, 0.12)"
+      },
+      "row-hover": {
+        "role": "neutral",
+        "displayName": "Row Hover",
+        "canonical": "rgba(247, 237, 241, 0.06)"
+      },
+      "row-active-dark": {
+        "role": "primary",
+        "displayName": "Row Active (dark)",
+        "canonical": "rgba(255, 83, 111, 0.16)"
+      },
+      "row-active-light": {
+        "role": "primary",
+        "displayName": "Row Active (light)",
+        "canonical": "rgba(169, 14, 56, 0.1)"
+      }
     },
     "typographyMeta": {
-      "headline": { "displayName": "Headline", "purpose": "Empty-chat sentence and settings section titles; one weight step above body." },
-      "body": { "displayName": "Body", "purpose": "Messages and composer; 14px VS Code, 15px JetBrains, user-adjustable." },
-      "label": { "displayName": "Label", "purpose": "List rows, starters, settings rail, toggle labels." },
-      "caption": { "displayName": "Caption", "purpose": "Small buttons and toolbar meta." }
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Empty-chat sentence and settings section titles; one weight step above body."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Messages and composer; 14px VS Code, 15px JetBrains, user-adjustable."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "List rows, starters, settings rail, toggle labels."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Small buttons and toolbar meta."
+      }
     },
     "shadows": [
-      { "name": "composer-rest", "value": "0 1px 2px rgba(0,0,0,0.12)", "purpose": "Seats the composer on the ground." },
-      { "name": "composer-focus", "value": "0 0 0 3px color-mix(in srgb, var(--aiv-border-focus) 18%, transparent), 0 1px 2px rgba(0,0,0,0.12)", "purpose": "The composer's one lit state." },
-      { "name": "live-pulse", "value": "0 0 0 0 → 0 0 0 7px transparent (accent at 45%)", "purpose": "Streaming live dot ring." }
+      {
+        "name": "composer-rest",
+        "value": "0 1px 2px rgba(0,0,0,0.12)",
+        "purpose": "Seats the composer on the ground."
+      },
+      {
+        "name": "composer-focus",
+        "value": "0 0 0 3px color-mix(in srgb, var(--aiv-border-focus) 18%, transparent), 0 1px 2px rgba(0,0,0,0.12)",
+        "purpose": "The composer's one lit state."
+      },
+      {
+        "name": "live-pulse",
+        "value": "0 0 0 0 → 0 0 0 7px transparent (accent at 45%)",
+        "purpose": "Streaming live dot ring."
+      }
     ],
     "motion": [
-      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Composer focus edge (180ms) and live-dot pulse (1.4s loop)." },
-      { "name": "state-fast", "value": "150ms", "purpose": "Row, chip and send-button color changes." },
-      { "name": "state", "value": "200ms", "purpose": "Buttons and switch track/knob." }
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Composer focus edge (180ms) and live-dot pulse (1.4s loop)."
+      },
+      {
+        "name": "state-fast",
+        "value": "150ms",
+        "purpose": "Row, chip and send-button color changes."
+      },
+      {
+        "name": "state",
+        "value": "200ms",
+        "purpose": "Buttons and switch track/knob."
+      }
     ],
     "breakpoints": [
       { "name": "2xs", "value": "170px" },
@@ -126,11 +264,31 @@
       "Flat, tonal depth; the only halo is the composer's focus ring."
     ],
     "rules": [
-      { "name": "The Live Work Rule", "body": "The accent marks only live or armed states: focus, an enabled send with input, streaming, on. A control at rest uses ink and mauve, never the accent.", "section": "colors" },
-      { "name": "The Three Regimes Rule", "body": "New colors are added as `--aiv-<name>` in both brand blocks of `index.css` and read through `varWithFallback`. Never hard-code a hex in a component. High-contrast themes must receive no `--aiv-` values.", "section": "colors" },
-      { "name": "The Tinted Grey Rule", "body": "Secondary text and borders come from Soft white at low alpha or from the mauve tokens. Tailwind grays (`gray-400`/`gray-500`) are not part of the system.", "section": "colors" },
-      { "name": "The One Step Rule", "body": "Hierarchy comes from weight (400 → 500/600) and from foreground against mauve, not from big sizes. The panel has no display type.", "section": "typography" },
-      { "name": "The Flat Until Focused Rule", "body": "Surfaces never lift on hover. A halo means focus on the composer and nothing else.", "section": "elevation" }
+      {
+        "name": "The Live Work Rule",
+        "body": "The accent marks only live or armed states: focus, an enabled send with input, streaming, on. A control at rest uses ink and mauve, never the accent.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Regimes Rule",
+        "body": "New colors are added as `--aiv-<name>` in both brand blocks of `index.css` and read through `varWithFallback`. Never hard-code a hex in a component. High-contrast themes must receive no `--aiv-` values.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tinted Grey Rule",
+        "body": "Secondary text and borders come from Soft white at low alpha or from the mauve tokens. Tailwind grays (`gray-400`/`gray-500`) are not part of the system.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Step Rule",
+        "body": "Hierarchy comes from weight (400 → 500/600) and from foreground against mauve, not from big sizes. The panel has no display type.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Until Focused Rule",
+        "body": "Surfaces never lift on hover. A halo means focus on the composer and nothing else.",
+        "section": "elevation"
+      }
     ],
     "dos": [
       "Do route every color through `varWithFallback` and an `--aiv-<name>` token defined in both brand blocks.",
