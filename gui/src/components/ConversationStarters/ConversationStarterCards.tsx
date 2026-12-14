@@ -43,7 +43,7 @@ export function ConversationStarterCards() {
 
   return (
     <div className="flex w-full max-w-full flex-col">
-      <div className="lg:grid lg:grid-cols-3 lg:gap-4">
+      <div className="flex flex-col">
         {visibleCommands.map((command, i) => (
           <ConversationStarterCard
             key={command.name + i}
@@ -54,7 +54,7 @@ export function ConversationStarterCards() {
       </div>
       {bookmarkedSlashCommands.length > NUM_CARDS_TO_RENDER && (
         <span
-          className="text-lightgray mt-1 cursor-pointer text-xs hover:underline"
+          className="text-description-muted mt-1 cursor-pointer text-xs hover:underline"
           onClick={() => setShowAll(!showAll)}
         >
           {showAll ? "Show less" : `Show ${remainingCount} more...`}

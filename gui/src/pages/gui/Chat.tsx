@@ -1,7 +1,4 @@
-import {
-  ArrowLeftIcon,
-  ChatBubbleOvalLeftIcon,
-} from "@heroicons/react/24/outline";
+import { ChatBubbleOvalLeftIcon } from "@heroicons/react/24/outline";
 import { Editor, JSONContent } from "@tiptap/react";
 import { ChatHistoryItem, InputModifiers } from "core";
 import { renderChatMessage } from "core/util/messageContent";
@@ -18,7 +15,6 @@ import styled from "styled-components";
 import { Button, lightGray, vscBackground } from "../../components";
 import { useFindWidget } from "../../components/find/FindWidget";
 import TimelineItem from "../../components/gui/TimelineItem";
-import { NewSessionButton } from "../../components/mainInput/belowMainInput/NewSessionButton";
 import ThinkingBlockPeek from "../../components/mainInput/belowMainInput/ThinkingBlockPeek";
 import AivenueInputBox from "../../components/mainInput/AivenueInputBox";
 import { useOnboardingCard } from "../../components/OnboardingCard";
@@ -107,6 +103,9 @@ export function Chat() {
   const ideMessenger = useContext(IdeMessengerContext);
   const reduxStore = useStore<RootState>();
   const onboardingCard = useOnboardingCard();
+  const hasChatModel = useAppSelector(
+    (state) => state.config.config.modelsByRole.chat.length > 0,
+  );
   const showSessionTabs = useAppSelector(
     (store) => store.config.config.ui?.showSessionTabs,
   );
@@ -385,7 +384,7 @@ export function Chat() {
 
       <StepsDiv
         ref={stepsDivRef}
-        className={`pt-[8px] ${showScrollbar ? "thin-scrollbar" : "no-scrollbar"} ${history.length > 0 ? "min-h-0 flex-1 overflow-y-scroll" : "shrink-0"}`}
+        className={`flex min-h-0 flex-1 flex-col pt-[8px] ${history.length > 0 ? "overflow-y-scroll" : "overflow-y-auto"} ${showScrollbar ? "thin-scrollbar" : "no-scrollbar"}`}
       >
         {highlights}
         {history
@@ -408,8 +407,30 @@ export function Chat() {
               {index === history.length - 1 && <InlineErrorMessage />}
             </div>
           ))}
+        {history.length === 0 && (
+          <EmptyChatBody
+            showOnboardingCard={onboardingCard.show}
+            onOpenLastSession={
+              lastSessionId && !isInEdit
+                ? () => void dispatch(loadLastSession())
+                : undefined
+            }
+          />
+        )}
       </StepsDiv>
-      <div className={"relative shrink-0"}>
+      {/* The setup screen stands alone until there is a model to chat with */}
+      <div
+        className="relative shrink-0 pb-2"
+        hidden={history.length === 0 && onboardingCard.show && !hasChatModel}
+      >
+        <div
+          style={{
+            pointerEvents: isStreaming ? "none" : "auto",
+          }}
+        >
+          <FatalErrorIndicator />
+          {!hasDismissedExploreDialog && <ExploreDialogWatcher />}
+        </div>
         <AivenueInputBox
           isMainInput
           isLastUserInput={false}
@@ -418,33 +439,6 @@ export function Chat() {
           }
           inputId={MAIN_EDITOR_INPUT_ID}
         />
-
-        <div
-          style={{
-            pointerEvents: isStreaming ? "none" : "auto",
-          }}
-        >
-          <div className="flex flex-row items-center justify-between pb-1 pl-0.5 pr-2">
-            <div className="xs:inline hidden">
-              {history.length === 0 && lastSessionId && !isInEdit && (
-                <NewSessionButton
-                  onClick={async () => {
-                    await dispatch(loadLastSession());
-                  }}
-                  className="flex items-center gap-2"
-                >
-                  <ArrowLeftIcon className="h-3 w-3" />
-                  <span className="text-xs">Last Session</span>
-                </NewSessionButton>
-              )}
-            </div>
-          </div>
-          <FatalErrorIndicator />
-          {!hasDismissedExploreDialog && <ExploreDialogWatcher />}
-          {history.length === 0 && (
-            <EmptyChatBody showOnboardingCard={onboardingCard.show} />
-          )}
-        </div>
       </div>
     </>
   );

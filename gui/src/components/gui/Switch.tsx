@@ -1,6 +1,5 @@
 import { InformationCircleIcon } from "@heroicons/react/24/outline";
 import React, { ReactNode } from "react";
-import { vscButtonBackground } from "..";
 import { ToolTip } from "./Tooltip";
 
 type ToggleSwitchProps = {
@@ -37,7 +36,15 @@ const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
       <div className="flex flex-row items-center gap-1">
         {isToggled && !!showIfToggled && showIfToggled}
         <div
-          className={`border-command-border bg-vsc-input-background relative flex items-center rounded-full border border-solid`}
+          role="switch"
+          aria-checked={isToggled}
+          aria-label={text}
+          tabIndex={disabled ? -1 : 0}
+          className={`relative flex items-center rounded-full border border-solid transition-colors duration-200 ${
+            isToggled
+              ? "bg-primary border-primary"
+              : "bg-input border-command-border"
+          } ${disabled ? "opacity-50" : ""}`}
           onClick={
             disabled
               ? undefined
@@ -46,18 +53,25 @@ const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
                   onToggle();
                 }
           }
+          onKeyDown={(e) => {
+            if (!disabled && (e.key === " " || e.key === "Enter")) {
+              e.preventDefault();
+              onToggle();
+            }
+          }}
           style={{
             height: size,
-            width: size * 2,
-            padding: size / 8,
+            width: size * 1.8,
           }}
         >
           <div
-            className={`absolute left-1/4 transform rounded-full border-[0.2px] border-solid transition-all ${isToggled ? "translate-x-1/2 brightness-150" : "-translate-x-1/2 brightness-75"}`}
+            className={`absolute rounded-full shadow-sm transition-all duration-200 ${
+              isToggled ? "bg-primary-foreground" : "bg-description-muted"
+            }`}
             style={{
-              backgroundColor: isToggled ? vscButtonBackground : "",
-              height: size,
-              width: size,
+              height: size - 6,
+              width: size - 6,
+              left: isToggled ? size * 1.8 - size + 2 : 2,
             }}
           />
         </div>

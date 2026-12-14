@@ -24,13 +24,13 @@ export const OptionDiv = styled.div<{
     cursor: pointer;
 
     &:hover {
-      background: ${lightGray}33;
+      background: color-mix(in srgb, ${lightGray} 20%, transparent);
     }
 
     ${
       isSelected &&
       `
-      background: ${lightGray}22;
+      background: color-mix(in srgb, ${lightGray} 13%, transparent);
     `
     }
   `}
@@ -76,7 +76,7 @@ function IconBase({
       className={cn(
         "rounded-default h-[1.2em] w-[1.2em] cursor-pointer p-1",
         $hovered ? "visible opacity-75" : "invisible opacity-0",
-        "hover:bg-lightgray/20 hover:opacity-100",
+        "hover:bg-list-hover hover:opacity-100",
         className,
       )}
       onClick={onClick}

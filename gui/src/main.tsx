@@ -5,6 +5,9 @@ import { PersistGate } from "redux-persist/integration/react";
 import App from "./App";
 import "./index.css";
 import { persistor, store } from "./redux/store";
+import { watchBrandSurfaces } from "./styles/brand";
+
+watchBrandSurfaces();
 
 (async () => {
   const container = document.getElementById("root") as HTMLElement;

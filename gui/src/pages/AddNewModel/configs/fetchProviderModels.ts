@@ -39,7 +39,7 @@ function toOllamaPackage(model: FetchedModel): ModelPackage {
     isOpenSource: true,
     tags: [ModelProviderTags.Local, ModelProviderTags.OpenSource],
     providerOptions: ["ollama"],
-    icon: model.icon ?? "ollama.png",
+    icon: model.icon ?? "ollama.mono.svg",
   };
 }
 
@@ -57,7 +57,7 @@ function toOpenRouterPackage(model: FetchedModel): ModelPackage {
     isOpenSource: false,
     tags: [ModelProviderTags.RequiresApiKey],
     providerOptions: ["openrouter"],
-    icon: model.icon ?? "openrouter.png",
+    icon: model.icon ?? "openrouter.svg",
   };
 }
 

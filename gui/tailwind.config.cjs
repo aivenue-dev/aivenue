@@ -101,7 +101,7 @@ module.exports = {
         },
 
         // DEPRECATED, slowly remove usages of these ide-named or explicit colors
-        lightgray: "#999998", // use border, description, or description-muted instead - AVOID
+        lightgray: varWithFallback("description-muted"), // use description-muted instead
         "vsc-input-background": varWithFallback("input-background"), // use "input-background" instead
         "vsc-background": varWithFallback("background"), // use "background" instead
         "vsc-foreground": varWithFallback("editor-foreground"), // use "foreground" instead

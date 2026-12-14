@@ -2,7 +2,8 @@ import type { WebSearchMode } from "../../webSearch.js";
 
 /**
  * External agents are coding agents the user installed and signed in to
- * themselves (Claude Code, Codex, Grok Build, Antigravity, Mistral Vibe). Aivenue runs the
+ * themselves (Claude Code, Codex, Grok Build, Antigravity, Mistral Vibe,
+ * OpenCode, Pi, Muse Code). Aivenue runs the
  * unmodified CLI as a subprocess, so it never sees or stores the user's
  * credentials: the agent uses its own login, tools and permissions.
  */
@@ -13,6 +14,9 @@ export const EXTERNAL_AGENT_PROVIDERS = [
   "grok-build",
   "antigravity",
   "mistral-vibe",
+  "opencode",
+  "pi",
+  "muse-code",
 ] as const;
 
 export type ExternalAgentProvider = (typeof EXTERNAL_AGENT_PROVIDERS)[number];
@@ -62,6 +66,11 @@ export interface AgentRunOptions {
    * apiKeyEnv); passed in the agent's environment, never as an argument
    */
   apiKey?: string;
+  /**
+   * For agents with promptFile: a temporary file holding the prompt, written
+   * by the runner
+   */
+  promptFile?: string;
 }
 
 export interface AgentToolServer {
@@ -79,6 +88,11 @@ export interface ExternalAgentDefinition {
   command: string;
   installUrl: string;
   args(options: AgentRunOptions): string[];
+  /**
+   * Takes the prompt from a file (see AgentRunOptions.promptFile) instead of
+   * stdin: a Windows .cmd shim can't pass a multi-line argument
+   */
+  promptFile?: boolean;
   /** Written to the agent's stdin, which is then closed */
   stdin(options: AgentRunOptions): string;
   /** Returns a parser for one run: one parsed JSON output line in, events out */

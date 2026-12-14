@@ -1,4 +1,5 @@
 import { fetchwithRequestOptions } from "@aivenue/fetch";
+import { findInstalledExternalAgents } from "@aivenue/openai-adapters";
 import * as URI from "uri-js";
 import { v4 as uuidv4 } from "uuid";
 
@@ -771,6 +772,7 @@ export class Core {
     });
 
     on("onboarding/complete", this.handleCompleteOnboarding.bind(this));
+    on("externalAgents/installed", () => findInstalledExternalAgents());
 
     on("addAutocompleteModel", this.handleAddAutocompleteModel.bind(this));
 

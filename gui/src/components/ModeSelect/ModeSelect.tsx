@@ -91,7 +91,7 @@ export function ModeSelect() {
       <div className="relative">
         <ListboxButton
           data-testid="mode-select-button"
-          className="xs:px-2 text-description bg-lightgray/20 gap-1 rounded-full border-none px-1.5 py-0.5 transition-colors duration-200 hover:brightness-110"
+          className="xs:px-2 text-description hover:text-foreground bg-list-hover gap-1 rounded-md border-none px-1.5 py-0.5 font-medium transition-colors duration-150"
         >
           <ModeIcon mode={mode} />
           <span className="hidden sm:block">

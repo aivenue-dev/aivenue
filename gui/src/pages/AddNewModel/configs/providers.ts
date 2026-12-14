@@ -107,10 +107,14 @@ function externalAgentProvider(options: {
   note?: string;
   /** Shows an optional API key field linking here */
   apiKeyUrl?: string;
+  icon?: string;
+  /** The default model's id; "default" lets the agent choose */
+  defaultModel?: string;
 }): ProviderInfo {
   return {
     title: options.title,
     provider: options.provider,
+    icon: options.icon,
     description: `Chat with your own ${options.title}, using its login and tools`,
     longDescription: `Aivenue runs the ${options.title} you installed, signed in with your own account, so no API key is needed.\n1. Install ${options.title} from [here](${options.downloadUrl})\n2. In a terminal, ${options.signIn} once\n3. Add it here. Each message you send runs ${options.title} in your workspace, and its tool activity is shown in the reply.\n\nBy default it may edit files in the workspace but not run other commands without approval. To change that, set \`env.approval\` on the model in your config to \`read-only\` or \`full\`. Agents can only chat, so use another model for autocomplete and edits.${options.note ? `\n\n${options.note}` : ""}`,
     apiKeyUrl: options.apiKeyUrl,
@@ -119,7 +123,10 @@ function externalAgentProvider(options: {
       {
         title: options.title,
         description: `${options.title}'s default model`,
-        params: { model: "default", title: options.title },
+        params: {
+          model: options.defaultModel ?? "default",
+          title: options.title,
+        },
         isOpenSource: false,
       },
     ],
@@ -129,6 +136,7 @@ function externalAgentProvider(options: {
 
 export const providers: Partial<Record<string, ProviderInfo>> = {
   "claude-code": externalAgentProvider({
+    icon: "claude-code.svg",
     provider: "claude-code",
     title: "Claude Code",
     cli: "claude",
@@ -136,6 +144,7 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
     downloadUrl: "https://code.claude.com/docs/en/setup",
   }),
   codex: externalAgentProvider({
+    icon: "codex.svg",
     provider: "codex",
     title: "Codex",
     cli: "codex",
@@ -143,6 +152,7 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
     downloadUrl: "https://developers.openai.com/codex/cli",
   }),
   "grok-build": externalAgentProvider({
+    icon: "grok.mono.svg",
     provider: "grok-build",
     title: "Grok Build",
     cli: "grok",
@@ -150,6 +160,7 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
     downloadUrl: "https://docs.x.ai/build/overview",
   }),
   antigravity: externalAgentProvider({
+    icon: "antigravity.svg",
     provider: "antigravity",
     title: "Antigravity",
     cli: "agy",
@@ -157,6 +168,7 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
     downloadUrl: "https://antigravity.google/docs/cli",
   }),
   "mistral-vibe": externalAgentProvider({
+    icon: "mistral.svg",
     provider: "mistral-vibe",
     title: "Mistral Vibe",
     cli: "vibe",
@@ -165,13 +177,41 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
     note: "Instead of signing in, you can give it a Mistral API key: it's optional, and Vibe's own sign-in is used without one.",
     apiKeyUrl: "https://console.mistral.ai/api-keys",
   }),
+  opencode: externalAgentProvider({
+    provider: "opencode",
+    icon: "opencode.mono.svg",
+    title: "OpenCode",
+    cli: "opencode",
+    signIn: "run `opencode auth login` and connect a provider",
+    downloadUrl: "https://opencode.ai/docs/",
+    note: "OpenCode can use any model it's connected to. To pick one, set the model to its `provider/model` id, e.g. `anthropic/claude-sonnet-4-5`.",
+  }),
+  pi: externalAgentProvider({
+    provider: "pi",
+    icon: "pi.mono.svg",
+    title: "Pi",
+    cli: "pi",
+    signIn: "run `pi auth login <provider>` for the provider you use",
+    downloadUrl: "https://pi.dev",
+    note: "Pi runs without approval prompts. Read-only gives it only the read and search tools, and the default adds file edits but no shell.",
+  }),
+  "muse-code": externalAgentProvider({
+    provider: "muse-code",
+    icon: "muse.svg",
+    title: "Muse Code",
+    cli: "muse",
+    signIn: "run `muse` and sign in with your Meta account",
+    downloadUrl: "https://dev.meta.ai/docs/muse-code",
+    note: "Instead of signing in, you can give it a Meta API key: it's optional, and Muse Code's own sign-in is used without one.",
+    apiKeyUrl: "https://dev.meta.ai",
+  }),
   cometapi: {
     title: "CometAPI",
     provider: "cometapi",
     description: "500+ AI Model API,All In One API. Just In CometAPI",
     longDescription:
       "Unified Access to Leading AI Models, see [here](https://www.cometapi.com/?utm_source=continue&utm_medium=integration&utm_campaign=cometapi_integration&utm_content=continue_plugin) for more details.",
-    icon: "cometapi.png",
+    icon: "cometapi.svg",
     tags: [ModelProviderTags.RequiresApiKey],
     collectInputFor: [
       {
@@ -224,7 +264,7 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
     description: "Use gpt-5.4, gpt-5, or any other OpenAI model",
     longDescription:
       "Use gpt-5.4, gpt-5, or any other OpenAI model. See [here](https://openai.com/product#made-for-developers) to obtain an API key.",
-    icon: "openai.png",
+    icon: "openai.mono.svg",
     tags: [ModelProviderTags.RequiresApiKey],
     packages: [
       models.gpt5_4Pro,
@@ -270,7 +310,7 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
     refPage: "anthropicllm",
     description:
       "Anthropic builds state-of-the-art models with large context length and high recall",
-    icon: "anthropic.png",
+    icon: "anthropic.mono.svg",
     tags: [ModelProviderTags.RequiresApiKey],
     longDescription:
       "To get started with Anthropic models, you first need to sign up for the open beta [here](https://claude.ai/login) to obtain an API key.",
@@ -305,7 +345,7 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
     description:
       "OpenRouter provides access to a variety of LLMs including open-source and proprietary models.",
     longDescription: `To get started with OpenRouter, sign up for an account at [openrouter.ai](https://openrouter.ai/) and obtain your API key from the dashboard.`,
-    icon: "openrouter.png",
+    icon: "openrouter.svg",
     tags: [ModelProviderTags.RequiresApiKey],
     refPage: "openrouter",
     apiKeyUrl: "https://openrouter.ai/settings/keys",
@@ -334,7 +374,7 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
     provider: "moonshot",
     description: "Use the Moonshot API for LLMs",
     longDescription: `[Visit our documentation](https://docs.aivenue.dev/reference/Model%20Providers/moonshot) for information on obtaining an API key.`,
-    icon: "moonshot.png",
+    icon: "moonshot.mono.svg",
     tags: [ModelProviderTags.RequiresApiKey],
     refPage: "moonshot",
     apiKeyUrl: "https://docs.moonshot.cn/docs/getting-started",
@@ -356,7 +396,7 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
     description: "Use Z.ai's GLM models for chat and coding tasks",
     longDescription:
       "Z.ai (formerly Zhipu AI) provides the GLM family of large language models. Get your API key from the [Z.ai platform](https://z.ai/manage-apikey/apikey-list).",
-    icon: "zai.svg",
+    icon: "zai.mono.svg",
     tags: [ModelProviderTags.RequiresApiKey],
     packages: [models.glm5, models.glm47, models.glm45],
     collectInputFor: [
@@ -474,7 +514,7 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
     longDescription: `[Visit our documentation](https://docs.aivenue.dev/reference/Model%20Providers/azure) for information on obtaining an API key.
 
 Select the \`GPT-4o\` model below to complete your provider configuration, but note that this will not affect the specific model you need to select when creating your Azure deployment.`,
-    icon: "azure.png",
+    icon: "azure.svg",
     tags: [ModelProviderTags.RequiresApiKey],
     refPage: "azure",
     apiKeyUrl:
@@ -519,7 +559,7 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
     provider: "mistral",
     description:
       "The Mistral API provides seamless access to their models, including Codestral, Mistral 8x22B, Mistral Large, and more.",
-    icon: "mistral.png",
+    icon: "mistral.svg",
     longDescription: `To get access to the Mistral API, obtain your API key from [here](https://console.mistral.ai/codestral) for Codestral or the [Mistral platform](https://docs.mistral.ai/) for all other models.`,
     tags: [ModelProviderTags.RequiresApiKey, ModelProviderTags.OpenSource],
     params: {
@@ -578,7 +618,7 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
       "One of the fastest ways to get started with local models on Mac, Linux, or Windows",
     longDescription:
       'To get started with Ollama, follow these steps:\n1. Download from [ollama.ai](https://ollama.ai/download) and open the application\n2. Open a terminal and run `ollama run <MODEL_NAME>`. Example model names are `codellama:7b-instruct` or `llama2:7b-text`. You can find the full list [here](https://ollama.ai/library).\n3. Make sure that the model name used in step 2 is the same as the one in config.json (e.g. `model="codellama:7b-instruct"`)\n4. Once the model has finished downloading, you can start asking questions through Aivenue.',
-    icon: "ollama.png",
+    icon: "ollama.mono.svg",
     tags: [ModelProviderTags.Local, ModelProviderTags.OpenSource],
     packages: [
       {
@@ -602,7 +642,7 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
     refPage: "cohere",
     description:
       "Optimized for enterprise generative AI, search and discovery, and advanced retrieval.",
-    icon: "cohere.png",
+    icon: "cohere.svg",
     tags: [ModelProviderTags.RequiresApiKey],
     longDescription:
       "To use Cohere, visit the [Cohere dashboard](https://dashboard.cohere.com/api-keys) to create an API key.",
@@ -634,7 +674,7 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
   groq: {
     title: "Groq",
     provider: "groq",
-    icon: "groq.png",
+    icon: "groq.mono.svg",
     description:
       "Groq is the fastest LLM provider by a wide margin, using 'LPUs' to serve open-source models at blazing speed.",
     longDescription:
@@ -697,7 +737,7 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
   inception: {
     title: "Inception Labs",
     provider: "inception",
-    icon: "inception.png",
+    icon: "inception.mono.svg",
     description:
       "Inception Labs provides Mercury 2, a fast diffusion model with 128k context and tool calling.",
     longDescription:
@@ -719,7 +759,7 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
   deepseek: {
     title: "DeepSeek",
     provider: "deepseek",
-    icon: "deepseek.png",
+    icon: "deepseek.svg",
     description:
       "DeepSeek provides cheap inference of its DeepSeek Coder v2 and other impressive open-source models.",
     longDescription:
@@ -747,7 +787,7 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
     refPage: "together",
     description:
       "Use the TogetherAI API for extremely fast streaming of open-source models",
-    icon: "together.png",
+    icon: "together.svg",
     longDescription: `Together is a hosted service that provides extremely fast streaming of open-source language models. To get started with Together:\n1. Obtain an API key from [here](https://together.ai)\n2. Paste below\n3. Select a model preset`,
     tags: [ModelProviderTags.RequiresApiKey, ModelProviderTags.OpenSource],
     params: {
@@ -811,7 +851,7 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
     refPage: "novita",
     description:
       "Use Novita AI API for extremely fast streaming of open-source models",
-    icon: "novita.png",
+    icon: "novita.svg",
     longDescription: `[Novita AI](https://novita.ai?utm_source=github_continuedev&utm_medium=github_readme&utm_campaign=github_link) offers an affordable, reliable, and simple inference platform with scalable [LLM APIs](https://novita.ai/docs/model-api/reference/introduction.html), empowering developers to build AI applications. To get started with Novita AI:\n1. Obtain an API key from [here](https://novita.ai/settings/key-management?utm_source=github_continuedev&utm_medium=github_readme&utm_campaign=github_link)\n2. Paste below\n3. Select a model preset`,
     tags: [ModelProviderTags.RequiresApiKey, ModelProviderTags.OpenSource],
     params: {
@@ -846,7 +886,7 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
     description:
       "Try out Google's state-of-the-art Gemini model from their API.",
     longDescription: `To get started with Google Gemini API, obtain your API key from [here](https://ai.google.dev/tutorials/workspace_auth_quickstart) and paste it below.`,
-    icon: "gemini.png",
+    icon: "gemini.svg",
     tags: [ModelProviderTags.RequiresApiKey],
     collectInputFor: [
       {
@@ -870,7 +910,7 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
   xAI: {
     title: "xAI",
     provider: "xAI",
-    icon: "xAI.png",
+    icon: "xAI.mono.svg",
     description:
       "xAI is a company working on building artificial intelligence to accelerate human scientific discovery",
     longDescription:
@@ -939,7 +979,7 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
       "One of the fastest ways to get started with local models on Mac or Windows",
     longDescription:
       "LMStudio provides a professional and well-designed GUI for exploring, configuring, and serving LLMs. It is available on both Mac and Windows. To get started:\n1. Download from [lmstudio.ai](https://lmstudio.ai/) and open the application\n2. Search for and download the desired model from the home screen of LMStudio.\n3. In the left-bar, click the '<->' icon to open the Local Inference Server and press 'Start Server'.\n4. Once your model is loaded and the server has started, you can begin using Aivenue.",
-    icon: "lmstudio.png",
+    icon: "lmstudio.mono.svg",
     tags: [ModelProviderTags.Local, ModelProviderTags.OpenSource],
     params: {
       apiBase: "http://localhost:1234/v1/",
@@ -989,7 +1029,7 @@ Select the \`GPT-4o\` model below to complete your provider configuration, but n
       },
       ...completionParamsInputsConfigs,
     ],
-    icon: "replicate.png",
+    icon: "replicate.mono.svg",
     tags: [ModelProviderTags.RequiresApiKey, ModelProviderTags.OpenSource],
     packages: [
       models.llama3Chat,
@@ -1106,7 +1146,7 @@ After it's up and running, you can start using Aivenue.`,
       },
       ...completionParamsInputsConfigs,
     ],
-    icon: "openai.png",
+    icon: "openai.mono.svg",
     tags: [ModelProviderTags.Local, ModelProviderTags.OpenSource],
     packages: [
       {
@@ -1188,7 +1228,7 @@ To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepo
     provider: "sambanova",
     refPage: "sambanova",
     description: "Use SambaNova Cloud for fast inference performance",
-    icon: "sambanova.png",
+    icon: "sambanova.svg",
     longDescription: `The SambaNova Cloud is a cloud platform for running large open source AI models with the world record performance and zero data retention. You can sign up [here](http://cloud.sambanova.ai?utm_source=continue&utm_medium=external&utm_campaign=cloud_signup)`,
     tags: [ModelProviderTags.RequiresApiKey, ModelProviderTags.OpenSource],
     params: {
@@ -1221,7 +1261,7 @@ To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepo
   cerebras: {
     title: "Cerebras",
     provider: "cerebras",
-    icon: "cerebras.png",
+    icon: "cerebras.svg",
     description:
       "Cerebras Inference is a custom silicon for fast inference of LLM models.",
     longDescription: "Get your API key [here](https://cloud.cerebras.ai/).",
@@ -1254,7 +1294,7 @@ To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepo
     description: "Use supported Vertex AI models",
     longDescription:
       "Use the supported Vertex AI models - see [here](https://cloud.google.com/docs/authentication/provide-credentials-adc) to authenticate",
-    icon: "vertexai.png",
+    icon: "vertexai.svg",
     packages: [models.mistralLarge],
     collectInputFor: [
       {
@@ -1367,7 +1407,7 @@ To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepo
       },
       ...completionParamsInputsConfigs,
     ],
-    icon: "nebius.png",
+    icon: "nebius.mono.svg",
     tags: [ModelProviderTags.RequiresApiKey, ModelProviderTags.OpenSource],
     packages: [
       models.deepseekR1Chat,
@@ -1394,7 +1434,7 @@ To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepo
   siliconflow: {
     title: "SiliconFlow",
     provider: "siliconflow",
-    icon: "siliconflow.png",
+    icon: "siliconflow.svg",
     description: "SiliconFlow provides cheap open-source models.",
     longDescription:
       "To get started with SiliconFlow, obtain an API key from their website [here](https://cloud.siliconflow.cn/account/ak).",
@@ -1439,7 +1479,7 @@ To get started, [register](https://dataplatform.cloud.ibm.com/registration/stepo
   venice: {
     title: "Venice",
     provider: "venice",
-    icon: "venice.png",
+    icon: "venice.svg",
     description: "Venice.",
     tags: [ModelProviderTags.RequiresApiKey, ModelProviderTags.OpenSource],
     collectInputFor: [
@@ -1532,7 +1572,7 @@ Fund your wallet with USDC on Solana or Base. ClawRouter uses x402 micropayments
       "Nous Research provides Hermes models via an OpenAI-compatible API with advanced reasoning capabilities.",
     longDescription:
       "Nous Research offers Hermes models including Hermes 3 and Hermes 4 with strong instruction following and reasoning. Get an API key at [portal.nousresearch.com](https://portal.nousresearch.com).",
-    icon: "nous.png",
+    icon: "nous.mono.svg",
     tags: [ModelProviderTags.RequiresApiKey, ModelProviderTags.OpenSource],
     params: {
       apiBase: "https://inference-api.nousresearch.com/v1",

@@ -62,3 +62,16 @@ export class Antigravity extends ExternalAgent {
 export class MistralVibe extends ExternalAgent {
   static providerName = "mistral-vibe";
 }
+
+export class OpenCode extends ExternalAgent {
+  static providerName = "opencode";
+}
+
+export class Pi extends ExternalAgent {
+  static providerName = "pi";
+}
+
+// Uses its own sign-in, or a Meta API key set as the model's apiKey
+export class MuseCode extends ExternalAgent {
+  static providerName = "muse-code";
+}

@@ -15,6 +15,9 @@ Install the agent and sign in once in a terminal:
 | [Grok Build](https://docs.x.ai/build/overview) | `grok-build` | Run `grok` and sign in |
 | [Antigravity](https://antigravity.google/docs/cli) | `antigravity` | Run `agy` and sign in with Google |
 | [Mistral Vibe](https://docs.mistral.ai/mistral-vibe/terminal/quickstart) | `mistral-vibe` | Run `vibe` and sign in with your Mistral account, or use an API key |
+| [OpenCode](https://opencode.ai/docs/) | `opencode` | Run `opencode auth login` and connect a provider |
+| [Pi](https://pi.dev) | `pi` | Run `pi auth login <provider>` for the provider you use |
+| [Muse Code](https://dev.meta.ai/docs/muse-code) | `muse-code` | Run `muse` and sign in with your Meta account, or use an API key |
 
 The agent's command (`claude`, `codex`, `grok`, `agy` or `vibe`) must be on your `PATH`.
 
@@ -51,6 +54,29 @@ Without `apiKey`, Vibe uses its own sign-in. To chat with Mistral's models direc
 
 Vibe sends usage telemetry by default; set `enable_telemetry = false` in `~/.vibe/config.toml` to turn it off.
 
+### Muse Code with an API key
+
+Muse Code works the same way with a Meta API key, passed as `META_API_KEY`:
+
+```yaml title="config.yaml"
+models:
+  - name: Muse Code
+    provider: muse-code
+    model: muse-spark-1.2
+    apiKey: ${{ secrets.META_API_KEY }}
+```
+
+### OpenCode and Pi models
+
+OpenCode and Pi reach whichever providers you've connected them to. `model: default` uses their default; to pick one, give its `provider/model` id:
+
+```yaml title="config.yaml"
+models:
+  - name: OpenCode
+    provider: opencode
+    model: anthropic/claude-sonnet-4-5
+```
+
 ## Approval
 
 The agent runs without a terminal, so it can't ask before it acts. Set what it may do with `env.approval`:
@@ -69,6 +95,12 @@ models:
 | `read-only` | Reads files and answers | Read-only sandbox | Reads files and answers | File writes and commands denied | `--approval-policy ask` |
 | `edit` (default) | Edits files in the workspace | Workspace-write sandbox | Reads files and answers | Edits files, no commands | `--approval-policy accept-edits` |
 | `full` | Everything, no approval | No sandbox, no approval | `--always-approve` | `--dangerously-skip-permissions` | `--approval-policy auto-approve` |
+
+| Value | OpenCode | Pi | Muse Code |
+|---|---|---|---|
+| `read-only` | The `plan` agent | Read and search tools only | File writes and shell off |
+| `edit` (default) | The `build` agent, with OpenCode's own permission rules | Read, search and edit tools, no shell | Approval prompts off, sandbox on |
+| `full` | `--auto` | All tools | `--yolo`: no approval, no sandbox |
 
 Grok Build rejects edits and commands it can't get approval for, so it needs `full` to change files.
 

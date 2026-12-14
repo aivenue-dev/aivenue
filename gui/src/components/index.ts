@@ -2,7 +2,8 @@ import styled from "styled-components";
 import { varWithFallback } from "../styles/theme";
 
 export const defaultBorderRadius = "0.5rem";
-export const lightGray = "#999998";
+// Secondary text, tinted by the theme rather than a fixed gray
+export const lightGray = varWithFallback("description-muted");
 export const greenButtonColor = "#189e72";
 
 export const vscInputBackground = varWithFallback("input-background");
@@ -98,7 +99,9 @@ export const ButtonSubtext = styled.span`
 
 export const CustomScrollbarDiv = styled.div`
   scrollbar-base-color: transparent;
-  scrollbar-width: thin;
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+  }
   background-color: ${vscBackground};
 
   & * {
@@ -178,11 +181,10 @@ export const StyledActionButton = styled.div`
   transition: background-color 200ms;
   border-radius: ${defaultBorderRadius};
   padding: 2px 12px;
-  background-color: ${lightGray}33;
-  background-opacity: 0.1;
+  background-color: color-mix(in srgb, ${lightGray} 20%, transparent);
 
   &:hover {
-    background-color: ${lightGray}55;
+    background-color: color-mix(in srgb, ${lightGray} 33%, transparent);
   }
 `;
 

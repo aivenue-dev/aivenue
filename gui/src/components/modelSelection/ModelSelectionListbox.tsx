@@ -4,6 +4,7 @@ import {
   CubeIcon,
   MagnifyingGlassIcon,
 } from "@heroicons/react/24/outline";
+import { ProviderIcon } from "../ProviderIcon";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import {
   Listbox,
@@ -59,15 +60,7 @@ function OptionIcon({ option }: { option: DisplayInfo }) {
   if (option.title === "Autodetect") {
     return <CubeIcon className="mr-2 h-4 w-4" />;
   }
-  if (!window.vscMediaUrl || !option.icon) {
-    return <span className="mr-2 h-4 w-4" />;
-  }
-  return (
-    <img
-      src={`${window.vscMediaUrl}/logos/${option.icon}`}
-      className="mr-2 h-4 w-4 object-contain object-center"
-    />
-  );
+  return <ProviderIcon icon={option.icon} className="mr-2 h-4 w-4" />;
 }
 
 function ModelSelectionListbox({
@@ -154,7 +147,7 @@ function ModelSelectionListbox({
               ) : (
                 filteredGroups.map((group) => (
                   <div key={group.label} className="py-1">
-                    <div className="text-description-muted px-3 py-1 text-[10px] font-semibold uppercase tracking-wider">
+                    <div className="text-description px-3 pb-1 pt-2 text-xs font-medium">
                       {group.label}
                     </div>
                     {group.options.map((option) => (

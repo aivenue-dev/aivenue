@@ -290,6 +290,129 @@ describe("agent output parsers", () => {
     ).toBe("Get-Content a.txt");
     expect(unwrapShellCommand("git status")).toBe("git status");
   });
+
+  test("OpenCode: session, separated text parts, reasoning, tools, errors", () => {
+    const events = parseAll(EXTERNAL_AGENTS.opencode, [
+      { type: "step_start", sessionID: "ses_1", part: { type: "step-start" } },
+      { type: "reasoning", sessionID: "ses_1", part: { text: "Thinking" } },
+      {
+        type: "tool_use",
+        sessionID: "ses_1",
+        part: {
+          tool: "glob",
+          state: { status: "completed", input: { pattern: "*" } },
+        },
+      },
+      { type: "text", sessionID: "ses_1", part: { text: "pong" } },
+      { type: "text", sessionID: "ses_1", part: { text: "done" } },
+      {
+        type: "error",
+        error: { name: "APIError", data: { message: "bad key" } },
+      },
+    ]);
+    expect(events).toEqual<AgentEvent[]>([
+      { type: "session", id: "ses_1" },
+      { type: "reasoning", text: "Thinking" },
+      { type: "tool", summary: "glob *" },
+      { type: "text", text: "pong" },
+      { type: "text", text: "\n\ndone" },
+      { type: "error", message: "bad key" },
+    ]);
+  });
+
+  test("Pi: session header, deltas, tool calls, errors, settled end", () => {
+    const events = parseAll(EXTERNAL_AGENTS.pi, [
+      { type: "session", version: 3, id: "p1", cwd: "/w" },
+      {
+        type: "message_update",
+        assistantMessageEvent: { type: "thinking_delta", delta: "Hmm" },
+      },
+      {
+        type: "message_update",
+        assistantMessageEvent: { type: "text_delta", delta: "Hello " },
+      },
+      {
+        type: "tool_execution_start",
+        toolName: "bash",
+        args: { command: "ls -la" },
+      },
+      { type: "auto_retry_end", success: false, finalError: "overloaded" },
+      { type: "agent_end", willRetry: false },
+      { type: "agent_settled", aborted: false },
+    ]);
+    expect(events).toEqual<AgentEvent[]>([
+      { type: "session", id: "p1" },
+      { type: "reasoning", text: "Hmm" },
+      { type: "text", text: "Hello " },
+      { type: "tool", summary: "bash ls -la" },
+      { type: "error", message: "overloaded" },
+      { type: "end" },
+    ]);
+  });
+
+  test("Muse Code: session stream, output deltas, terminal record", () => {
+    const record = (payload_type: string, payload: object) => ({
+      schema_version: 1,
+      stream: { kind: "session", id: "m1" },
+      payload_type,
+      payload,
+    });
+    const ok = parseAll(EXTERNAL_AGENTS["muse-code"], [
+      record("run.lifecycle.started", {}),
+      record("run.output.delta", { text: "echo: say pong" }),
+      {
+        stream: { kind: "exec.usage", id: "m1" },
+        payload_type: "run.usage",
+        payload: {},
+      },
+      record("run.terminal.completed", { terminal: "completed", reason: null }),
+    ]);
+    expect(ok).toEqual<AgentEvent[]>([
+      { type: "session", id: "m1" },
+      { type: "text", text: "echo: say pong" },
+      { type: "end" },
+    ]);
+
+    const failed = parseAll(EXTERNAL_AGENTS["muse-code"], [
+      record("run.terminal.failed", {
+        terminal: "failed",
+        reason: "authRequired",
+      }),
+    ]);
+    expect(failed).toEqual<AgentEvent[]>([
+      { type: "session", id: "m1" },
+      { type: "error", message: "authRequired" },
+      { type: "end" },
+    ]);
+  });
+
+  test("Muse Code reads the prompt from a file the runner writes", async () => {
+    const agent: ExternalAgentDefinition = {
+      ...fakeAgent(""),
+      promptFile: true,
+      args: ({ promptFile }) => [
+        "-e",
+        `console.log(JSON.stringify({ events: [{ type: "text", text: require("fs").readFileSync(process.argv[1], "utf8") }] }))`,
+        promptFile ?? "",
+      ],
+      stdin: () => "",
+    };
+    const events: AgentEvent[] = [];
+    for await (const event of runExternalAgent(
+      agent,
+      {
+        prompt: "line one\nline two",
+        cwd: process.cwd(),
+        approval: "edit",
+      },
+      new AbortController().signal,
+    )) {
+      events.push(event);
+    }
+    expect(events).toEqual<AgentEvent[]>([
+      { type: "text", text: "line one\nline two" },
+    ]);
+  });
 });
 
 /**

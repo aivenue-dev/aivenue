@@ -10,8 +10,8 @@ import ModelSelectionListbox, {
   OptionGroup,
 } from "../components/modelSelection/ModelSelectionListbox";
 import { ModelProviderTags } from "../components/modelSelection/utils";
-import { useAuth } from "../context/Auth";
 import { IdeMessengerContext } from "../context/IdeMessenger";
+import { useAddChatModel } from "../hooks/useAddChatModel";
 import { completionParamsInputs } from "../pages/AddNewModel/configs/completionParamsInputs";
 import {
   fetchProviderModels,
@@ -45,12 +45,12 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
   const [selectedProvider, setSelectedProvider] = useState<ProviderInfo>(
     providers["openai"]!,
   );
-  const { selectedProfile } = useAuth();
   const [selectedModel, setSelectedModel] = useState(
     selectedProvider.packages[0],
   );
   const formMethods = useForm();
   const ideMessenger = useContext(IdeMessengerContext);
+  const addChatModel = useAddChatModel();
 
   const [fetchedModelsList, setFetchedModelsList] = useState<ModelPackage[]>(
     [],
@@ -187,19 +187,7 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
       ...(hasValidApiKey ? { apiKey } : {}),
     };
 
-    ideMessenger.post("config/addModel", { model });
-
-    ideMessenger.post("config/openProfile", {
-      profileId: "local",
-    });
-
-    if (selectedProfile) {
-      ideMessenger.post("config/updateSelectedModel", {
-        profileId: selectedProfile.id,
-        role: "chat",
-        title: model.title,
-      });
-    }
+    addChatModel(model);
 
     formMethods.setValue("apiKey", "");
     onDone();
@@ -248,18 +236,15 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
                 groups={providerGroups}
                 searchPlaceholder="Search providers..."
               />
-              <span className="text-description-muted mt-1 block text-xs">
-                Don't see your provider?{" "}
-                <a
-                  className="cursor-pointer text-inherit underline hover:text-inherit"
-                  onClick={() =>
-                    ideMessenger.post("openUrl", MODEL_PROVIDERS_URL)
-                  }
-                >
-                  Click here
-                </a>{" "}
-                to view the full list
-              </span>
+              <button
+                type="button"
+                className="text-description-muted hover:text-link mt-1 block cursor-pointer border-none bg-transparent p-0 text-left text-xs underline underline-offset-2"
+                onClick={() =>
+                  ideMessenger.post("openUrl", MODEL_PROVIDERS_URL)
+                }
+              >
+                All providers and how to configure them
+              </button>
             </div>
 
             {selectedProvider.downloadUrl && (
@@ -370,22 +355,20 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
                   )}
                   <span className="text-description-muted mt-1 block text-xs">
                     {selectedProvider.apiKeyNote ?? (
-                      <>
-                        <a
-                          className="cursor-pointer text-inherit underline hover:text-inherit hover:brightness-125"
-                          onClick={() => {
-                            if (selectedProviderApiKeyUrl) {
-                              ideMessenger.post(
-                                "openUrl",
-                                selectedProviderApiKeyUrl,
-                              );
-                            }
-                          }}
-                        >
-                          Click here
-                        </a>{" "}
-                        to create a {selectedProvider.title} API key
-                      </>
+                      <button
+                        type="button"
+                        className="hover:text-link cursor-pointer border-none bg-transparent p-0 text-left text-xs text-inherit underline underline-offset-2"
+                        onClick={() => {
+                          if (selectedProviderApiKeyUrl) {
+                            ideMessenger.post(
+                              "openUrl",
+                              selectedProviderApiKeyUrl,
+                            );
+                          }
+                        }}
+                      >
+                        Get your {selectedProvider.title} API key
+                      </button>
                     )}
                   </span>
                 </>

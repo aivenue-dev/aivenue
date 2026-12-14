@@ -76,6 +76,7 @@ export const WEBVIEW_TO_CORE_PASS_THROUGH: (keyof ToCoreFromWebviewProtocol)[] =
     "docs/getIndexedPages",
     //
     "onboarding/complete",
+    "externalAgents/installed",
     "addAutocompleteModel",
     "didChangeSelectedProfile",
     "tools/call",

@@ -1,4 +1,5 @@
 import { BookOpenIcon } from "@heroicons/react/24/outline";
+import { ProviderIcon } from "../ProviderIcon";
 import React, { useEffect, useState } from "react";
 import styled from "styled-components";
 import {
@@ -131,18 +132,8 @@ function ModelCard(props: ModelCardProps) {
             alignItems: "center",
           }}
         >
-          {window.vscMediaUrl && props.icon && (
-            <img
-              src={`${window.vscMediaUrl}/logos/${props.icon}`}
-              width="24px"
-              height="24px"
-              style={{
-                borderRadius: "2px",
-                padding: "4px",
-                marginRight: "10px",
-                objectFit: "contain",
-              }}
-            />
+          {props.icon && (
+            <ProviderIcon icon={props.icon} className="mr-2.5 h-4 w-4 p-1" />
           )}
           <h3>{props.title}</h3>
         </div>
@@ -235,11 +226,8 @@ function ModelCard(props: ModelCardProps) {
                         setSelectedProvider(option);
                       }}
                     >
-                      {window.vscMediaUrl && info.icon && (
-                        <img
-                          src={`${window.vscMediaUrl}/logos/${info.icon}`}
-                          height="24px"
-                        />
+                      {info.icon && (
+                        <ProviderIcon icon={info.icon} className="h-6 w-6" />
                       )}
                     </HeaderButtonWithToolTip>
                   );

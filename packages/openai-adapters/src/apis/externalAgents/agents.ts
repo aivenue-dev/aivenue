@@ -517,6 +517,238 @@ const mistralVibe: ExternalAgentDefinition = {
   createParser: createVibeParser,
 };
 
+const OPENCODE_APPROVAL_ARGS: Record<ExternalAgentApproval, string[]> = {
+  // The plan agent can't edit files or run changing commands
+  "read-only": ["--agent", "plan"],
+  // The build agent, with OpenCode's own permission rules
+  edit: [],
+  full: ["--auto"],
+};
+
+/**
+ * OpenCode's JSON events each carry a complete part: text, reasoning, or a
+ * finished tool call
+ */
+function createOpenCodeParser() {
+  let sessionId: string | undefined;
+  let wroteText = false;
+  return (line: any): AgentEvent[] => {
+    const events: AgentEvent[] = [];
+    if (typeof line.sessionID === "string" && line.sessionID !== sessionId) {
+      sessionId = line.sessionID;
+      events.push({ type: "session", id: line.sessionID });
+    }
+    const part = line.part ?? {};
+    switch (line.type) {
+      case "text":
+        if (typeof part.text === "string" && part.text) {
+          events.push({
+            type: "text",
+            text: `${wroteText ? "\n\n" : ""}${part.text}`,
+          });
+          wroteText = true;
+        }
+        break;
+      case "reasoning":
+        if (typeof part.text === "string" && part.text) {
+          events.push({ type: "reasoning", text: part.text });
+        }
+        break;
+      case "tool_use": {
+        const summary = summarizeToolCall(
+          part.tool ?? "Tool",
+          part.state?.input,
+        );
+        events.push({
+          type: "tool",
+          summary:
+            part.state?.status === "error" ? `${summary} (failed)` : summary,
+        });
+        break;
+      }
+      case "error": {
+        const error = line.error ?? line;
+        const message =
+          error?.data?.message ?? error?.message ?? error?.name ?? "run failed";
+        events.push({ type: "error", message: String(message) });
+        break;
+      }
+    }
+    return events;
+  };
+}
+
+const openCode: ExternalAgentDefinition = {
+  displayName: "OpenCode",
+  command: "opencode",
+  installUrl: "https://opencode.ai/docs/",
+  // The prompt is read from stdin
+  args: ({ cwd, approval, model, sessionId }) => [
+    "run",
+    "--format",
+    "json",
+    "--thinking",
+    "--dir",
+    cwd,
+    ...OPENCODE_APPROVAL_ARGS[approval],
+    // provider/model, e.g. anthropic/claude-sonnet-4-5
+    ...(model ? ["--model", model] : []),
+    ...(sessionId ? ["--session", sessionId] : []),
+  ],
+  stdin: ({ prompt }) => prompt,
+  createParser: createOpenCodeParser,
+};
+
+// Pi asks for no approvals; what it may do is set by the tools it gets
+const PI_TOOLS: Record<ExternalAgentApproval, string[]> = {
+  "read-only": ["--tools", "read,grep,find,ls"],
+  edit: ["--tools", "read,grep,find,ls,edit,write"],
+  full: [],
+};
+
+/** Pi's JSON mode: a session header, then agent, message and tool events */
+function createPiParser() {
+  return (line: any): AgentEvent[] => {
+    switch (line.type) {
+      case "session":
+        return typeof line.id === "string"
+          ? [{ type: "session", id: line.id }]
+          : [];
+      case "message_update": {
+        const event = line.assistantMessageEvent ?? {};
+        if (event.type === "text_delta" && typeof event.delta === "string") {
+          return [{ type: "text", text: event.delta }];
+        }
+        if (
+          event.type === "thinking_delta" &&
+          typeof event.delta === "string"
+        ) {
+          return [{ type: "reasoning", text: event.delta }];
+        }
+        if (event.type === "error") {
+          const error = event.error;
+          const message =
+            (typeof error === "string" ? error : error?.errorMessage) ??
+            event.reason ??
+            "run failed";
+          return [{ type: "error", message: String(message) }];
+        }
+        return [];
+      }
+      case "tool_execution_start":
+        return [
+          {
+            type: "tool",
+            summary: summarizeToolCall(line.toolName ?? "Tool", line.args),
+          },
+        ];
+      case "auto_retry_end":
+        return line.success === false && line.finalError
+          ? [{ type: "error", message: String(line.finalError) }]
+          : [];
+      // Nothing more runs after this, retries and queued work included
+      case "agent_settled":
+        return [{ type: "end" }];
+      default:
+        return [];
+    }
+  };
+}
+
+const pi: ExternalAgentDefinition = {
+  displayName: "Pi",
+  command: "pi",
+  installUrl: "https://pi.dev",
+  // The prompt is read from stdin
+  args: ({ approval, model, sessionId }) => [
+    "--mode",
+    "json",
+    ...PI_TOOLS[approval],
+    // provider/id, e.g. anthropic/claude-sonnet-4-5
+    ...(model ? ["--model", model] : []),
+    ...(sessionId ? ["--session-id", sessionId] : []),
+  ],
+  stdin: ({ prompt }) => prompt,
+  createParser: createPiParser,
+};
+
+// Headless runs can't answer approval prompts, so each level turns them off
+// and limits the tools instead; the sandbox stays on except for full
+const MUSE_APPROVAL_ARGS: Record<ExternalAgentApproval, string[]> = {
+  "read-only": ["--disable-approval", "--disable-write", "--disable-shell"],
+  edit: ["--disable-approval"],
+  full: ["--yolo"],
+};
+
+/** Muse Code's exec stream: session records wrapping typed payloads */
+function createMuseParser() {
+  let sessionId: string | undefined;
+  return (line: any): AgentEvent[] => {
+    const events: AgentEvent[] = [];
+    if (
+      line.stream?.kind === "session" &&
+      typeof line.stream.id === "string" &&
+      line.stream.id !== sessionId
+    ) {
+      sessionId = line.stream.id;
+      events.push({ type: "session", id: line.stream.id });
+    }
+    const type: string = line.payload_type ?? "";
+    const payload = line.payload ?? {};
+    if (type === "run.output.delta") {
+      if (typeof payload.text === "string" && payload.text) {
+        events.push({ type: "text", text: payload.text });
+      }
+    } else if (type.startsWith("run.terminal.")) {
+      if (payload.terminal !== "completed") {
+        events.push({
+          type: "error",
+          message: String(
+            payload.reason?.message ??
+              payload.reason ??
+              `run ended: ${payload.terminal ?? type}`,
+          ),
+        });
+      }
+      events.push({ type: "end" });
+    } else if (type.startsWith("tool.") && type.endsWith(".started")) {
+      const name = payload.tool_name ?? payload.name ?? payload.tool;
+      if (typeof name === "string") {
+        events.push({
+          type: "tool",
+          summary: summarizeToolCall(
+            name,
+            payload.arguments ?? payload.input ?? payload.args,
+          ),
+        });
+      }
+    }
+    return events;
+  };
+}
+
+const museCode: ExternalAgentDefinition = {
+  displayName: "Muse Code",
+  command: "muse",
+  installUrl: "https://dev.meta.ai/docs/muse-code",
+  apiKeyEnv: "META_API_KEY",
+  promptFile: true,
+  args: ({ cwd, approval, model, sessionId, webSearch, promptFile }) => [
+    "exec",
+    "--json",
+    "--workspace",
+    cwd,
+    ...MUSE_APPROVAL_ARGS[approval],
+    ...(webSearch === "off" ? ["--disable-web-tools"] : []),
+    ...(model ? ["--model", model] : []),
+    ...(sessionId ? ["--session-id", sessionId] : []),
+    "--prompt-file",
+    promptFile ?? "",
+  ],
+  stdin: () => "",
+  createParser: createMuseParser,
+};
+
 export const EXTERNAL_AGENTS: Record<
   ExternalAgentProvider,
   ExternalAgentDefinition
@@ -526,6 +758,9 @@ export const EXTERNAL_AGENTS: Record<
   "grok-build": grokBuild,
   antigravity,
   "mistral-vibe": mistralVibe,
+  opencode: openCode,
+  pi,
+  "muse-code": museCode,
 };
 
 export type { AgentRunOptions };

@@ -7,7 +7,7 @@ import {
 } from "core/config/onboarding";
 import { OnboardingModes } from "core/protocol/core";
 import { useContext, useEffect, useState } from "react";
-import { Button } from "../..";
+import { Button } from "../../ui";
 import { useAuth } from "../../../context/Auth";
 import { IdeMessengerContext } from "../../../context/IdeMessenger";
 import { useAppDispatch } from "../../../redux/hooks";
@@ -152,58 +152,54 @@ export function OnboardingLocalTab({ isDialog }: OnboardingLocalTabProps) {
   };
 
   return (
-    <div className="flex h-full w-full items-center justify-center">
-      <div className="w-full max-w-md">
-        <div className="mt-3 flex flex-col gap-1 px-2">
-          <div className="flex flex-col">
-            <p className="text-foreground mb-1 text-sm font-semibold leading-tight">
-              Install Ollama
-            </p>
-            <OllamaStatus isOllamaConnected={isOllamaConnected} />
-          </div>
+    <div className="flex flex-col gap-1 pt-2">
+      <div className="flex flex-col">
+        <p className="text-foreground m-0 mb-1 text-sm font-medium">
+          Install Ollama
+        </p>
+        <OllamaStatus isOllamaConnected={isOllamaConnected} />
+      </div>
 
-          <OllamaModelDownload
-            title="Download Chat model"
-            modelName={LOCAL_ONBOARDING_CHAT_MODEL}
-            hasDownloaded={hasDownloadedChatModel}
-          />
+      <OllamaModelDownload
+        title="Download Chat model"
+        modelName={LOCAL_ONBOARDING_CHAT_MODEL}
+        hasDownloaded={hasDownloadedChatModel}
+      />
 
-          <OllamaModelDownload
-            title="Download Autocomplete model"
-            modelName={LOCAL_ONBOARDING_FIM_MODEL}
-            hasDownloaded={hasDownloadedAutocompleteModel}
-          />
+      <OllamaModelDownload
+        title="Download Autocomplete model"
+        modelName={LOCAL_ONBOARDING_FIM_MODEL}
+        hasDownloaded={hasDownloadedAutocompleteModel}
+      />
 
-          <OllamaModelDownload
-            title="Download Embeddings model"
-            modelName={LOCAL_ONBOARDING_EMBEDDINGS_MODEL}
-            hasDownloaded={hasDownloadedEmbeddingsModel}
-          />
+      <OllamaModelDownload
+        title="Download Embeddings model"
+        modelName={LOCAL_ONBOARDING_EMBEDDINGS_MODEL}
+        hasDownloaded={hasDownloadedEmbeddingsModel}
+      />
 
-          <div className="mt-4 w-full">
-            <Button
-              onClick={onClickSubmitOnboarding}
-              className="w-full cursor-pointer hover:opacity-90"
-              disabled={!allDownloaded}
-            >
-              Connect
-            </Button>
-            <div className="mt-2 flex w-full flex-col items-center gap-1 text-center">
-              <span
-                className="text-description-muted cursor-pointer underline"
-                onClick={onClickOtherServer}
-              >
-                Use vLLM, LM Studio, llama.cpp or another server
-              </span>
-              <span
-                className="text-description-muted cursor-pointer underline"
-                onClick={onClickSkip}
-              >
-                Skip and configure manually
-              </span>
-            </div>
-          </div>
-        </div>
+      <Button
+        onClick={onClickSubmitOnboarding}
+        className="mb-0 mt-3 w-full py-1.5 text-xs"
+        disabled={!allDownloaded}
+      >
+        Connect Ollama
+      </Button>
+      <div className="mt-2 flex w-full flex-col items-center gap-1.5 text-center text-xs">
+        <button
+          type="button"
+          className="text-description hover:text-foreground cursor-pointer border-none bg-transparent p-0 underline underline-offset-2"
+          onClick={onClickOtherServer}
+        >
+          Use vLLM, LM Studio, llama.cpp or another server
+        </button>
+        <button
+          type="button"
+          className="text-description hover:text-foreground cursor-pointer border-none bg-transparent p-0 underline underline-offset-2"
+          onClick={onClickSkip}
+        >
+          Skip and configure manually
+        </button>
       </div>
     </div>
   );

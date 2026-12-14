@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T00:00:00Z",
+  "title": "Design System: Aivenue",
+  "extensions": {
+    "colorMeta": {
+      "ruby": { "role": "primary", "displayName": "Ruby", "canonical": "#A90E38", "tonalRamp": ["#2E0410", "#4D061A", "#6E0925", "#A90E38", "#D4234F", "#EE6A86", "#F6A9B9", "#FBDDE4"] },
+      "ruby-deep": { "role": "primary", "displayName": "Ruby Deep", "canonical": "#8E0B2F" },
+      "neon-crimson": { "role": "primary", "displayName": "Neon Crimson", "canonical": "#FF536F", "tonalRamp": ["#3A0612", "#650D20", "#9A1532", "#D8264C", "#FF536F", "#FF8A9D", "#FFBAC5", "#FFE5EA"] },
+      "electric-rose": { "role": "primary", "displayName": "Electric Rose", "canonical": "#FF7188" },
+      "midnight": { "role": "neutral", "displayName": "Midnight", "canonical": "#190E17", "tonalRamp": ["#120A11", "#190E17", "#21111A", "#29151E", "#3A1F2B", "#48283A", "#A3909A", "#F7EDF1"] },
+      "dark-ink": { "role": "neutral", "displayName": "Dark Ink", "canonical": "#29151E" },
+      "soft-white": { "role": "neutral", "displayName": "Soft White", "canonical": "#F7EDF1" },
+      "plum-raised": { "role": "neutral", "displayName": "Raised Plum", "canonical": "#3A1F2B" },
+      "plum-raised-hover": { "role": "neutral", "displayName": "Raised Plum Hover", "canonical": "#48283A" },
+      "code-well": { "role": "neutral", "displayName": "Code Well", "canonical": "#120A11" },
+      "odd-row": { "role": "neutral", "displayName": "Odd Row", "canonical": "#21111A" },
+      "mauve-text": { "role": "neutral", "displayName": "Mauve Text", "canonical": "#C9B8C0" },
+      "mauve-muted": { "role": "neutral", "displayName": "Mauve Muted", "canonical": "#A3909A" },
+      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "rgba(247, 237, 241, 0.09)" },
+      "hairline-control": { "role": "neutral", "displayName": "Hairline Control", "canonical": "rgba(247, 237, 241, 0.12)" },
+      "row-hover": { "role": "neutral", "displayName": "Row Hover", "canonical": "rgba(247, 237, 241, 0.06)" },
+      "row-active-dark": { "role": "primary", "displayName": "Row Active (dark)", "canonical": "rgba(255, 83, 111, 0.16)" },
+      "row-active-light": { "role": "primary", "displayName": "Row Active (light)", "canonical": "rgba(169, 14, 56, 0.1)" }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "Empty-chat sentence and settings section titles; one weight step above body." },
+      "body": { "displayName": "Body", "purpose": "Messages and composer; 14px VS Code, 15px JetBrains, user-adjustable." },
+      "label": { "displayName": "Label", "purpose": "List rows, starters, settings rail, toggle labels." },
+      "caption": { "displayName": "Caption", "purpose": "Small buttons and toolbar meta." }
+    },
+    "shadows": [
+      { "name": "composer-rest", "value": "0 1px 2px rgba(0,0,0,0.12)", "purpose": "Seats the composer on the ground." },
+      { "name": "composer-focus", "value": "0 0 0 3px color-mix(in srgb, var(--aiv-border-focus) 18%, transparent), 0 1px 2px rgba(0,0,0,0.12)", "purpose": "The composer's one lit state." },
+      { "name": "live-pulse", "value": "0 0 0 0 → 0 0 0 7px transparent (accent at 45%)", "purpose": "Streaming live dot ring." }
+    ],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Composer focus edge (180ms) and live-dot pulse (1.4s loop)." },
+      { "name": "state-fast", "value": "150ms", "purpose": "Row, chip and send-button color changes." },
+      { "name": "state", "value": "200ms", "purpose": "Buttons and switch track/knob." }
+    ],
+    "breakpoints": [
+      { "name": "2xs", "value": "170px" },
+      { "name": "xs", "value": "250px" },
+      { "name": "sm", "value": "330px" },
+      { "name": "int", "value": "380px" },
+      { "name": "md", "value": "460px" },
+      { "name": "lg", "value": "590px" },
+      { "name": "xl", "value": "720px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Accent fill for the one committing action in a view.",
+      "html": "<button class=\"ds-btn-primary\">Connect</button>",
+      "css": ".ds-btn-primary { background: var(--aiv-primary-background, #FF536F); color: var(--aiv-primary-foreground, #190E17); border: none; border-radius: 6px; padding: 4px 8px; font: inherit; font-size: 14px; cursor: pointer; transition: all 200ms; } .ds-btn-primary:hover { background: var(--aiv-primary-hover, #FF7188); } .ds-btn-primary:focus-visible { outline: 1.5px solid var(--aiv-border-focus, #FF536F); outline-offset: 1px; } .ds-btn-primary:disabled { background: #29151E; color: #C9B8C0; opacity: 0.5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Raised plum fill for non-committing actions.",
+      "html": "<button class=\"ds-btn-secondary\">Configure</button>",
+      "css": ".ds-btn-secondary { background: var(--aiv-secondary-background, #3A1F2B); color: var(--aiv-secondary-foreground, #F7EDF1); border: none; border-radius: 6px; padding: 4px 8px; font: inherit; font-size: 14px; cursor: pointer; transition: all 200ms; } .ds-btn-secondary:hover { background: var(--aiv-secondary-hover, #48283A); } .ds-btn-secondary:focus-visible { outline: 1.5px solid var(--aiv-border-focus, #FF536F); outline-offset: 1px; }"
+    },
+    {
+      "name": "Composer",
+      "kind": "input",
+      "refersTo": "composer",
+      "description": "Docked input: text on top, mode/model chips left, round send right; accent edge only on focus, send lit only with input.",
+      "html": "<div class=\"ds-composer\" tabindex=\"0\"><div class=\"ds-composer-text\">Ask anything, '@' to add context</div><div class=\"ds-composer-row\"><span class=\"ds-chip\">Agent</span><span class=\"ds-chip ds-chip-bare\">Claude Sonnet</span><button class=\"ds-send\" aria-label=\"Send\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M4.5 10.5 12 3m0 0 7.5 7.5M12 3v18\"/></svg></button></div></div>",
+      "css": ".ds-composer { background: var(--aiv-input-background, #29151E); color: var(--aiv-foreground, #F7EDF1); border: 1px solid var(--aiv-command-border, rgba(247,237,241,0.12)); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.12); transition: border-color 0.18s cubic-bezier(0.16,1,0.3,1), box-shadow 0.18s cubic-bezier(0.16,1,0.3,1); outline: none; } .ds-composer:focus-within, .ds-composer:focus { border-color: var(--aiv-border-focus, #FF536F); box-shadow: 0 0 0 3px color-mix(in srgb, var(--aiv-border-focus, #FF536F) 18%, transparent), 0 1px 2px rgba(0,0,0,0.12); } .ds-composer-text { color: var(--aiv-input-placeholder, #A3909A); } .ds-composer-row { display: flex; align-items: center; gap: 6px; font-size: 12px; } .ds-chip { background: rgba(247,237,241,0.06); color: #C9B8C0; border-radius: 6px; padding: 2px 8px; font-weight: 500; transition: color 150ms; } .ds-chip:hover { color: #F7EDF1; } .ds-chip-bare { background: transparent; } .ds-send { margin-left: auto; width: 28px; height: 28px; border-radius: 9999px; border: none; display: flex; align-items: center; justify-content: center; background: var(--aiv-primary-background, #FF536F); color: var(--aiv-primary-foreground, #190E17); cursor: pointer; transition: background-color 150ms; } .ds-send:hover { background: var(--aiv-primary-hover, #FF7188); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Raised Dark Ink surface for grouped settings and onboarding.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-title\">Format Markdown</div><div class=\"ds-card-sub\">If off, shows responses as raw text.</div></div>",
+      "css": ".ds-card { background: var(--aiv-input-background, #29151E); border: 1px solid var(--aiv-border, rgba(247,237,241,0.09)); border-radius: 10px; padding: 12px 16px; color: #F7EDF1; } .ds-card-title { font-size: 14px; font-weight: 500; } .ds-card-sub { font-size: 12px; color: var(--aiv-description, #C9B8C0); margin-top: 2px; }"
+    },
+    {
+      "name": "Settings Rail",
+      "kind": "nav",
+      "refersTo": "list-row-active",
+      "description": "Icon + label rows; active item is a crimson-tinted row with an accent icon, no side border.",
+      "html": "<nav class=\"ds-rail\"><button class=\"ds-rail-item\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9\"/></svg>Models</button><button class=\"ds-rail-item ds-rail-active\" aria-current=\"page\"><svg class=\"ds-rail-icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"8\"/></svg>Settings</button></nav>",
+      "css": ".ds-rail { display: flex; flex-direction: column; gap: 2px; width: 180px; } .ds-rail-item { display: flex; align-items: center; gap: 8px; width: 100%; border: none; border-radius: 6px; padding: 6px 8px; background: transparent; color: var(--aiv-description, #C9B8C0); font: inherit; font-size: 12px; text-align: left; cursor: pointer; transition: color 150ms, background-color 150ms; } .ds-rail-item:hover { background: var(--aiv-list-hover, rgba(247,237,241,0.06)); color: #F7EDF1; } .ds-rail-item:focus-visible { outline: 1.5px solid var(--aiv-border-focus, #FF536F); outline-offset: 1px; } .ds-rail-active { background: var(--aiv-list-active, rgba(255,83,111,0.16)); color: #F7EDF1; font-weight: 500; } .ds-rail-active .ds-rail-icon { color: var(--aiv-accent, #FF536F); }"
+    },
+    {
+      "name": "Starter Row",
+      "kind": "custom",
+      "refersTo": "list-row",
+      "description": "Quiet text row on the empty chat: icon, name in foreground, description in mauve.",
+      "html": "<button class=\"ds-starter\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M2.25 12.76c0 1.6 1.12 2.99 2.7 3.23 1.09.16 2.19.28 3.3.37V21l4.08-4.08a1.14 1.14 0 0 1 .78-.33 48.3 48.3 0 0 0 5.83-.5c1.58-.23 2.7-1.62 2.7-3.22V6.74c0-1.6-1.12-2.99-2.7-3.23A48.4 48.4 0 0 0 12 3c-2.39 0-4.74.18-7.05.52-1.58.23-2.7 1.62-2.7 3.22v6.02Z\"/></svg><span><span class=\"ds-starter-name\">Explain this file</span><span class=\"ds-starter-desc\">Walk through what the active file does</span></span></button>",
+      "css": ".ds-starter { display: flex; align-items: flex-start; gap: 8px; width: 100%; border: none; border-radius: 6px; padding: 6px 8px; background: transparent; color: var(--aiv-description, #C9B8C0); font: inherit; font-size: 12px; text-align: left; cursor: pointer; } .ds-starter:hover { background: var(--aiv-list-hover, rgba(247,237,241,0.06)); color: #F7EDF1; } .ds-starter:focus-visible { outline: 1.5px solid var(--aiv-border-focus, #FF536F); outline-offset: 1px; } .ds-starter-name { color: #F7EDF1; font-weight: 500; } .ds-starter-desc { display: block; }"
+    },
+    {
+      "name": "Toggle Switch",
+      "kind": "custom",
+      "refersTo": "switch-on",
+      "description": "Accent track only when on.",
+      "html": "<div class=\"ds-switch\" role=\"switch\" aria-checked=\"true\" tabindex=\"0\"><span class=\"ds-knob\"></span></div><div class=\"ds-switch ds-switch-off\" role=\"switch\" aria-checked=\"false\" tabindex=\"0\"><span class=\"ds-knob\"></span></div>",
+      "css": ".ds-switch { position: relative; display: inline-block; height: 16px; width: 29px; border-radius: 9999px; border: 1px solid var(--aiv-primary-background, #FF536F); background: var(--aiv-primary-background, #FF536F); margin-right: 8px; transition: background-color 200ms, border-color 200ms; cursor: pointer; } .ds-switch .ds-knob { position: absolute; top: 2px; left: 15px; width: 10px; height: 10px; border-radius: 9999px; background: var(--aiv-primary-foreground, #190E17); transition: all 200ms; } .ds-switch-off { background: var(--aiv-input-background, #29151E); border-color: var(--aiv-command-border, rgba(247,237,241,0.12)); } .ds-switch-off .ds-knob { left: 2px; background: var(--aiv-description-muted, #A3909A); } .ds-switch:focus-visible { outline: 1.5px solid var(--aiv-border-focus, #FF536F); outline-offset: 1px; }"
+    },
+    {
+      "name": "Live Dot",
+      "kind": "custom",
+      "refersTo": "live-dot",
+      "description": "Streaming indicator under the reply in progress.",
+      "html": "<span class=\"ds-live\" role=\"status\" aria-label=\"Responding\"></span>",
+      "css": ".ds-live { display: block; width: 6px; height: 6px; margin: 6px 0 2px 8px; border-radius: 9999px; background: var(--aiv-accent, #FF536F); animation: ds-live 1.4s cubic-bezier(0.16,1,0.3,1) infinite; } @keyframes ds-live { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--aiv-accent, #FF536F) 45%, transparent); } 100% { box-shadow: 0 0 0 7px transparent; } } @media (prefers-reduced-motion: reduce) { .ds-live { animation: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Lit Room at Midnight",
+    "overview": "The panel is a quiet Midnight room next to the developer's code, where only live work is lit. Idle chrome stays ink: dark plum surfaces, Soft white text, tinted mauve secondary text, hairline borders. The accent appears only where something is happening or about to happen: the composer's focus edge, the send button once there is something to send, the dot beside a streaming reply, a toggle that is on, the active settings item.\n\nThe system is a set of `--aiv-<name>` overrides layered on the editor's own theme. `styles/theme.ts` resolves every color as `var(--aiv-<name>, var(--vscode-…, default))`, and `styles/brand.ts` puts `aiv-dark` on the body when the editor theme is dark. That gives three regimes. Dark themes get the full brand surfaces. Light themes keep the editor's surfaces and take a Ruby accent. High-contrast themes keep the editor's colors untouched. Density is IDE-native: compact rows, 8px gutters, no boxes inside boxes.",
+    "keyCharacteristics": [
+      "Accent on live work only; everything at rest is ink.",
+      "Brand surfaces in dark themes, editor surfaces plus Ruby in light themes, nothing overridden in high contrast.",
+      "System UI type everywhere, form controls included.",
+      "Two radii: 10px surfaces, 6px controls; round only for send, switches and the live dot.",
+      "Flat, tonal depth; the only halo is the composer's focus ring."
+    ],
+    "rules": [
+      { "name": "The Live Work Rule", "body": "The accent marks only live or armed states: focus, an enabled send with input, streaming, on. A control at rest uses ink and mauve, never the accent.", "section": "colors" },
+      { "name": "The Three Regimes Rule", "body": "New colors are added as `--aiv-<name>` in both brand blocks of `index.css` and read through `varWithFallback`. Never hard-code a hex in a component. High-contrast themes must receive no `--aiv-` values.", "section": "colors" },
+      { "name": "The Tinted Grey Rule", "body": "Secondary text and borders come from Soft white at low alpha or from the mauve tokens. Tailwind grays (`gray-400`/`gray-500`) are not part of the system.", "section": "colors" },
+      { "name": "The One Step Rule", "body": "Hierarchy comes from weight (400 → 500/600) and from foreground against mauve, not from big sizes. The panel has no display type.", "section": "typography" },
+      { "name": "The Flat Until Focused Rule", "body": "Surfaces never lift on hover. A halo means focus on the composer and nothing else.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do route every color through `varWithFallback` and an `--aiv-<name>` token defined in both brand blocks.",
+      "Do keep idle controls in ink and mauve, and light them in the accent only when live, armed, focused or on.",
+      "Do use 10px for surfaces and 6px for controls, with 8px gutters around the composer.",
+      "Do let form controls inherit the system UI font.",
+      "Do honor `prefers-reduced-motion` for any looping motion."
+    ],
+    "donts": [
+      "Don't put the accent on idle chrome, the send button of an empty composer, or decoration.",
+      "Don't override any color in high-contrast themes.",
+      "Don't use Tailwind grays or blue IDE accents. Secondary text is mauve and tinted.",
+      "Don't nest bordered boxes inside cards or render agent and tool activity as boxes. Activity is compact lines.",
+      "Don't mark active list items with colored side borders. Use the Row Active tint and an accent icon.",
+      "Don't add uppercase tracked eyebrows or kicker labels above content."
+    ]
+  }
+}

@@ -139,6 +139,7 @@ class MessageTypes {
             "docs/getIndexedPages",
             //
             "onboarding/complete",
+            "externalAgents/installed",
             "addAutocompleteModel",
             "didChangeSelectedProfile",
             "tools/call",

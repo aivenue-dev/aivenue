@@ -15,7 +15,7 @@ export const NewSessionButton = styled.div`
   color: ${lightGray};
 
   &:hover {
-    background-color: ${lightGray}33;
+    background-color: color-mix(in srgb, ${lightGray} 20%, transparent);
     color: ${vscForeground};
   }
 

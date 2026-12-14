@@ -1,3 +1,7 @@
+import { randomUUID } from "node:crypto";
+import { rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createInterface } from "node:readline";
 import spawn from "cross-spawn";
 import type {
@@ -13,6 +17,24 @@ const MAX_STDERR_LENGTH = 4000;
  * is killed when the signal aborts or the generator is closed early.
  */
 export async function* runExternalAgent(
+  agent: ExternalAgentDefinition,
+  options: AgentRunOptions,
+  signal: AbortSignal,
+): AsyncGenerator<AgentEvent> {
+  if (!agent.promptFile) {
+    yield* runAgentProcess(agent, options, signal);
+    return;
+  }
+  const promptFile = join(tmpdir(), `aivenue-prompt-${randomUUID()}.txt`);
+  await writeFile(promptFile, options.prompt, "utf8");
+  try {
+    yield* runAgentProcess(agent, { ...options, promptFile }, signal);
+  } finally {
+    await rm(promptFile, { force: true });
+  }
+}
+
+async function* runAgentProcess(
   agent: ExternalAgentDefinition,
   options: AgentRunOptions,
   signal: AbortSignal,

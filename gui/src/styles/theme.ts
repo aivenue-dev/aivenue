@@ -1,7 +1,7 @@
 // All vscode variables https://gist.github.com/estruyf/ba49203e1a7d6868e9320a4ea480c27a
 // Examples for vscode https://github.com/githubocto/tailwind-vscode/blob/main/index.js
 
-// The current default theme is dark with blue accents
+// The defaults are the Aivenue dark theme: Midnight surfaces, crimson accents
 export const THEME_COLORS = {
   background: {
     vars: [
@@ -9,7 +9,7 @@ export const THEME_COLORS = {
       "--vscode-editor-background",
       "--vscode-panel-background",
     ],
-    default: "#1e1e1e", // dark gray
+    default: "#190E17", // Midnight
   },
   foreground: {
     vars: [
@@ -17,27 +17,27 @@ export const THEME_COLORS = {
       "--vscode-editor-foreground",
       "--vscode-panel-foreground",
     ],
-    default: "#e6e6e6", // light gray
+    default: "#F7EDF1", // Soft white
   },
   "editor-background": {
     vars: ["--vscode-editor-background"],
-    default: "#1e1e1e", // dark gray
+    default: "#190E17", // Midnight
   },
   "editor-foreground": {
     vars: ["--vscode-editor-foreground"],
-    default: "#e6e6e6", // light gray
+    default: "#F7EDF1", // Soft white
   },
   "primary-background": {
     vars: ["--vscode-button-background"],
-    default: "#2c5aa0", // medium blue
+    default: "#FF536F", // Neon crimson
   },
   "primary-foreground": {
     vars: ["--vscode-button-foreground"],
-    default: "#ffffff", // white
+    default: "#190E17", // Midnight
   },
   "primary-hover": {
     vars: ["--vscode-button-hoverBackground"],
-    default: "#3a6db3", // lighter blue
+    default: "#FF7188", // Electric rose
   },
   "secondary-background": {
     vars: ["--vscode-button-secondaryBackground"],
@@ -215,12 +215,14 @@ export const getRecursiveVar = (vars: string[], defaultColor: string) => {
   }, defaultColor);
 };
 
+// Aivenue's brand values (--aiv-<name>, set in index.css) win over the
+// editor's theme where they are defined
 export const varWithFallback = (colorName: keyof typeof THEME_COLORS) => {
   const themeVals = THEME_COLORS[colorName];
   if (!themeVals) {
     throw new Error(`Invalid theme color name ${colorName}`);
   }
-  return getRecursiveVar(themeVals.vars, themeVals.default);
+  return `var(--aiv-${colorName}, ${getRecursiveVar(themeVals.vars, themeVals.default)})`;
 };
 
 export const setDocumentStylesFromTheme = (

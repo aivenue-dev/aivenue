@@ -13,39 +13,39 @@ export interface FetchedModel {
 const OLLAMA_EXCLUDED_CAPABILITIES = ["vision", "audio", "embedding"];
 
 const OLLAMA_ICON_MAP: Record<string, string> = {
-  llama: "meta.png",
-  codellama: "meta.png",
-  "phind-codellama": "meta.png",
-  deepseek: "deepseek.png",
-  deepcoder: "deepseek.png",
-  deepscaler: "deepseek.png",
-  mistral: "mistral.png",
-  mixtral: "mistral.png",
-  codestral: "mistral.png",
-  devstral: "mistral.png",
-  magistral: "mistral.png",
-  mathstral: "mistral.png",
-  ministral: "mistral.png",
-  gemma: "gemini.png",
-  codegemma: "gemini.png",
-  "gemini-": "gemini.png",
-  qwen: "qwen.png",
-  codeqwen: "qwen.png",
-  qwq: "qwen.png",
-  command: "cohere.png",
-  aya: "cohere.png",
-  granite: "ibm.png",
-  nemotron: "nvidia.png",
-  kimi: "moonshot.png",
-  glm: "zai.svg",
-  codegeex: "zai.svg",
+  llama: "meta.svg",
+  codellama: "meta.svg",
+  "phind-codellama": "meta.svg",
+  deepseek: "deepseek.svg",
+  deepcoder: "deepseek.svg",
+  deepscaler: "deepseek.svg",
+  mistral: "mistral.svg",
+  mixtral: "mistral.svg",
+  codestral: "mistral.svg",
+  devstral: "mistral.svg",
+  magistral: "mistral.svg",
+  mathstral: "mistral.svg",
+  ministral: "mistral.svg",
+  gemma: "gemini.svg",
+  codegemma: "gemini.svg",
+  "gemini-": "gemini.svg",
+  qwen: "qwen.svg",
+  codeqwen: "qwen.svg",
+  qwq: "qwen.svg",
+  command: "cohere.svg",
+  aya: "cohere.svg",
+  granite: "ibm.mono.svg",
+  nemotron: "nvidia.svg",
+  kimi: "moonshot.mono.svg",
+  glm: "zai.mono.svg",
+  codegeex: "zai.mono.svg",
   wizardcoder: "wizardlm.png",
   wizardlm: "wizardlm.png",
   "wizard-": "wizardlm.png",
-  olmo: "allenai.png",
-  tulu: "allenai.png",
-  firefunction: "fireworks.png",
-  "gpt-oss": "openai.png",
+  olmo: "allenai.svg",
+  tulu: "allenai.svg",
+  firefunction: "fireworks.svg",
+  "gpt-oss": "openai.mono.svg",
 };
 
 function getOllamaIcon(modelName: string): string {
@@ -58,7 +58,7 @@ function getOllamaIcon(modelName: string): string {
       bestMatch = prefix;
     }
   }
-  return bestMatch ? OLLAMA_ICON_MAP[bestMatch] : "ollama.png";
+  return bestMatch ? OLLAMA_ICON_MAP[bestMatch] : "ollama.mono.svg";
 }
 
 async function fetchOllamaModels(): Promise<FetchedModel[]> {
@@ -138,7 +138,7 @@ async function fetchOpenRouterModels(): Promise<FetchedModel[]> {
       .map((m: any) => ({
         name: m.name,
         modelId: m.id,
-        icon: "openrouter.png",
+        icon: "openrouter.svg",
         contextLength: m.context_length,
         maxTokens: m.top_provider?.max_completion_tokens,
         supportsTools: (m.supported_parameters ?? []).includes("tools"),
@@ -166,7 +166,7 @@ async function fetchAnthropicModels(apiKey?: string): Promise<FetchedModel[]> {
   return (data.data ?? []).map((m: any) => ({
     name: m.display_name ?? m.id,
     modelId: m.id,
-    icon: "anthropic.png",
+    icon: "anthropic.mono.svg",
     contextLength: m.max_input_tokens,
     maxTokens: m.max_tokens,
     supportsTools: true,
@@ -208,7 +208,7 @@ async function fetchGeminiModels(
     .map((m: any) => ({
       name: m.displayName ?? m.name?.replace("models/", ""),
       modelId: m.name?.replace("models/", ""),
-      icon: "gemini.png",
+      icon: "gemini.svg",
       contextLength: m.inputTokenLimit,
       maxTokens: m.outputTokenLimit,
       supportsTools: true,

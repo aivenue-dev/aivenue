@@ -1,4 +1,5 @@
 import {
+  ArrowUpIcon,
   AtSymbolIcon,
   LightBulbIcon as LightBulbIconOutline,
   PhotoIcon,
@@ -21,7 +22,6 @@ import { getMetaKeyLabel, isMetaEquivalentKeyPressed } from "../../util";
 import { ToolTip } from "../gui/Tooltip";
 import ModelSelect from "../modelSelection/ModelSelect";
 import { ModeSelect } from "../ModeSelect";
-import { Button } from "../ui";
 import { useFontSize } from "../ui/font";
 import ContextStatus from "./ContextStatus";
 import HoverItem from "./InputToolbar/HoverItem";
@@ -79,7 +79,7 @@ function InputToolbar(props: InputToolbarProps) {
     <>
       <div
         onClick={props.onClick}
-        className={`find-widget-skip bg-vsc-input-background flex select-none flex-row items-center justify-between gap-1 pt-1 ${props.hidden ? "pointer-events-none h-0 cursor-default opacity-0" : "pointer-events-auto mt-2 cursor-text opacity-100"}`}
+        className={`find-widget-skip flex select-none flex-row items-center justify-between gap-1 pt-1 ${props.hidden ? "pointer-events-none h-0 cursor-default opacity-0" : "pointer-events-auto mt-1.5 cursor-text opacity-100"}`}
         style={{
           fontSize: smallFont,
         }}
@@ -223,11 +223,19 @@ function InputToolbar(props: InputToolbarProps) {
               </span>
             </HoverItem>
           )}
-          <ToolTip place="top" content="Send (⏎)">
-            <Button
-              variant={props.isMainInput ? "primary" : "secondary"}
-              size="sm"
+          <ToolTip
+            place="top"
+            content={`${props.toolbarOptions?.enterText ?? "Send"} (⏎)`}
+          >
+            <button
+              type="button"
+              aria-label={props.toolbarOptions?.enterText ?? "Send"}
               data-testid="submit-input-button"
+              className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border-none transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40 ${
+                props.isMainInput
+                  ? "bg-primary text-primary-foreground hover:enabled:bg-primary-hover"
+                  : "bg-secondary text-secondary-foreground hover:enabled:bg-secondary-hover"
+              }`}
               onClick={async (e) => {
                 if (props.onEnter) {
                   props.onEnter({
@@ -240,11 +248,8 @@ function InputToolbar(props: InputToolbarProps) {
               }}
               disabled={isEnterDisabled}
             >
-              <span className="hidden md:inline">
-                ⏎ {props.toolbarOptions?.enterText ?? "Enter"}
-              </span>
-              <span className="md:hidden">⏎</span>
-            </Button>
+              <ArrowUpIcon className="h-3.5 w-3.5" strokeWidth={2.5} />
+            </button>
           </ToolTip>
         </div>
       </div>

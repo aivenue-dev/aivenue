@@ -6,6 +6,9 @@ import {
   Codex,
   GrokBuild,
   MistralVibe,
+  MuseCode,
+  OpenCode,
+  Pi,
 } from "./ExternalAgents.js";
 
 describe("installed agents", () => {
@@ -17,6 +20,9 @@ describe("installed agents", () => {
     [GrokBuild, "default"],
     [Antigravity, "default"],
     [MistralVibe, "mistral-medium"],
+    [OpenCode, "default"],
+    [Pi, "default"],
+    [MuseCode, "muse-spark-1.2"],
   ])("%o gets the whole conversation untemplated", (Agent, model) => {
     const llm = new Agent({ model });
     expect(llm.templateMessages).toBeUndefined();

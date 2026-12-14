@@ -27,6 +27,9 @@ import {
   Codex,
   GrokBuild,
   MistralVibe,
+  MuseCode,
+  OpenCode,
+  Pi,
 } from "./ExternalAgents";
 import Fireworks from "./Fireworks";
 import Flowise from "./Flowise";
@@ -144,6 +147,9 @@ export const LLMClasses = [
   GrokBuild,
   Antigravity,
   MistralVibe,
+  MuseCode,
+  OpenCode,
+  Pi,
 ];
 
 export async function llmFromDescription(

@@ -265,6 +265,11 @@ export type ToCoreFromIdeOrWebviewProtocol = {
   ];
   "index/indexingProgressBarInitialized": [undefined, void];
   "onboarding/complete": [CompleteOnboardingPayload, void];
+  /** Installed coding agents whose CLI is on the PATH */
+  "externalAgents/installed": [
+    undefined,
+    { provider: string; displayName: string }[],
+  ];
 
   // File changes
   "files/changed": [{ uris?: string[] }, void];

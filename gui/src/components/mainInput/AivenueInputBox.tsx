@@ -6,12 +6,10 @@ import {
   SlashCommandSource,
 } from "core";
 import { memo, useMemo } from "react";
-import { defaultBorderRadius, vscBackground } from "..";
 import { useAppSelector } from "../../redux/hooks";
 import { selectSlashCommandComboBoxInputs } from "../../redux/selectors";
 import { ContextItemsPeek } from "./belowMainInput/ContextItemsPeek";
 import { RulesPeek } from "./belowMainInput/RulesPeek";
-import { GradientBorder } from "./GradientBorder";
 import { ToolbarOptions } from "./InputToolbar";
 import { Lump } from "./Lump";
 import { TipTapEditor } from "./TipTapEditor";
@@ -53,7 +51,6 @@ const EDIT_ALLOWED_SLASH_COMMAND_SOURCES: SlashCommandSource[] = [
 ];
 
 function AivenueInputBox(props: AivenueInputBoxProps) {
-  const isStreaming = useAppSelector((state) => state.session.isStreaming);
   const availableSlashCommands = useAppSelector(
     selectSlashCommandComboBoxInputs,
   );
@@ -114,27 +111,17 @@ function AivenueInputBox(props: AivenueInputBoxProps) {
     >
       <div className={`relative flex flex-col px-2`}>
         {props.isMainInput && <Lump />}
-        <GradientBorder
-          loading={isStreaming && (props.isLastUserInput || isInEdit) ? 1 : 0}
-          borderColor={
-            isStreaming && (props.isLastUserInput || isInEdit)
-              ? undefined
-              : vscBackground
-          }
-          borderRadius={defaultBorderRadius}
-        >
-          <TipTapEditor
-            editorState={props.editorState}
-            onEnter={props.onEnter}
-            placeholder={placeholder}
-            isMainInput={props.isMainInput ?? false}
-            availableContextProviders={filteredContextProviders}
-            availableSlashCommands={filteredSlashCommands}
-            historyKey={historyKey}
-            toolbarOptions={toolbarOptions}
-            inputId={props.inputId}
-          />
-        </GradientBorder>
+        <TipTapEditor
+          editorState={props.editorState}
+          onEnter={props.onEnter}
+          placeholder={placeholder}
+          isMainInput={props.isMainInput ?? false}
+          availableContextProviders={filteredContextProviders}
+          availableSlashCommands={filteredSlashCommands}
+          historyKey={historyKey}
+          toolbarOptions={toolbarOptions}
+          inputId={props.inputId}
+        />
       </div>
 
       {(appliedRules.length > 0 || contextItems.length > 0) && (

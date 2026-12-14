@@ -207,6 +207,7 @@ function TipTapEditorInner(props: TipTapEditorProps) {
 
   return (
     <InputBoxDiv
+      data-aiv-composer
       onFocus={handleFocus}
       onBlur={handleBlur}
       onKeyDown={handleKeyDown}

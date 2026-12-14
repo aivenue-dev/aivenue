@@ -11,9 +11,9 @@ type ButtonProps = React.ComponentProps<"button"> & {
 
 const buttonVariants = {
   primary:
-    "border-none text-primary-foreground bg-primary hover:enabled:brightness-125",
+    "border-none text-primary-foreground bg-primary hover:enabled:bg-primary-hover disabled:bg-input disabled:text-description",
   secondary:
-    "border-none text-foreground bg-border hover:enabled:brightness-125",
+    "border-none text-secondary-foreground bg-secondary hover:enabled:bg-secondary-hover",
   outline:
     "border border-solid border-description text-foreground bg-transparent hover:enabled:bg-input",
   ghost:
@@ -44,7 +44,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           buttonVariants[variant],
           isIcon
             ? iconButtonSizes[size]
-            : `my-1.5 rounded ${buttonSizes[size]}`,
+            : `my-1.5 rounded-md ${buttonSizes[size]}`,
           className,
         )}
         style={{
