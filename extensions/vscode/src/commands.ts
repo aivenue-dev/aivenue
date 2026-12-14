@@ -5,6 +5,7 @@ import { ContextMenuConfig, ILLM, ModelInstaller } from "core";
 import { CompletionProvider } from "core/autocomplete/CompletionProvider";
 import { ConfigHandler } from "core/config/ConfigHandler";
 import { EXTENSION_NAME } from "core/util/constants";
+import { getMemoryFolder, listMemories } from "core/util/memory";
 import { Core } from "core/core";
 import { walkDirAsync } from "core/indexing/walkDir";
 import { isModelInstaller } from "core/llm";
@@ -356,6 +357,47 @@ const getCommandsMap: (
     },
     "aivenue.viewLogs": async () => {
       aivenueLog.show();
+    },
+    "aivenue.openMemory": async () => {
+      // The memories shared with the CLI and the other IDE extensions
+      const [workspaceDir] = await ide.getWorkspaceDirs();
+      const memories = listMemories(workspaceDir);
+      const folders = [
+        getMemoryFolder("global"),
+        getMemoryFolder("project", workspaceDir),
+      ].filter((folder): folder is string => !!folder);
+      const picked = await vscode.window.showQuickPick(
+        [
+          ...memories.map((memory) => ({
+            label: memory.name,
+            description: memory.scope,
+            detail: memory.description,
+            filepath: memory.filepath,
+          })),
+          ...folders.map((folder) => ({
+            label: "$(folder) Reveal memory folder",
+            description: folder,
+            folder,
+          })),
+        ],
+        {
+          placeHolder: memories.length
+            ? "Open a memory"
+            : "No memories saved yet",
+        },
+      );
+      if (!picked) {
+        return;
+      }
+      if ("filepath" in picked) {
+        await vscode.window.showTextDocument(vscode.Uri.file(picked.filepath));
+      } else {
+        fs.mkdirSync(picked.folder, { recursive: true });
+        await vscode.commands.executeCommand(
+          "revealFileInOS",
+          vscode.Uri.file(picked.folder),
+        );
+      }
     },
     "aivenue.debugTerminal": async () => {
       const terminalContents = await ide.getTerminalContents();

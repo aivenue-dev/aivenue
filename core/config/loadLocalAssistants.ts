@@ -25,8 +25,8 @@ export function isAivenueConfigRelatedUri(uri: string): boolean {
       (uri.endsWith(".yaml") ||
         uri.endsWith(".yml") ||
         uri.endsWith(".json"))) ||
-    [...BLOCK_TYPES, "agents", "assistants", "configs"].some((blockType) =>
-      uri.includes(`.aivenue/${blockType}`),
+    [...BLOCK_TYPES, "agents", "assistants", "configs", "memory"].some(
+      (blockType) => uri.includes(`.aivenue/${blockType}`),
     )
   );
 }

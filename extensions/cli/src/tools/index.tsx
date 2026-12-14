@@ -3,6 +3,7 @@ import { ChatCompletionTool } from "openai/resources.mjs";
 
 import { isModelCapable } from "src/utils/modelCapability.js";
 
+import { isMemoryEnabled } from "../memory.js";
 import {
   SERVICE_NAMES,
   serviceContainer,
@@ -24,6 +25,7 @@ import { editTool } from "./edit.js";
 import { exitTool } from "./exit.js";
 import { fetchTool } from "./fetch.js";
 import { listFilesTool } from "./listFiles.js";
+import { memoryTool, searchPastChatsTool } from "./memory.js";
 import { multiEditTool } from "./multiEdit.js";
 import { readFileTool } from "./readFile.js";
 import { runTerminalCommandTool } from "./runTerminalCommand.js";
@@ -98,6 +100,10 @@ export async function getAllAvailableTools(
 
   if (await usesWebSearchTool(provider)) {
     tools.push(webSearchTool);
+  }
+
+  if (await isMemoryEnabled()) {
+    tools.push(memoryTool, searchPastChatsTool);
   }
 
   if (isHeadless) {

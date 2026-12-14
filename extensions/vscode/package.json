@@ -256,6 +256,12 @@
         "group": "Aivenue"
       },
       {
+        "command": "aivenue.openMemory",
+        "category": "Aivenue",
+        "title": "Open Memory",
+        "group": "Aivenue"
+      },
+      {
         "command": "aivenue.clearConsole",
         "category": "Aivenue",
         "title": "Clear Console",

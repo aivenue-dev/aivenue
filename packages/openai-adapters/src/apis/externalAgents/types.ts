@@ -52,16 +52,22 @@ export interface AgentRunOptions {
   /** Turn the agent's own web search on or off; undefined keeps its default */
   webSearch?: WebSearchMode;
   /**
-   * Search with this MCP server (the user's search service) instead of the
-   * agent's own search
+   * Aivenue's tools (memory, and search_web with the user's search service),
+   * served as an MCP server for this run
    */
-  webSearchMcpUrl?: string;
+  toolServer?: AgentToolServer;
+}
+
+export interface AgentToolServer {
+  url: string;
+  /** The names of the tools it serves */
+  tools: string[];
 }
 
 export interface ExternalAgentDefinition {
   displayName: string;
-  /** Can be given an MCP server for a single run (see webSearchMcpUrl) */
-  supportsSearchServer?: boolean;
+  /** Can be given an MCP server for a single run (see toolServer) */
+  supportsToolServer?: boolean;
   command: string;
   installUrl: string;
   args(options: AgentRunOptions): string[];

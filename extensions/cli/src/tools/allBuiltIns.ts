@@ -5,6 +5,7 @@ import { editTool } from "./edit.js";
 import { exitTool } from "./exit.js";
 import { fetchTool } from "./fetch.js";
 import { listFilesTool } from "./listFiles.js";
+import { memoryTool, searchPastChatsTool } from "./memory.js";
 import { multiEditTool } from "./multiEdit.js";
 import { readFileTool } from "./readFile.js";
 import { runTerminalCommandTool } from "./runTerminalCommand.js";
@@ -22,11 +23,13 @@ export const ALL_BUILT_IN_TOOLS = [
   exitTool,
   fetchTool,
   listFilesTool,
+  memoryTool,
   multiEditTool,
   readFileTool,
   runTerminalCommandTool,
   webSearchTool,
   searchCodeTool,
+  searchPastChatsTool,
   SUBAGENT_TOOL_META,
   SKILLS_TOOL_META,
   viewDiffTool,

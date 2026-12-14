@@ -29,6 +29,10 @@ export const getConfigDependentToolDefinitions = async (
     tools.push(toolDefinitions.searchWebTool);
   }
 
+  if (params.memory) {
+    tools.push(toolDefinitions.memoryTool, toolDefinitions.searchPastChatsTool);
+  }
+
   if (enableExperimentalTools) {
     tools.push(
       toolDefinitions.viewRepoMapTool,

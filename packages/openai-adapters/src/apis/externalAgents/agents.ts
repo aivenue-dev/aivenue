@@ -2,6 +2,7 @@ import type { WebSearchMode } from "../../webSearch.js";
 import type {
   AgentEvent,
   AgentRunOptions,
+  AgentToolServer,
   ExternalAgentApproval,
   ExternalAgentDefinition,
   ExternalAgentProvider,
@@ -34,8 +35,10 @@ export function summarizeToolCall(name: string, input?: unknown): string {
   return `${name} ${detail}`.replace(/\s+/g, " ").trim();
 }
 
-/** The name the user's search service is given as an MCP server */
-const WEB_SEARCH_MCP_SERVER = "aivenue";
+/** The name Aivenue's tool server is given */
+const TOOL_SERVER_NAME = "aivenue";
+/** The tool the user's search service is served as */
+const SEARCH_TOOL = "search_web";
 
 const CLAUDE_PERMISSION_MODES: Record<ExternalAgentApproval, string> = {
   // In print mode the default mode allows read-only tools and denies the rest
@@ -44,40 +47,45 @@ const CLAUDE_PERMISSION_MODES: Record<ExternalAgentApproval, string> = {
   full: "bypassPermissions",
 };
 
-// Print mode denies web tools unless allowed
-function claudeWebSearchArgs(
+// Print mode denies web and MCP tools unless allowed
+function claudeToolArgs(
   webSearch: WebSearchMode | undefined,
-  webSearchMcpUrl: string | undefined,
+  toolServer: AgentToolServer | undefined,
 ): string[] {
-  if (!webSearch) {
-    return [];
-  }
+  const allowed = (toolServer?.tools ?? []).map(
+    (tool) => `mcp__${TOOL_SERVER_NAME}__${tool}`,
+  );
+  const disallowed: string[] = [];
   if (webSearch === "off") {
-    return ["--disallowedTools", "WebSearch,WebFetch"];
-  }
-  if (!webSearchMcpUrl) {
-    return ["--allowedTools", "WebSearch,WebFetch"];
+    disallowed.push("WebSearch", "WebFetch");
+  } else if (toolServer?.tools.includes(SEARCH_TOOL)) {
+    allowed.push("WebFetch");
+    disallowed.push("WebSearch");
+  } else if (webSearch) {
+    allowed.push("WebSearch", "WebFetch");
   }
   return [
-    "--mcp-config",
-    JSON.stringify({
-      mcpServers: {
-        [WEB_SEARCH_MCP_SERVER]: { type: "http", url: webSearchMcpUrl },
-      },
-    }),
-    "--allowedTools",
-    `mcp__${WEB_SEARCH_MCP_SERVER}__search_web,WebFetch`,
-    "--disallowedTools",
-    "WebSearch",
+    ...(toolServer
+      ? [
+          "--mcp-config",
+          JSON.stringify({
+            mcpServers: {
+              [TOOL_SERVER_NAME]: { type: "http", url: toolServer.url },
+            },
+          }),
+        ]
+      : []),
+    ...(allowed.length ? ["--allowedTools", allowed.join(",")] : []),
+    ...(disallowed.length ? ["--disallowedTools", disallowed.join(",")] : []),
   ];
 }
 
 const claudeCode: ExternalAgentDefinition = {
   displayName: "Claude Code",
-  supportsSearchServer: true,
+  supportsToolServer: true,
   command: "claude",
   installUrl: "https://code.claude.com/docs/en/setup",
-  args: ({ approval, model, sessionId, webSearch, webSearchMcpUrl }) => [
+  args: ({ approval, model, sessionId, webSearch, toolServer }) => [
     "-p",
     "--output-format",
     "stream-json",
@@ -85,7 +93,7 @@ const claudeCode: ExternalAgentDefinition = {
     "--include-partial-messages",
     "--permission-mode",
     CLAUDE_PERMISSION_MODES[approval],
-    ...claudeWebSearchArgs(webSearch, webSearchMcpUrl),
+    ...claudeToolArgs(webSearch, toolServer),
     ...(model ? ["--model", model] : []),
     ...(sessionId ? ["--resume", sessionId] : []),
   ],
@@ -159,10 +167,10 @@ const CODEX_SANDBOXES: Record<ExternalAgentApproval, string[]> = {
 
 const codex: ExternalAgentDefinition = {
   displayName: "Codex",
-  supportsSearchServer: true,
+  supportsToolServer: true,
   command: "codex",
   installUrl: "https://developers.openai.com/codex/cli",
-  args: ({ approval, model, sessionId, webSearch, webSearchMcpUrl }) => [
+  args: ({ approval, model, sessionId, webSearch, toolServer }) => [
     "exec",
     ...(sessionId ? ["resume", sessionId] : []),
     "--json",
@@ -171,13 +179,17 @@ const codex: ExternalAgentDefinition = {
     ...(webSearch
       ? [
           "-c",
-          `web_search="${webSearch === "off" || webSearchMcpUrl ? "disabled" : "live"}"`,
+          `web_search="${webSearch === "off" || toolServer?.tools.includes(SEARCH_TOOL) ? "disabled" : "live"}"`,
         ]
       : []),
-    ...(webSearchMcpUrl
+    ...(toolServer
       ? [
           "-c",
-          `mcp_servers.${WEB_SEARCH_MCP_SERVER}.url=${JSON.stringify(webSearchMcpUrl)}`,
+          `mcp_servers.${TOOL_SERVER_NAME}.url=${JSON.stringify(toolServer.url)}`,
+          // Codex otherwise asks before tools that aren't read-only (memory),
+          // which it can't with approval_policy=never; these are Aivenue's own
+          "-c",
+          `mcp_servers.${TOOL_SERVER_NAME}.default_tools_approval_mode="approve"`,
         ]
       : []),
     ...(model ? ["--model", model] : []),

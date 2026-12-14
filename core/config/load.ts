@@ -647,6 +647,7 @@ async function finalToBrowserConfig(
       ]),
     ) as Record<ModelRole, ModelDescription | null>, // TODO better types here
     webSearchProvider: final.webSearch?.provider,
+    memory: final.memory !== false,
     // data not included here because client doesn't need
   };
 }

@@ -11,6 +11,12 @@ const WEB_SEARCH_TOOLS: string[] = [
   BuiltInToolNames.FetchUrlContent,
 ];
 
+// Offered in every mode: saving a memory changes nothing in the workspace
+const MEMORY_TOOLS: string[] = [
+  BuiltInToolNames.Memory,
+  BuiltInToolNames.SearchPastChats,
+];
+
 export const selectActiveTools = createSelector(
   [
     (store: RootState) => store.session.mode,
@@ -37,15 +43,18 @@ export const selectActiveTools = createSelector(
       (tool) => tool.function.name === BuiltInToolNames.SearchWeb,
     );
     if (mode === "chat") {
-      return hasWebSearch
-        ? enabledTools.filter((tool) =>
-            WEB_SEARCH_TOOLS.includes(tool.function.name),
-          )
-        : [];
+      return enabledTools.filter(
+        (tool) =>
+          MEMORY_TOOLS.includes(tool.function.name) ||
+          (hasWebSearch && WEB_SEARCH_TOOLS.includes(tool.function.name)),
+      );
     }
     if (mode === "plan") {
       return enabledTools.filter(
-        (t) => t.group !== BUILT_IN_GROUP_NAME || t.readonly,
+        (t) =>
+          t.group !== BUILT_IN_GROUP_NAME ||
+          t.readonly ||
+          MEMORY_TOOLS.includes(t.function.name),
       );
     }
     return enabledTools;

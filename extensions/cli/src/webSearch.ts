@@ -4,9 +4,14 @@ import {
   isExternalAgentProvider,
   type WebSearchMode,
 } from "@aivenue/openai-adapters";
+import {
+  type AgentTool,
+  serveAgentTools,
+  webSearchAgentTool,
+} from "core/util/agentToolServer.js";
 import { searchWeb } from "core/util/webSearch.js";
-import { getWebSearchMcpUrl } from "core/util/webSearchMcpServer.js";
 
+import { agentMemory } from "./memory.js";
 import { SERVICE_NAMES, serviceContainer } from "./services/index.js";
 import type { ConfigServiceState } from "./services/types.js";
 
@@ -61,14 +66,18 @@ export async function withDeepResearch(
     : systemMessage;
 }
 
-/** Request fields that tell an installed agent how to search */
-export async function agentWebSearchFields(
+/**
+ * Request fields for an installed agent: how to search, and Aivenue's tools
+ * (memory, and search with the user's service) from a local MCP server
+ */
+export async function agentRequestFields(
   provider: string,
-): Promise<Record<string, string>> {
+): Promise<Record<string, unknown>> {
   if (!isExternalAgentProvider(provider)) {
     return {};
   }
-  const fields: Record<string, string> = { web_search: state.mode };
+  const fields: Record<string, unknown> = { web_search: state.mode };
+  const tools: AgentTool[] = [];
   if (state.mode !== "off" && state.source === "aivenue") {
     const config = await getWebSearchConfig();
     if (!config) {
@@ -76,9 +85,15 @@ export async function agentWebSearchFields(
         "Searching with Aivenue needs a webSearch block in config.yaml. Run /search agent to use the agent's own search.",
       );
     }
-    fields.web_search_mcp_url = await getWebSearchMcpUrl((query) =>
-      searchWeb(config, query, fetch),
-    );
+    tools.push(webSearchAgentTool((query) => searchWeb(config, query, fetch)));
+  }
+  const memory = await agentMemory();
+  if (memory) {
+    tools.push(...memory.tools);
+    fields.memory_prompt = memory.prompt;
+  }
+  if (tools.length) {
+    fields.aivenue_tools = await serveAgentTools(tools);
   }
   return fields;
 }

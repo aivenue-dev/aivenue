@@ -114,6 +114,8 @@ export const baseConfigYamlSchema = z.object({
   env: envRecord.optional(),
   requestOptions: requestOptionsSchema.optional(),
   webSearch: webSearchSchema.optional(),
+  /** Memory shared across the CLI and the IDE extensions; on unless false */
+  memory: z.boolean().optional(),
 });
 
 const modelsUsesSchema = z

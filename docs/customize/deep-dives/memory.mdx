@@ -1,0 +1,63 @@
+---
+title: Memory
+---
+
+Aivenue remembers things across chats, and across the CLI, VS Code and JetBrains: tell the CLI you use pnpm, and a chat in VS Code knows it the next day. Everything stays on your machine.
+
+Memory has two parts:
+
+- **Saved memories**: short notes the model writes when it learns something worth keeping, such as a preference, a correction or a fact about your project. All of them are given to the model at the start of every chat.
+- **Past-chat search**: the model can search your earlier chats by keywords when you refer to something you discussed before.
+
+The model saves memories on its own and says so in its reply, e.g. "Saved the memory 'Prefers pnpm'". Ask it to forget something and it deletes the memory.
+
+## Where memories are stored
+
+Each memory is a markdown file you can read, edit or delete:
+
+| Scope | Folder | For |
+| --- | --- | --- |
+| Global | `~/.aivenue/memory/` | You: preferences, how you like to work |
+| Project | `<workspace>/.aivenue/memory/` | One project: its conventions and decisions |
+
+```markdown title="~/.aivenue/memory/prefers-pnpm.md"
+---
+name: Prefers pnpm
+description: Package manager to use in JavaScript projects
+---
+
+Use pnpm, not npm or yarn, for installs and scripts.
+```
+
+Edits to these files take effect in the next chat. Commit a project's `.aivenue/memory` folder to share its memories with your team, or add it to `.gitignore` to keep them to yourself.
+
+Past-chat search reads the chats saved in `~/.aivenue/sessions/`, where the CLI and both IDE extensions keep their history. Deleting a chat from your history removes it from search.
+
+## View and forget memories
+
+- **VS Code**: run **Aivenue: Open Memory** from the command palette to open a memory or reveal the memory folders.
+- **CLI**: `/memory` lists the memories and their folders; `/memory forget Prefers pnpm` deletes one.
+- **JetBrains**: open the folders above.
+
+## Turn memory off
+
+Add `memory: false` to `config.yaml`:
+
+```yaml title="config.yaml"
+name: My Config
+version: 1.0.0
+schema: v1
+memory: false
+```
+
+The model then gets no memories and no memory tools. Your saved memories stay on disk. For a single CLI run, pass `--no-memory`.
+
+## Installed agents
+
+[Installed agents](/customize/model-providers/top-level/installed-agents) get your saved memories at the start of each chat. Claude Code and Codex also get the `memory` and `search_past_chats` tools, served to them from a local MCP server, so they can save memories and search past chats too. Other agents can read memories but not save them.
+
+## Limits
+
+- Past-chat search matches keywords, not meaning: "deploy" finds "deployment" but not "release".
+- Memories past about 8,000 characters are listed by name only; the model reads the rest when it needs them.
+- Memories are never synced anywhere. To use them on another machine, copy the folders.

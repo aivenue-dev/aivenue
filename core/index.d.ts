@@ -1127,6 +1127,8 @@ export interface ToolExtras {
   }) => void;
   config: AivenueConfig;
   codeBaseIndexer?: CodebaseIndexer;
+  /** The chat the tool was called from */
+  sessionId?: string;
 }
 
 export interface McpToolMeta {
@@ -1197,6 +1199,8 @@ export interface ConfigDependentToolParams {
   modelName: string | undefined;
   ide: IDE;
   webSearch?: WebSearchConfig;
+  /** Offers the memory and past-chat tools */
+  memory?: boolean;
 }
 
 export type GetTool = (params: ConfigDependentToolParams) => Promise<Tool>;
@@ -1227,8 +1231,10 @@ export interface BaseCompletionOptions {
   webSearch?: "off" | "web" | "deep";
   /** For installed agents: their own search, or the user's search service */
   webSearchSource?: "agent" | "aivenue";
-  /** Set by core: the local MCP server that serves the user's search service */
-  webSearchMcpUrl?: string;
+  /** Set by core: the local MCP server with Aivenue's tools for the agent */
+  aivenueToolServer?: { url: string; tools: string[] };
+  /** Set by core: the memory notes and how to use them, for agents */
+  memoryPrompt?: string;
 }
 
 export interface ModelCapability {
@@ -1836,6 +1842,8 @@ export interface AivenueConfig {
   modelsByRole: Record<ModelRole, ILLM[]>;
   selectedModelByRole: Record<ModelRole, ILLM | null>;
   webSearch?: WebSearchConfig;
+  /** Memory shared across the CLI and the IDE extensions; on unless false */
+  memory?: boolean;
 }
 
 export interface BrowserSerializedAivenueConfig {
@@ -1858,6 +1866,8 @@ export interface BrowserSerializedAivenueConfig {
   selectedModelByRole: Record<ModelRole, ModelDescription | null>;
   /** The configured search service, without its credentials */
   webSearchProvider?: WebSearchConfig["provider"];
+  /** Whether memory is on */
+  memory?: boolean;
 }
 
 // DOCS SUGGESTIONS AND PACKAGE INFO
@@ -1920,7 +1930,8 @@ export type RuleSource =
   | "colocated-markdown"
   | "json-systemMessage"
   | ".aivenuerules"
-  | "agentFile";
+  | "agentFile"
+  | "memory";
 
 export interface RuleMetadata {
   name?: string;

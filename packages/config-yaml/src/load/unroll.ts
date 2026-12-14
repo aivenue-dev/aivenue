@@ -379,6 +379,7 @@ export async function unrollBlocks(
     version: assistant.version,
     requestOptions: assistant.requestOptions,
     webSearch: assistant.webSearch,
+    memory: assistant.memory,
   };
 
   if (injectRequestOptions) {
@@ -400,6 +401,7 @@ export async function unrollBlocks(
     | "env"
     | "requestOptions"
     | "webSearch"
+    | "memory"
   >)[] = ["models", "context", "mcpServers", "prompts", "docs"];
 
   // Process all sections in parallel

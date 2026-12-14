@@ -98,6 +98,7 @@ const mockIde = {
     extensionVersion: "1.3.31",
   }),
   getIdeSettings: vi.fn().mockResolvedValue({}),
+  getWorkspaceDirs: vi.fn().mockResolvedValue([]),
   showToast: vi.fn(),
   isWorkspaceRemote: vi.fn().mockResolvedValue(true),
 } as any;

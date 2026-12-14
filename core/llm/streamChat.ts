@@ -1,4 +1,5 @@
 import { fetchwithRequestOptions } from "@aivenue/fetch";
+import { isExternalAgentProvider } from "@aivenue/openai-adapters";
 import {
   AivenueConfig,
   ChatMessage,
@@ -11,34 +12,64 @@ import { FromCoreProtocol, ToCoreProtocol } from "../protocol";
 import { IMessenger, Message } from "../protocol/messenger";
 
 import { TTS } from "../util/tts";
+import {
+  AgentTool,
+  serveAgentTools,
+  webSearchAgentTool,
+} from "../util/agentToolServer";
+import {
+  buildMemoryPrompt,
+  listMemories,
+  memoryAgentTools,
+} from "../util/memory";
 import { searchWeb, WEB_SEARCH_NOT_CONFIGURED } from "../util/webSearch";
-import { getWebSearchMcpUrl } from "../util/webSearchMcpServer";
 
 /**
- * An installed agent told to search with the user's search service gets it
- * as a tool, from a local MCP server
+ * Installed agents run their own loop without Aivenue's system prompt or
+ * tools, so they get the saved memories in their prompt and Aivenue's tools
+ * (memory, and search with the user's search service) from a local MCP server
  */
-async function withWebSearchServer(
+async function withAgentTools(
   completionOptions: LLMFullCompletionOptions,
   config: AivenueConfig,
+  configHandler: ConfigHandler,
+  ide: IDE,
 ): Promise<LLMFullCompletionOptions> {
+  const tools: AgentTool[] = [];
+  const options = { ...completionOptions };
+
   if (
-    completionOptions?.webSearchSource !== "aivenue" ||
-    !completionOptions.webSearch ||
-    completionOptions.webSearch === "off"
+    options.webSearchSource === "aivenue" &&
+    options.webSearch &&
+    options.webSearch !== "off"
   ) {
-    return completionOptions;
+    const webSearchConfig = config.webSearch;
+    if (!webSearchConfig) {
+      throw new Error(WEB_SEARCH_NOT_CONFIGURED);
+    }
+    tools.push(
+      webSearchAgentTool((query) =>
+        searchWeb(webSearchConfig, query, (url, init) =>
+          fetchwithRequestOptions(url, init, config.requestOptions),
+        ),
+      ),
+    );
   }
-  const webSearchConfig = config.webSearch;
-  if (!webSearchConfig) {
-    throw new Error(WEB_SEARCH_NOT_CONFIGURED);
+
+  if (config.memory !== false) {
+    const [workspaceDir] = await ide.getWorkspaceDirs();
+    tools.push(
+      ...memoryAgentTools(workspaceDir, () => {
+        void configHandler.reloadConfig("Memory updated");
+      }),
+    );
+    options.memoryPrompt = buildMemoryPrompt(listMemories(workspaceDir));
   }
-  const webSearchMcpUrl = await getWebSearchMcpUrl((query) =>
-    searchWeb(webSearchConfig, query, (url, init) =>
-      fetchwithRequestOptions(url, init, config.requestOptions),
-    ),
-  );
-  return { ...completionOptions, webSearchMcpUrl };
+
+  if (tools.length) {
+    options.aivenueToolServer = await serveAgentTools(tools);
+  }
+  return options;
 }
 
 export async function* llmStreamChat(
@@ -150,7 +181,9 @@ export async function* llmStreamChat(
       const gen = model.streamChat(
         messages,
         abortController.signal,
-        await withWebSearchServer(completionOptions, config),
+        isExternalAgentProvider(model.providerName)
+          ? await withAgentTools(completionOptions, config, configHandler, ide)
+          : completionOptions,
         messageOptions,
       );
       let next = await gen.next();

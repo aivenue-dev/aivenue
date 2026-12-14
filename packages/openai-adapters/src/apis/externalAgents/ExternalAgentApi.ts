@@ -22,7 +22,7 @@ import type {
 } from "../base.js";
 import { EXTERNAL_AGENTS } from "./agents.js";
 import { runExternalAgent } from "./runAgent.js";
-import type { ExternalAgentDefinition } from "./types.js";
+import type { AgentToolServer, ExternalAgentDefinition } from "./types.js";
 
 /** Conversations remembered for resuming their agent session */
 const MAX_REMEMBERED_SESSIONS = 200;
@@ -68,11 +68,13 @@ function conversationKey(userMessages: string[]): string {
 const SEARCH_SERVER_INSTRUCTIONS =
   "For web searches, use the search_web tool from the aivenue MCP server; your built-in web search is turned off.";
 
-/** The request body, with the chat's web search mode */
+/** The request body, with the chat's web search mode and Aivenue's tools */
 export type ExternalAgentChatParams = ChatCompletionCreateParams & {
   web_search?: WebSearchMode;
-  /** An MCP server with a search_web tool backed by the user's search service */
-  web_search_mcp_url?: string;
+  /** An MCP server with Aivenue's tools (memory, search_web) */
+  aivenue_tools?: AgentToolServer;
+  /** Saved memories and how to use them, given at the start of a session */
+  memory_prompt?: string;
 };
 
 /**
@@ -132,15 +134,26 @@ export class ExternalAgentApi implements BaseLlmApi {
             messageText(latest),
           ].join("\n\n");
 
-    const { web_search: webSearch, web_search_mcp_url: webSearchMcpUrl } =
-      body as ExternalAgentChatParams;
-    const usesSearchServer =
-      !!webSearchMcpUrl &&
-      webSearch !== "off" &&
-      !!this.agent.supportsSearchServer;
+    const {
+      web_search: webSearch,
+      aivenue_tools: requestedTools,
+      memory_prompt: memoryPrompt,
+    } = body as ExternalAgentChatParams;
+    // Search off takes search_web out too
+    const tools = requestedTools?.tools.filter(
+      (tool) => tool !== "search_web" || webSearch !== "off",
+    );
+    const toolServer =
+      requestedTools && tools?.length && this.agent.supportsToolServer
+        ? { url: requestedTools.url, tools }
+        : undefined;
     const fullPrompt = [
+      // A resumed session already has the memories
+      sessionId ? undefined : memoryPrompt,
       webSearch === "deep" ? DEEP_RESEARCH_INSTRUCTIONS : undefined,
-      usesSearchServer ? SEARCH_SERVER_INSTRUCTIONS : undefined,
+      toolServer?.tools.includes("search_web")
+        ? SEARCH_SERVER_INSTRUCTIONS
+        : undefined,
       prompt,
     ]
       .filter(Boolean)
@@ -162,7 +175,7 @@ export class ExternalAgentApi implements BaseLlmApi {
         model,
         sessionId,
         webSearch,
-        webSearchMcpUrl: usesSearchServer ? webSearchMcpUrl : undefined,
+        toolServer,
       },
       signal,
     )) {

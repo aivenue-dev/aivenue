@@ -3,6 +3,7 @@
 // MUST be the first import - intercepts console/stdout/stderr before any dependencies load
 import "./init.js";
 
+import type { WebSearchMode } from "@aivenue/openai-adapters";
 import { Command } from "commander";
 
 import { chat } from "./commands/chat.js";
@@ -14,13 +15,18 @@ import {
   validateFlags,
 } from "./flags/flagValidator.js";
 import { configureConsoleForHeadless, safeStderr } from "./init.js";
+import { disableMemory } from "./memory.js";
 import { addCommonOptions, mergeParentOptions } from "./shared-options.js";
 import { markUnhandledError } from "./util/errorState.js";
 import { gracefulExit } from "./util/exit.js";
 import { logger } from "./util/logger.js";
 import { readStdinSync } from "./util/stdin.js";
 import { getVersion } from "./version.js";
-import { setWebSearchMode, setWebSearchSource } from "./webSearch.js";
+import {
+  setWebSearchMode,
+  setWebSearchSource,
+  type WebSearchSource,
+} from "./webSearch.js";
 
 // TUI lifecycle and two-stage exit state management
 let tuiUnmount: (() => void) | null;
@@ -126,6 +132,32 @@ process.on("SIGINT", async () => {
   await gracefulExit(130);
 });
 
+/** --no-memory, --web-search and --web-search-source */
+function applySearchAndMemoryOptions(options: {
+  memory?: boolean;
+  webSearch?: string;
+  webSearchSource?: string;
+}) {
+  if (options.memory === false) {
+    disableMemory();
+  }
+  if (options.webSearch !== undefined) {
+    const mode = options.webSearch === "on" ? "web" : options.webSearch;
+    if (!["off", "web", "deep"].includes(mode)) {
+      console.error("--web-search must be off, on or deep");
+      process.exit(1);
+    }
+    setWebSearchMode(mode as WebSearchMode);
+  }
+  if (options.webSearchSource !== undefined) {
+    if (!["agent", "aivenue"].includes(options.webSearchSource)) {
+      console.error("--web-search-source must be agent or aivenue");
+      process.exit(1);
+    }
+    setWebSearchSource(options.webSearchSource as WebSearchSource);
+  }
+}
+
 const program = new Command();
 
 program
@@ -159,22 +191,12 @@ addCommonOptions(program)
     "--web-search-source <source>",
     "For installed agents: agent (their own search, default) or aivenue (config.yaml's webSearch)",
   )
+  .option(
+    "--no-memory",
+    "Don't recall or save memories (shared with the IDE extensions)",
+  )
   .action(async (prompt, options) => {
-    if (options.webSearch !== undefined) {
-      const mode = options.webSearch === "on" ? "web" : options.webSearch;
-      if (!["off", "web", "deep"].includes(mode)) {
-        console.error("--web-search must be off, on or deep");
-        process.exit(1);
-      }
-      setWebSearchMode(mode);
-    }
-    if (options.webSearchSource !== undefined) {
-      if (!["agent", "aivenue"].includes(options.webSearchSource)) {
-        console.error("--web-search-source must be agent or aivenue");
-        process.exit(1);
-      }
-      setWebSearchSource(options.webSearchSource);
-    }
+    applySearchAndMemoryOptions(options);
 
     // Handle piped input - detect it early and decide on mode
     let stdinInput = null;

@@ -17,6 +17,8 @@ export enum BuiltInToolNames {
   FetchUrlContent = "fetch_url_content",
   CodebaseTool = "codebase",
   ReadSkill = "read_skill",
+  Memory = "memory",
+  SearchPastChats = "search_past_chats",
 
   // excluded from allTools for now
   ViewRepoMap = "view_repo_map",

@@ -4,11 +4,17 @@ import type { AssistantUnrolled as AssistantConfig } from "@aivenue/config-yaml"
 import chalk from "chalk";
 import type { Session } from "core/index.js";
 import historyManager from "core/util/history.js";
+import {
+  deleteMemory,
+  getMemoryFolder,
+  listMemories,
+} from "core/util/memory.js";
 import { v4 as uuidv4 } from "uuid";
 
 import { getAllSlashCommands } from "./commands/commands.js";
 import { handleInit } from "./commands/init.js";
 import { handleInfoSlashCommand } from "./infoScreen.js";
+import { isMemoryEnabled, memoryWorkspaceDir } from "./memory.js";
 import { getCurrentSession, updateSessionTitle } from "./session.js";
 import { buildImportSkillPrompt } from "./tools/skills.js";
 import { SlashCommandResult } from "./ui/hooks/useChat.types.js";
@@ -295,6 +301,51 @@ async function handleSearch(args: string[]): Promise<SlashCommandResult> {
   return { exit: false, output: status };
 }
 
+async function handleMemory(args: string[]): Promise<SlashCommandResult> {
+  const workspaceDir = memoryWorkspaceDir();
+  if (args[0]?.toLowerCase() === "forget") {
+    const name = args.slice(1).join(" ").trim();
+    if (!name) {
+      return {
+        exit: false,
+        output: chalk.yellow("Usage: /memory forget <name>"),
+      };
+    }
+    const deleted = deleteMemory(name, workspaceDir);
+    return {
+      exit: false,
+      output: deleted
+        ? `Forgot the ${deleted.scope} memory "${deleted.name}".`
+        : chalk.yellow(`No memory is named "${name}".`),
+    };
+  }
+  if (args[0]) {
+    return {
+      exit: false,
+      output: chalk.yellow("Usage: /memory [forget <name>]"),
+    };
+  }
+
+  const memories = listMemories(workspaceDir);
+  const lines = [
+    (await isMemoryEnabled())
+      ? "Memory is on."
+      : "Memory is off (--no-memory or memory: false in config.yaml).",
+    "",
+    ...(memories.length
+      ? memories.map(
+          (memory) =>
+            `${chalk.bold(memory.name)} ${chalk.dim(`(${memory.scope})`)}${memory.description ? ` - ${memory.description}` : ""}`,
+        )
+      : ["No memories saved yet."]),
+    "",
+    chalk.dim(`Global: ${getMemoryFolder("global")}`),
+    chalk.dim(`Project: ${getMemoryFolder("project", workspaceDir)}`),
+    chalk.dim("Edit or delete the files there, or run /memory forget <name>."),
+  ];
+  return { exit: false, output: lines.join("\n") };
+}
+
 const commandHandlers: Record<string, CommandHandler> = {
   help: handleHelp,
   clear: () => {
@@ -325,6 +376,7 @@ const commandHandlers: Record<string, CommandHandler> = {
   },
   jobs: handleJobs,
   search: handleSearch,
+  memory: handleMemory,
   skills: () => handleSkills(),
   "import-skill": (args) => handleImportSkill(args),
   sessions: handleSessions,

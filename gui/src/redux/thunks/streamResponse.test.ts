@@ -729,6 +729,7 @@ describe("streamResponseThunk", () => {
     });
 
     expect(requestSpy).toHaveBeenCalledWith("tools/call", {
+      sessionId: "session-123",
       toolCall: {
         id: "tool-call-1",
         type: "function",

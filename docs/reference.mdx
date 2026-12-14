@@ -37,6 +37,7 @@ The top-level properties in the `config.yaml` configuration file are:
 - [`docs`](#docs)
 - [`mcpServers`](#mcpservers)
 - [`webSearch`](#websearch)
+- [`memory`](#memory)
 
 ---
 
@@ -357,6 +358,19 @@ schema: v1
 webSearch:
   provider: searxng
   apiBase: http://localhost:8080
+```
+
+---
+
+### `memory`
+
+Whether models recall and save [memories](/customize/deep-dives/memory) shared by the CLI and the IDE extensions. Defaults to `true`; set it to `false` to turn memory off.
+
+```yaml title="config.yaml"
+name: My Config
+version: 1.0.0
+schema: v1
+memory: false
 ```
 
 ---

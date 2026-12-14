@@ -159,6 +159,45 @@ describe("agent output parsers", () => {
     expect(args("grok-build", "web")).not.toContain("disallowed");
   });
 
+  test("Aivenue's tool server is passed to Claude Code and Codex", () => {
+    const base = { prompt: "p", cwd: ".", approval: "edit" as const };
+    const url = "http://127.0.0.1:1234/abc/mcp";
+    const claude = (webSearch: any, tools: string[]) =>
+      EXTERNAL_AGENTS["claude-code"].args({
+        ...base,
+        webSearch,
+        toolServer: { url, tools },
+      });
+
+    const memoryOnly = claude("web", ["memory", "search_past_chats"]);
+    expect(memoryOnly.join(" ")).toContain(
+      "--allowedTools mcp__aivenue__memory,mcp__aivenue__search_past_chats,WebSearch,WebFetch",
+    );
+    expect(memoryOnly.join(" ")).not.toContain("--disallowedTools");
+    expect(memoryOnly[memoryOnly.indexOf("--mcp-config") + 1]).toContain(url);
+
+    const withSearch = claude("web", ["search_web", "memory"]).join(" ");
+    expect(withSearch).toContain(
+      "--allowedTools mcp__aivenue__search_web,mcp__aivenue__memory,WebFetch",
+    );
+    expect(withSearch).toContain("--disallowedTools WebSearch");
+
+    const codex = (tools: string[]) =>
+      EXTERNAL_AGENTS.codex
+        .args({ ...base, webSearch: "web", toolServer: { url, tools } })
+        .join(" ");
+    expect(codex(["memory"])).toContain('-c web_search="live"');
+    expect(codex(["memory"])).toContain(
+      `-c mcp_servers.aivenue.url=${JSON.stringify(url)}`,
+    );
+    expect(codex(["memory"])).toContain(
+      '-c mcp_servers.aivenue.default_tools_approval_mode="approve"',
+    );
+    expect(codex(["search_web", "memory"])).toContain(
+      '-c web_search="disabled"',
+    );
+  });
+
   test("tool summaries and shell commands", () => {
     expect(summarizeToolCall("Bash", { command: "npm  test\n" })).toBe(
       "Bash npm test",
@@ -291,6 +330,31 @@ describe("ExternalAgentApi", () => {
     }
     expect(content).toContain("Deep research mode is on");
     expect(content).toContain("compare A and B");
+  });
+
+  test("saved memories start a fresh session, not a resumed one", async () => {
+    const api = new ExternalAgentApi(
+      { provider: "claude-code" },
+      fakeAgent(ECHO_AGENT),
+    );
+    const send = async (messages: any[]) => {
+      let content = "";
+      for await (const chunk of api.chatCompletionStream(
+        {
+          model: "default",
+          messages,
+          stream: true,
+          memory_prompt: "# Memory\n\nPrefers pnpm",
+        } as ExternalAgentChatParams & { stream: true },
+        new AbortController().signal,
+      )) {
+        content += chunk.choices[0]?.delta?.content ?? "";
+      }
+      return content;
+    };
+    expect(await send([{ role: "user", content: "hi" }])).toContain(
+      "Prefers pnpm",
+    );
   });
 
   test("explains when the agent isn't installed", async () => {

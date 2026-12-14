@@ -254,6 +254,7 @@ export {
   EXTERNAL_AGENT_APPROVALS,
   EXTERNAL_AGENT_PROVIDERS,
   isExternalAgentProvider,
+  type AgentToolServer,
   type ExternalAgentApproval,
   type ExternalAgentProvider,
 } from "./apis/externalAgents/types.js";

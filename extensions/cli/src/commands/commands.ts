@@ -69,6 +69,11 @@ export const SYSTEM_SLASH_COMMANDS: SystemCommand[] = [
     category: "system",
   },
   {
+    name: "memory",
+    description: "List saved memories, or forget one",
+    category: "system",
+  },
+  {
     name: "resume",
     description: "Resume a previous chat session",
     category: "system",

@@ -25,6 +25,7 @@ import { getConfigDependentToolDefinitions } from "../../tools";
 import { encodeMCPToolUri } from "../../tools/callTool";
 import { getMCPToolName } from "../../tools/mcpToolName";
 import { GlobalContext } from "../../util/GlobalContext";
+import { buildMemoryPrompt, listMemories } from "../../util/memory";
 import { getConfigJsonPath, getConfigYamlPath } from "../../util/paths";
 import { localPathOrUriToPath } from "../../util/pathToUri";
 import { TTS } from "../../util/tts";
@@ -149,6 +150,17 @@ export default async function doLoadConfig(options: {
   const { rules, errors: rulesErrors } = await loadRules(ide);
   errors.push(...rulesErrors);
   newConfig.rules.unshift(...rules);
+
+  if (newConfig.memory !== false) {
+    const [workspaceDir] = await ide.getWorkspaceDirs();
+    newConfig.rules.push({
+      name: "Memory",
+      description: "Saved memories, shared by the CLI and the IDE extensions",
+      source: "memory",
+      alwaysApply: true,
+      rule: buildMemoryPrompt(listMemories(workspaceDir)),
+    });
+  }
 
   // Convert invokable rules to slash commands
   for (const rule of newConfig.rules) {
@@ -293,6 +305,7 @@ export default async function doLoadConfig(options: {
       modelName: newConfig.selectedModelByRole.chat?.model,
       ide,
       webSearch: newConfig.webSearch,
+      memory: newConfig.memory !== false,
     })),
   );
 

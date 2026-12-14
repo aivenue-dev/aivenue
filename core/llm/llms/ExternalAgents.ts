@@ -23,19 +23,22 @@ abstract class ExternalAgent extends BaseLLM {
     return false;
   }
 
-  // The agent turns its own web search on or off for the chat's mode
+  // The chat's web search mode, Aivenue's tools and the saved memories
   protected modifyChatBody(
     body: ChatCompletionCreateParams,
     options?: CompletionOptions,
   ): ChatCompletionCreateParams {
-    if (!options?.webSearch) {
-      return body;
+    const params: ExternalAgentChatParams = { ...body };
+    if (options?.webSearch) {
+      params.web_search = options.webSearch;
     }
-    return {
-      ...body,
-      web_search: options.webSearch,
-      web_search_mcp_url: options.webSearchMcpUrl,
-    } as ExternalAgentChatParams;
+    if (options?.aivenueToolServer) {
+      params.aivenue_tools = options.aivenueToolServer;
+    }
+    if (options?.memoryPrompt) {
+      params.memory_prompt = options.memoryPrompt;
+    }
+    return params;
   }
 }
 
