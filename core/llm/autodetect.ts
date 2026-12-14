@@ -4,6 +4,7 @@ import {
   ModelDescription,
   TemplateType,
 } from "../index.js";
+import { EXTERNAL_AGENT_PROVIDERS } from "@aivenue/openai-adapters";
 import { NEXT_EDIT_MODELS } from "./constants.js";
 
 import {
@@ -75,6 +76,8 @@ const PROVIDER_HANDLES_TEMPLATING: string[] = [
   "nous",
   "zAI",
   "tensorix",
+  // Installed coding agents take the whole conversation as is
+  ...EXTERNAL_AGENT_PROVIDERS,
   // TODO add these, change to inverted logic so only the ones that need templating are hardcoded
   // Asksage.ts
   // Azure.ts
