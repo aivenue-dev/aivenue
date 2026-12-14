@@ -40,8 +40,9 @@ jobs:
           - { os: ubuntu-latest, platform: linux, arch: arm64, npm_config_arch: arm64 }
           - { os: ubuntu-latest, platform: linux, arch: armhf, npm_config_arch: arm }
           - { os: ubuntu-latest, platform: alpine, arch: x64, npm_config_arch: x64 }
-          - { os: macos-latest, platform: darwin, arch: x64, npm_config_arch: x64 }
-          - { os: macos-latest, platform: darwin, arch: arm64, npm_config_arch: arm64 }
+          # Packaging selects native assets by target, so both can use the Intel runner pool.
+          - { os: macos-15-intel, platform: darwin, arch: x64, npm_config_arch: x64 }
+          - { os: macos-15-intel, platform: darwin, arch: arm64, npm_config_arch: arm64 }
     steps:
       - uses: actions/checkout@v6
 
@@ -70,7 +71,7 @@ jobs:
   jetbrains:
     name: JetBrains plugin
     # The binary build cross-compiles every platform from macOS
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v6
 
