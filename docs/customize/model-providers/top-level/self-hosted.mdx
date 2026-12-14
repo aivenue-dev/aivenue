@@ -1,0 +1,46 @@
+---
+title: "Self-hosted servers"
+---
+
+Any inference server that speaks the OpenAI API works with Aivenue. In the extensions, open **Add Chat model** and pick the server under **Self-hosted**. With **Autodetect**, every model the server serves shows up in the model picker.
+
+[Ollama](/customize/model-providers/top-level/ollama), [LM Studio](/customize/model-providers/top-level/lmstudio), [llama.cpp](/customize/model-providers/more/llamacpp) and [llamafile](/customize/model-providers/more/llamafile) have their own pages.
+
+| Server        | Start it                                                         | Default `apiBase`                    |
+| :------------ | :--------------------------------------------------------------- | :----------------------------------- |
+| vLLM          | `vllm serve Qwen/Qwen3-Coder-30B-A3B-Instruct`                   | `http://localhost:8000/v1/`          |
+| SGLang        | `python -m sglang.launch_server --model-path <model>`            | `http://localhost:30000/v1/`         |
+| Unsloth Studio | `unsloth run --model <model>`                                   | The URL `unsloth run` prints         |
+| Strata        | `strata launch --model <model> --port 8080`                      | `http://127.0.0.1:8080/v1/`          |
+| Basalt        | `bin/basalt serve --config basalt_config.json`                   | The port in `basalt_config.json`     |
+| Jan           | **Settings → Local API Server → Start Server**                   | `http://127.0.0.1:1337/v1/`          |
+| Docker Model Runner | `docker model pull ai/qwen3-coder`                         | `http://localhost:12434/engines/v1/` |
+
+## config.yaml
+
+vLLM and Docker Model Runner have their own providers, `vllm` and `docker`. The others use `openai` with the server's `apiBase`:
+
+```yaml title="config.yaml"
+models:
+  - name: Strata
+    provider: openai
+    model: AUTODETECT
+    apiBase: http://127.0.0.1:8080/v1/
+```
+
+`AUTODETECT` adds one model for each model the server lists. To pin one, set `model` to its name instead.
+
+## API keys
+
+Unsloth Studio always requires a key. It is printed by `unsloth run` and listed under **Settings → API** in Studio. vLLM, Strata and Basalt need one only if you start them with `--api-key`. Set it as `apiKey` on the model:
+
+```yaml title="config.yaml"
+models:
+  - name: Unsloth
+    provider: openai
+    model: AUTODETECT
+    apiBase: http://localhost:8000/v1/
+    apiKey: ${{ secrets.UNSLOTH_API_KEY }}
+```
+
+Basalt runs only on NVIDIA Blackwell GPUs, and Strata needs a GPU with about 12 GB of memory for its large models. A server you reach over the network should have an API key, because anyone who can reach it can use it.

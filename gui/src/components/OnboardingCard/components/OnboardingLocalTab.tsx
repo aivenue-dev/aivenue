@@ -14,6 +14,7 @@ import { useAppDispatch } from "../../../redux/hooks";
 import { setDialogMessage, setShowDialog } from "../../../redux/slices/uiSlice";
 import { updateSelectedModelByRole } from "../../../redux/thunks/updateSelectedModelByRole";
 import { useSubmitOnboarding } from "../hooks/useSubmitOnboarding";
+import { AddModelForm } from "../../../forms/AddModelForm";
 import OllamaModelDownload from "./OllamaModelDownload";
 import { OllamaStatus } from "./OllamaStatus";
 
@@ -135,6 +136,21 @@ export function OnboardingLocalTab({ isDialog }: OnboardingLocalTabProps) {
     }
   };
 
+  // vLLM, LM Studio, llama.cpp and the other servers are in the full list
+  const onClickOtherServer = () => {
+    dispatch(setShowDialog(true));
+    dispatch(
+      setDialogMessage(
+        <AddModelForm
+          onDone={() => {
+            dispatch(setShowDialog(false));
+            submitOnboarding();
+          }}
+        />,
+      ),
+    );
+  };
+
   return (
     <div className="flex h-full w-full items-center justify-center">
       <div className="w-full max-w-md">
@@ -172,7 +188,13 @@ export function OnboardingLocalTab({ isDialog }: OnboardingLocalTabProps) {
             >
               Connect
             </Button>
-            <div className="w-full text-center">
+            <div className="mt-2 flex w-full flex-col items-center gap-1 text-center">
+              <span
+                className="text-description-muted cursor-pointer underline"
+                onClick={onClickOtherServer}
+              >
+                Use vLLM, LM Studio, llama.cpp or another server
+              </span>
               <span
                 className="text-description-muted cursor-pointer underline"
                 onClick={onClickSkip}

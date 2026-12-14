@@ -6,7 +6,9 @@ import { useCallback, useContext, useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { Button, Input, StyledActionButton } from "../components";
 import Alert from "../components/gui/Alert";
-import ModelSelectionListbox from "../components/modelSelection/ModelSelectionListbox";
+import ModelSelectionListbox, {
+  OptionGroup,
+} from "../components/modelSelection/ModelSelectionListbox";
 import { ModelProviderTags } from "../components/modelSelection/utils";
 import { useAuth } from "../context/Auth";
 import { IdeMessengerContext } from "../context/IdeMessenger";
@@ -29,6 +31,15 @@ const MODEL_PROVIDERS_URL =
   "https://docs.aivenue.dev/customize/model-providers";
 const CODESTRAL_URL = "https://console.mistral.ai/codestral";
 const AIVENUE_SETUP_URL = "https://docs.aivenue.dev/setup/overview";
+
+// The installed agent that reaches the same models with the user's own login
+const AGENT_FOR_API_PROVIDER: Record<string, string> = {
+  anthropic: "claude-code",
+  openai: "codex",
+  mistral: "mistral-vibe",
+  gemini: "antigravity",
+  xAI: "grok-build",
+};
 
 export function AddModelForm({ onDone }: AddModelFormProps) {
   const [selectedProvider, setSelectedProvider] = useState<ProviderInfo>(
@@ -78,31 +89,45 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
     }
   }, [ideMessenger, selectedProvider, formMethods]);
 
-  const popularProviderTitles = [
-    providers["openai"]?.title || "",
-    providers["anthropic"]?.title || "",
-    providers["mistral"]?.title || "",
-    providers["gemini"]?.title || "",
-    providers["azure"]?.title || "",
-    providers["ollama"]?.title || "",
-    providers["openrouter"]?.title || "",
-    providers["claude-code"]?.title || "",
-    providers["codex"]?.title || "",
+  const allProviders = Object.values(providers).filter(
+    (provider): provider is ProviderInfo => !!provider,
+  );
+  const byTitle = (a: ProviderInfo, b: ProviderInfo) =>
+    a.title.localeCompare(b.title);
+  const hasTag = (provider: ProviderInfo, tag: ModelProviderTags) =>
+    !!provider.tags?.includes(tag);
+
+  const providerGroups: OptionGroup[] = [
+    {
+      label: "Your installed agents",
+      options: allProviders.filter((p) =>
+        hasTag(p, ModelProviderTags.InstalledAgent),
+      ),
+    },
+    {
+      label: "Self-hosted",
+      options: allProviders
+        .filter((p) => hasTag(p, ModelProviderTags.Local))
+        .sort(byTitle),
+    },
+    {
+      label: "Cloud APIs",
+      options: allProviders
+        .filter(
+          (p) =>
+            !hasTag(p, ModelProviderTags.InstalledAgent) &&
+            !hasTag(p, ModelProviderTags.Local),
+        )
+        .sort(byTitle),
+    },
   ];
 
-  const allProviders = Object.entries(providers)
-    .filter(([key]) => !["openai-aiohttp"].includes(key))
-    .map(([, provider]) => provider)
-    .filter((provider) => !!provider)
-    .map((provider) => provider!); // for type checking
-
-  const popularProviders = allProviders
-    .filter((provider) => popularProviderTitles.includes(provider.title))
-    .sort((a, b) => a.title.localeCompare(b.title));
-
-  const otherProviders = allProviders
-    .filter((provider) => !popularProviderTitles.includes(provider.title))
-    .sort((a, b) => a.title.localeCompare(b.title));
+  // An API provider whose models the user may already reach through an
+  // installed agent and its subscription
+  const agentAlternative = (() => {
+    const agentKey = AGENT_FOR_API_PROVIDER[selectedProvider.provider];
+    return agentKey ? providers[agentKey] : undefined;
+  })();
 
   const selectedProviderApiKeyUrl =
     selectedModel && selectedModel.params.model.startsWith("codestral")
@@ -185,6 +210,22 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
       ideMessenger.post("openUrl", selectedProvider.downloadUrl);
   }
 
+  const modelGroups: OptionGroup[] = (() => {
+    const top =
+      selectedProvider.popularPackages ?? selectedProvider.packages ?? [];
+    const shown = new Set(top.map((p) => p.title));
+    const rest = [
+      ...selectedProvider.packages.filter((p) => !shown.has(p.title)),
+      ...fetchedModelsList.filter(
+        (m) => !selectedProvider.packages.some((p) => p.title === m.title),
+      ),
+    ];
+    return [
+      { label: "Models", options: top },
+      { label: "More models", options: rest },
+    ];
+  })();
+
   return (
     <FormProvider {...formMethods}>
       <form onSubmit={formMethods.handleSubmit(onSubmit)}>
@@ -197,15 +238,14 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
               <ModelSelectionListbox
                 selectedProvider={selectedProvider}
                 setSelectedProvider={(val: DisplayInfo) => {
-                  const match = [...popularProviders, ...otherProviders].find(
+                  const match = allProviders.find(
                     (provider) => provider.title === val.title,
                   );
                   if (match) {
                     setSelectedProvider(match);
                   }
                 }}
-                topOptions={popularProviders}
-                otherOptions={otherProviders}
+                groups={providerGroups}
                 searchPlaceholder="Search providers..."
               />
               <span className="text-description-muted mt-1 block text-xs">
@@ -261,12 +301,10 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
               <ModelSelectionListbox
                 selectedProvider={selectedModel}
                 setSelectedProvider={(val: DisplayInfo) => {
-                  const options =
-                    Object.entries(providers).find(
-                      ([, provider]) =>
-                        provider?.title === selectedProvider.title,
-                    )?.[1]?.packages ?? [];
-                  const allOptions = [...options, ...fetchedModelsList];
+                  const allOptions = [
+                    ...selectedProvider.packages,
+                    ...fetchedModelsList,
+                  ];
                   const match = allOptions.find(
                     (option) => option.title === val.title,
                   );
@@ -274,43 +312,29 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
                     setSelectedModel(match);
                   }
                 }}
-                topOptions={(() => {
-                  const providerInfo = Object.entries(providers).find(
-                    ([, provider]) =>
-                      provider?.title === selectedProvider.title,
-                  )?.[1];
-                  return (
-                    providerInfo?.popularPackages ?? providerInfo?.packages
-                  );
-                })()}
-                otherOptions={(() => {
-                  const providerInfo = Object.entries(providers).find(
-                    ([, provider]) =>
-                      provider?.title === selectedProvider.title,
-                  )?.[1];
-                  const staticOther = providerInfo?.popularPackages
-                    ? providerInfo.packages.filter(
-                        (p) =>
-                          !new Set(
-                            providerInfo.popularPackages!.map((pp) => pp.title),
-                          ).has(p.title),
-                      )
-                    : undefined;
-                  // Merge dynamically fetched models (deduplicated)
-                  if (fetchedModelsList.length > 0) {
-                    const existingTitles = new Set(
-                      (providerInfo?.packages ?? []).map((p) => p.title),
-                    );
-                    const newModels = fetchedModelsList.filter(
-                      (m) => !existingTitles.has(m.title),
-                    );
-                    return [...(staticOther ?? []), ...newModels];
-                  }
-                  return staticOther;
-                })()}
-                otherOptionsLabel="Additional models"
+                groups={modelGroups}
               />
             </div>
+
+            {agentAlternative && (
+              <div className="border-border bg-input flex items-center justify-between gap-3 rounded-lg border border-solid px-3 py-2.5">
+                <p className="m-0 text-xs">
+                  <span className="font-medium">
+                    Have {agentAlternative.title} installed?
+                  </span>{" "}
+                  <span className="text-description-muted">
+                    Chat through your own subscription, no API key needed.
+                  </span>
+                </p>
+                <button
+                  type="button"
+                  className="text-primary shrink-0 cursor-pointer border-none bg-transparent p-0 text-xs font-medium hover:underline"
+                  onClick={() => setSelectedProvider(agentAlternative)}
+                >
+                  Use {agentAlternative.title}
+                </button>
+              </div>
+            )}
 
             {selectedModel.params.model.startsWith("codestral") && (
               <div className="my-2">
@@ -345,20 +369,24 @@ export function AddModelForm({ onDone }: AddModelFormProps) {
                     </span>
                   )}
                   <span className="text-description-muted mt-1 block text-xs">
-                    <a
-                      className="cursor-pointer text-inherit underline hover:text-inherit hover:brightness-125"
-                      onClick={() => {
-                        if (selectedProviderApiKeyUrl) {
-                          ideMessenger.post(
-                            "openUrl",
-                            selectedProviderApiKeyUrl,
-                          );
-                        }
-                      }}
-                    >
-                      Click here
-                    </a>{" "}
-                    to create a {selectedProvider.title} API key
+                    {selectedProvider.apiKeyNote ?? (
+                      <>
+                        <a
+                          className="cursor-pointer text-inherit underline hover:text-inherit hover:brightness-125"
+                          onClick={() => {
+                            if (selectedProviderApiKeyUrl) {
+                              ideMessenger.post(
+                                "openUrl",
+                                selectedProviderApiKeyUrl,
+                              );
+                            }
+                          }}
+                        >
+                          Click here
+                        </a>{" "}
+                        to create a {selectedProvider.title} API key
+                      </>
+                    )}
                   </span>
                 </>
               </div>

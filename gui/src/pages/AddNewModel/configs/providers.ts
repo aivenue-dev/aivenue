@@ -32,6 +32,8 @@ export interface ProviderInfo {
   collectInputFor?: InputDescriptor[];
   refPage?: string;
   apiKeyUrl?: string;
+  /** Replaces the "create an API key" link under the API key field */
+  apiKeyNote?: string;
   downloadUrl?: string;
 }
 
@@ -52,6 +54,44 @@ export const apiBaseInput: InputDescriptor = {
   placeholder: "e.g. http://localhost:8080",
   required: false,
 };
+
+/**
+ * Inference servers you run yourself. They all speak the OpenAI API, so the
+ * model list is read from the server.
+ */
+function localServerProvider(options: {
+  title: string;
+  /** The core provider; most use the generic OpenAI-compatible one */
+  provider?: string;
+  description: string;
+  /** The setup steps, in Markdown */
+  setup: string;
+  apiBase: string;
+  /** Where to find the server's API key, if it always has one */
+  apiKeyNote?: string;
+  downloadUrl: string;
+  icon?: string;
+}): ProviderInfo {
+  return {
+    title: options.title,
+    provider: options.provider ?? "openai",
+    description: options.description,
+    longDescription: `${options.setup}\n\nAivenue reads the model list from the server, so pick **Autodetect** and every model it serves shows up.`,
+    icon: options.icon,
+    tags: [ModelProviderTags.Local, ModelProviderTags.OpenSource],
+    params: { apiBase: options.apiBase },
+    collectInputFor: [
+      { ...apiBaseInput, defaultValue: options.apiBase, required: true },
+      ...completionParamsInputsConfigs,
+    ],
+    apiKeyUrl: options.downloadUrl,
+    apiKeyNote:
+      options.apiKeyNote ??
+      "Only needed if you started the server with an API key",
+    packages: [models.AUTODETECT, ...openSourceModels],
+    downloadUrl: options.downloadUrl,
+  };
+}
 
 /**
  * Coding agents the user installed and signed in to themselves. Aivenue runs
@@ -983,11 +1023,73 @@ After it's up and running, you can start using Aivenue.`,
     collectInputFor: [...completionParamsInputsConfigs],
     downloadUrl: "https://github.com/ggerganov/llama.cpp",
   },
+  vllm: localServerProvider({
+    title: "vLLM",
+    provider: "vllm",
+    description:
+      "High-throughput serving for GPUs, on your machine or a server",
+    setup:
+      "1. Install vLLM with `pip install vllm`\n2. Start a model, for example `vllm serve Qwen/Qwen3-Coder-30B-A3B-Instruct`\n3. It serves on port 8000 by default",
+    apiBase: "http://localhost:8000/v1/",
+    downloadUrl:
+      "https://docs.vllm.ai/en/latest/getting_started/quickstart.html",
+  }),
+  sglang: localServerProvider({
+    title: "SGLang",
+    description: "Fast serving for large and mixture-of-experts models",
+    setup:
+      "1. Install SGLang with `pip install sglang`\n2. Start a model, for example `python -m sglang.launch_server --model-path Qwen/Qwen3-Coder-30B-A3B-Instruct`\n3. It serves on port 30000 by default",
+    apiBase: "http://localhost:30000/v1/",
+    downloadUrl: "https://docs.sglang.io/get_started/install.html",
+  }),
+  unsloth: localServerProvider({
+    title: "Unsloth Studio",
+    description: "Run the models you fine-tuned in Unsloth Studio",
+    setup:
+      "1. Install or update Unsloth Studio; older versions don't have the API\n2. Start a model, for example `unsloth run --model unsloth/gemma-4-26B-A4B-it-GGUF:UD-Q4_K_XL`\n3. Paste the endpoint URL and API key it prints below",
+    apiBase: "http://localhost:8000/v1/",
+    apiKeyNote: "Printed by `unsloth run`, and under Settings → API in Studio",
+    downloadUrl: "https://unsloth.ai/docs/basics/api",
+  }),
+  strata: localServerProvider({
+    title: "Strata",
+    description: "Large mixture-of-experts models on a single consumer GPU",
+    setup:
+      "1. Install Strata from its GitHub releases\n2. Start a server, for example `strata launch --model qwen3.8-flash-next-q4 --host 127.0.0.1 --port 8080`\n3. If you started it with `--api-key`, paste that key below",
+    apiBase: "http://127.0.0.1:8080/v1/",
+    downloadUrl: "https://github.com/Niko1221/Strata",
+  }),
+  basalt: localServerProvider({
+    title: "Basalt",
+    description: "Fast local inference built for NVIDIA Blackwell GPUs",
+    setup:
+      "1. Download Basalt and a `.basalt` model pack from Hugging Face\n2. Set the model path and port in `basalt_config.json`, then run `bin/basalt serve --config basalt_config.json`\n3. Use the port from your config below. If you set `--api-key`, paste that key too",
+    apiBase: "http://127.0.0.1:8080/v1/",
+    downloadUrl: "https://github.com/jesdga95/basalt",
+  }),
+  jan: localServerProvider({
+    title: "Jan",
+    description: "Desktop app that runs models offline",
+    setup:
+      "1. Install Jan\n2. Go to **Settings → Local API Server**, pick a model and click **Start Server**\n3. It serves on port 1337 by default",
+    apiBase: "http://127.0.0.1:1337/v1/",
+    downloadUrl: "https://www.jan.ai/",
+  }),
+  docker: localServerProvider({
+    title: "Docker Model Runner",
+    provider: "docker",
+    description: "Models pulled and run by Docker Desktop",
+    setup:
+      "1. In Docker Desktop, turn on **Model Runner** and **host-side TCP support**\n2. Pull a model, for example `docker model pull ai/qwen3-coder`\n3. It serves on port 12434 by default",
+    apiBase: "http://localhost:12434/engines/v1/",
+    downloadUrl: "https://docs.docker.com/ai/model-runner/",
+    icon: "docker.png",
+  }),
   "openai-aiohttp": {
-    title: "Other OpenAI-compatible API",
+    title: "Other OpenAI-compatible server",
     provider: "openai",
     description:
-      "If you are using any other OpenAI-compatible API, for example text-gen-webui, FastChat, LocalAI, or llama-cpp-python, you can simply enter your server URL",
+      "Any other server that speaks the OpenAI API, such as LocalAI, text-generation-webui or llama-cpp-python",
     longDescription: `If you are using any other OpenAI-compatible API, you can simply enter your server URL. If you still need to set up your model server, you can follow a guide below:
 
 - [text-gen-webui](https://github.com/oobabooga/text-generation-webui/tree/main/extensions/openai#setup--installation)
