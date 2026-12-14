@@ -8,6 +8,7 @@ import {
   ExternalAgentApi,
   type ExternalAgentChatParams,
 } from "../apis/externalAgents/ExternalAgentApi.js";
+import { runExternalAgent } from "../apis/externalAgents/runAgent.js";
 import type {
   AgentEvent,
   ExternalAgentDefinition,
@@ -137,6 +138,59 @@ describe("agent output parsers", () => {
       { type: "text", text: "Done" },
       { type: "session", id: "g1" },
     ]);
+  });
+
+  test("Mistral Vibe: whole messages with reasoning, text and tool calls", () => {
+    const events = parseAll(EXTERNAL_AGENTS["mistral-vibe"], [
+      { role: "user", content: "fix the test" },
+      {
+        role: "assistant",
+        reasoning_content: "Look first",
+        content: "Reading it.",
+        tool_calls: [
+          {
+            id: "c1",
+            type: "function",
+            function: {
+              name: "read_file",
+              arguments: '{"path":"tests/auth.test.ts"}',
+            },
+          },
+        ],
+      },
+      { role: "tool", tool_call_id: "c1", content: "file contents" },
+      { role: "assistant", content: "Fixed." },
+    ]);
+    expect(events).toEqual([
+      { type: "reasoning", text: "Look first" },
+      { type: "text", text: "Reading it." },
+      { type: "tool", summary: "read_file tests/auth.test.ts" },
+      { type: "text", text: "Fixed." },
+    ]);
+  });
+
+  test("Mistral Vibe: approval, sessions and web search flags", () => {
+    const args = (options: Record<string, unknown>) =>
+      EXTERNAL_AGENTS["mistral-vibe"]
+        .args({ prompt: "p", cwd: "/work", approval: "edit", ...options })
+        .join(" ");
+    expect(args({})).toContain("-p --output streaming --workdir /work");
+    expect(args({ approval: "read-only" })).toContain("--approval-policy ask");
+    expect(args({})).toContain("--approval-policy accept-edits");
+    expect(args({ approval: "full" })).toContain(
+      "--approval-policy auto-approve",
+    );
+    expect(args({ model: "devstral", newSessionId: "s1" })).toContain(
+      "--model devstral --session-id s1",
+    );
+    // The model is fixed when the session starts
+    expect(args({ model: "devstral", sessionId: "s1" })).not.toContain(
+      "--model",
+    );
+    expect(args({ sessionId: "s1" })).toContain("--resume s1");
+    expect(args({ webSearch: "off" })).toContain(
+      "--disabled-tools web_search --disabled-tools web_fetch",
+    );
   });
 
   test("web search modes map to each agent's flags", () => {
@@ -355,6 +409,46 @@ describe("ExternalAgentApi", () => {
     expect(await send([{ role: "user", content: "hi" }])).toContain(
       "Prefers pnpm",
     );
+  });
+
+  test("an agent can get an API key and a session ID chosen for it", async () => {
+    // Prints the API key it got and its session argument
+    const script = `console.log(JSON.stringify({ events: [{ type: "text", text: (process.env.FAKE_API_KEY ?? "none") + " " + process.argv[1] }] }));`;
+    const agent: ExternalAgentDefinition = {
+      ...fakeAgent(script),
+      apiKeyEnv: "FAKE_API_KEY",
+      choosesSessionId: true,
+      args: ({ newSessionId, sessionId }) => [
+        "-e",
+        script,
+        newSessionId ?? `resumed:${sessionId}`,
+      ],
+    };
+
+    const run = async (options: Record<string, unknown>) => {
+      const events: AgentEvent[] = [];
+      for await (const event of runExternalAgent(
+        agent,
+        { prompt: "hi", cwd: ".", approval: "edit", ...options },
+        new AbortController().signal,
+      )) {
+        events.push(event);
+      }
+      return events;
+    };
+
+    const first = await run({ apiKey: "sk-test" });
+    const session = first.find((event) => event.type === "session") as
+      | { type: "session"; id: string }
+      | undefined;
+    expect(session?.id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(first[0]).toEqual({ type: "text", text: `sk-test ${session?.id}` });
+
+    // Resuming doesn't pick a new session, and no key means none is set
+    const resumed = await run({ sessionId: session?.id });
+    expect(resumed).toEqual([
+      { type: "text", text: `none resumed:${session?.id}` },
+    ]);
   });
 
   test("explains when the agent isn't installed", async () => {

@@ -416,6 +416,69 @@ const antigravity: ExternalAgentDefinition = {
   },
 };
 
+const VIBE_APPROVAL_POLICIES: Record<ExternalAgentApproval, string> = {
+  // In programmatic mode, tool calls that would need approval are denied
+  "read-only": "ask",
+  edit: "accept-edits",
+  full: "auto-approve",
+};
+
+/** Mistral Vibe prints each finished message as an OpenAI-style JSON object */
+function vibeMessageEvents(line: any): AgentEvent[] {
+  if (line?.role !== "assistant") {
+    return [];
+  }
+  const events: AgentEvent[] = [];
+  if (typeof line.reasoning_content === "string" && line.reasoning_content) {
+    events.push({ type: "reasoning", text: line.reasoning_content });
+  }
+  if (typeof line.content === "string" && line.content) {
+    events.push({ type: "text", text: line.content });
+  }
+  for (const call of Array.isArray(line.tool_calls) ? line.tool_calls : []) {
+    let input: unknown = call?.function?.arguments;
+    if (typeof input === "string") {
+      try {
+        input = JSON.parse(input);
+      } catch {
+        // Show the raw arguments
+      }
+    }
+    events.push({
+      type: "tool",
+      summary: summarizeToolCall(call?.function?.name ?? "Tool", input),
+    });
+  }
+  return events;
+}
+
+const mistralVibe: ExternalAgentDefinition = {
+  displayName: "Mistral Vibe",
+  command: "vibe",
+  installUrl: "https://docs.mistral.ai/mistral-vibe/terminal/quickstart",
+  apiKeyEnv: "MISTRAL_API_KEY",
+  choosesSessionId: true,
+  args: ({ cwd, approval, model, sessionId, newSessionId, webSearch }) => [
+    // -p with no text reads the prompt from stdin
+    "-p",
+    "--output",
+    "streaming",
+    "--workdir",
+    cwd,
+    "--approval-policy",
+    VIBE_APPROVAL_POLICIES[approval],
+    ...(webSearch === "off"
+      ? ["--disabled-tools", "web_search", "--disabled-tools", "web_fetch"]
+      : []),
+    // Vibe picks the model of a session when it starts
+    ...(model && !sessionId ? ["--model", model] : []),
+    ...(sessionId ? ["--resume", sessionId] : []),
+    ...(newSessionId ? ["--session-id", newSessionId] : []),
+  ],
+  stdin: ({ prompt }) => prompt,
+  createParser: () => vibeMessageEvents,
+};
+
 export const EXTERNAL_AGENTS: Record<
   ExternalAgentProvider,
   ExternalAgentDefinition
@@ -424,6 +487,7 @@ export const EXTERNAL_AGENTS: Record<
   codex,
   "grok-build": grokBuild,
   antigravity,
+  "mistral-vibe": mistralVibe,
 };
 
 export type { AgentRunOptions };

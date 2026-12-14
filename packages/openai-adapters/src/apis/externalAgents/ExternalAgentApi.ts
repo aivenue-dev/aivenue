@@ -176,6 +176,7 @@ export class ExternalAgentApi implements BaseLlmApi {
         sessionId,
         webSearch,
         toolServer,
+        apiKey: this.config.apiKey,
       },
       signal,
     )) {

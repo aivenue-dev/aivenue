@@ -57,3 +57,8 @@ export class GrokBuild extends ExternalAgent {
 export class Antigravity extends ExternalAgent {
   static providerName = "antigravity";
 }
+
+// Uses its own sign-in, or a Mistral API key set as the model's apiKey
+export class MistralVibe extends ExternalAgent {
+  static providerName = "mistral-vibe";
+}

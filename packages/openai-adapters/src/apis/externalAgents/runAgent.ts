@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { createInterface } from "node:readline";
 import spawn from "cross-spawn";
 import type {
@@ -17,9 +18,18 @@ export async function* runExternalAgent(
   options: AgentRunOptions,
   signal: AbortSignal,
 ): AsyncGenerator<AgentEvent> {
+  const newSessionId =
+    agent.choosesSessionId && !options.sessionId ? randomUUID() : undefined;
+  if (newSessionId) {
+    options = { ...options, newSessionId };
+  }
   // cross-spawn resolves npm .cmd shims on Windows and escapes arguments
   const child = spawn(agent.command, agent.args(options), {
     cwd: options.cwd,
+    env:
+      agent.apiKeyEnv && options.apiKey
+        ? { ...process.env, [agent.apiKeyEnv]: options.apiKey }
+        : process.env,
     stdio: ["pipe", "pipe", "pipe"],
     windowsHide: true,
   });
@@ -91,6 +101,9 @@ export async function* runExternalAgent(
       throw new Error(
         `${agent.displayName} exited with code ${code}${stderr.trim() ? `: ${stderr.trim()}` : ""}`,
       );
+    }
+    if (newSessionId && code === 0) {
+      yield { type: "session", id: newSessionId };
     }
   } finally {
     signal.removeEventListener("abort", kill);

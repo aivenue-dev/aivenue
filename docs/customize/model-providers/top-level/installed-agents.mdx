@@ -2,7 +2,7 @@
 title: "Installed agents"
 ---
 
-Chat through a coding agent you already installed and signed in to: Claude Code, Codex, Grok Build or Antigravity. Each message runs that agent in your workspace with its own login, model and tools. Aivenue never sees your credentials and doesn't need an API key.
+Chat through a coding agent you already installed and signed in to: Claude Code, Codex, Grok Build, Antigravity or Mistral Vibe. Each message runs that agent in your workspace with its own login, model and tools. Aivenue never sees your credentials and doesn't need an API key (Mistral Vibe can optionally take one, see below).
 
 ## Prerequisites
 
@@ -14,8 +14,9 @@ Install the agent and sign in once in a terminal:
 | [Codex](https://developers.openai.com/codex/cli) | `codex` | Run `codex` and sign in with ChatGPT |
 | [Grok Build](https://docs.x.ai/build/overview) | `grok-build` | Run `grok` and sign in |
 | [Antigravity](https://antigravity.google/docs/cli) | `antigravity` | Run `agy` and sign in with Google |
+| [Mistral Vibe](https://docs.mistral.ai/mistral-vibe/terminal/quickstart) | `mistral-vibe` | Run `vibe` and sign in with your Mistral account, or use an API key |
 
-The agent's command (`claude`, `codex`, `grok` or `agy`) must be on your `PATH`.
+The agent's command (`claude`, `codex`, `grok`, `agy` or `vibe`) must be on your `PATH`.
 
 ## Configuration
 
@@ -34,6 +35,22 @@ models:
 
 In VS Code and JetBrains you can also add one from **Add Chat model**.
 
+### Mistral Vibe with an API key
+
+Instead of signing in to Vibe, give it a key from the [Mistral console](https://console.mistral.ai/api-keys). Aivenue passes it to Vibe as `MISTRAL_API_KEY` for each run:
+
+```yaml title="config.yaml"
+models:
+  - name: Mistral Vibe
+    provider: mistral-vibe
+    model: default
+    apiKey: ${{ secrets.MISTRAL_API_KEY }}
+```
+
+Without `apiKey`, Vibe uses its own sign-in. To chat with Mistral's models directly instead of through Vibe, use the [Mistral provider](/customize/model-providers/more/mistral).
+
+Vibe sends usage telemetry by default; set `enable_telemetry = false` in `~/.vibe/config.toml` to turn it off.
+
 ## Approval
 
 The agent runs without a terminal, so it can't ask before it acts. Set what it may do with `env.approval`:
@@ -47,11 +64,11 @@ models:
       approval: read-only
 ```
 
-| Value | Claude Code | Codex | Grok Build | Antigravity |
-|---|---|---|---|---|
-| `read-only` | Reads files and answers | Read-only sandbox | Reads files and answers | File writes and commands denied |
-| `edit` (default) | Edits files in the workspace | Workspace-write sandbox | Reads files and answers | Edits files, no commands |
-| `full` | Everything, no approval | No sandbox, no approval | `--always-approve` | `--dangerously-skip-permissions` |
+| Value | Claude Code | Codex | Grok Build | Antigravity | Mistral Vibe |
+|---|---|---|---|---|---|
+| `read-only` | Reads files and answers | Read-only sandbox | Reads files and answers | File writes and commands denied | `--approval-policy ask` |
+| `edit` (default) | Edits files in the workspace | Workspace-write sandbox | Reads files and answers | Edits files, no commands | `--approval-policy accept-edits` |
+| `full` | Everything, no approval | No sandbox, no approval | `--always-approve` | `--dangerously-skip-permissions` | `--approval-policy auto-approve` |
 
 Grok Build rejects edits and commands it can't get approval for, so it needs `full` to change files.
 
@@ -79,6 +96,8 @@ The agent's tool calls appear in the reply as lines such as *Read src/auth.ts* o
 Agents search the web with their own tools. The globe button in the chat input turns that off, switches to deep research, or has Claude Code and Codex use your own search service instead. See [Web search](/customize/deep-dives/web-search).
 
 Agents get your saved [memories](/customize/deep-dives/memory) at the start of each chat, and Claude Code and Codex can save new ones and search your past chats.
+
+With Mistral Vibe, `model` is a model alias from Vibe's config. It applies when a session starts; follow-ups keep the session's model.
 
 ## Limitations
 

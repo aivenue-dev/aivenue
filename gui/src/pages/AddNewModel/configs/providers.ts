@@ -63,12 +63,17 @@ function externalAgentProvider(options: {
   cli: string;
   signIn: string;
   downloadUrl: string;
+  /** Extra setup in the description, e.g. an optional API key */
+  note?: string;
+  /** Shows an optional API key field linking here */
+  apiKeyUrl?: string;
 }): ProviderInfo {
   return {
     title: options.title,
     provider: options.provider,
     description: `Chat with your own ${options.title}, using its login and tools`,
-    longDescription: `Aivenue runs the ${options.title} you installed, signed in with your own account, so no API key is needed.\n1. Install ${options.title} from [here](${options.downloadUrl})\n2. In a terminal, ${options.signIn} once\n3. Add it here. Each message you send runs ${options.title} in your workspace, and its tool activity is shown in the reply.\n\nBy default it may edit files in the workspace but not run other commands without approval. To change that, set \`env.approval\` on the model in your config to \`read-only\` or \`full\`. Agents can only chat, so use another model for autocomplete and edits.`,
+    longDescription: `Aivenue runs the ${options.title} you installed, signed in with your own account, so no API key is needed.\n1. Install ${options.title} from [here](${options.downloadUrl})\n2. In a terminal, ${options.signIn} once\n3. Add it here. Each message you send runs ${options.title} in your workspace, and its tool activity is shown in the reply.\n\nBy default it may edit files in the workspace but not run other commands without approval. To change that, set \`env.approval\` on the model in your config to \`read-only\` or \`full\`. Agents can only chat, so use another model for autocomplete and edits.${options.note ? `\n\n${options.note}` : ""}`,
+    apiKeyUrl: options.apiKeyUrl,
     tags: [ModelProviderTags.InstalledAgent],
     packages: [
       {
@@ -110,6 +115,15 @@ export const providers: Partial<Record<string, ProviderInfo>> = {
     cli: "agy",
     signIn: "run `agy` and sign in with Google",
     downloadUrl: "https://antigravity.google/docs/cli",
+  }),
+  "mistral-vibe": externalAgentProvider({
+    provider: "mistral-vibe",
+    title: "Mistral Vibe",
+    cli: "vibe",
+    signIn: "run `vibe` and sign in with your Mistral account",
+    downloadUrl: "https://docs.mistral.ai/mistral-vibe/terminal/quickstart",
+    note: "Instead of signing in, you can give it a Mistral API key: it's optional, and Vibe's own sign-in is used without one.",
+    apiKeyUrl: "https://console.mistral.ai/api-keys",
   }),
   cometapi: {
     title: "CometAPI",

@@ -211,6 +211,7 @@ export function constructLlmApi(config: LLMConfig): BaseLlmApi | undefined {
     case "codex":
     case "grok-build":
     case "antigravity":
+    case "mistral-vibe":
       return new ExternalAgentApi(config);
     default:
       return undefined;

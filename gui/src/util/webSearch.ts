@@ -11,7 +11,7 @@ import type { RootState } from "../redux/store";
 export type WebSearchSource = "agent" | "aivenue";
 
 // Agents Aivenue can hand its search tool for a single run (see
-// supportsSearchServer in @aivenue/openai-adapters)
+// supportsToolServer in @aivenue/openai-adapters)
 const AGENTS_WITH_SEARCH_SERVER = ["claude-code", "codex"];
 
 const BACKEND_NAMES: Record<string, string> = {
