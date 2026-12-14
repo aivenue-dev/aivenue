@@ -107,7 +107,7 @@ components:
 
 The panel is a quiet Midnight room next to the developer's code, where only live work is lit. Idle chrome stays ink: dark plum surfaces, Soft white text, tinted mauve secondary text, hairline borders. The accent appears only where something is happening or about to happen: the composer's focus edge, the send button once there is something to send, the dot beside a streaming reply, a toggle that is on, the active settings item.
 
-The system is a set of `--aiv-<name>` overrides layered on the editor's own theme. `styles/theme.ts` resolves every color as `var(--aiv-<name>, var(--vscode-…, default))`, and `styles/brand.ts` puts `aiv-dark` on the body when the editor theme is dark. That gives three regimes. Dark themes get the full brand surfaces. Light themes keep the editor's surfaces and take a Ruby accent. High-contrast themes keep the editor's colors untouched. Density is IDE-native: compact rows, 8px gutters, no boxes inside boxes.
+The system is a set of `--aiv-<name>` overrides layered on the editor's own theme. `gui/src/styles/theme.ts` resolves every color as `var(--aiv-<name>, var(--vscode-…, default))`, and `gui/src/styles/brand.ts` puts `aiv-dark` on the body when the editor theme is dark. That gives three regimes. Dark themes get the full brand surfaces. Light themes keep the editor's surfaces and take a Ruby accent. High-contrast themes keep the editor's colors untouched. Density is IDE-native: compact rows, 8px gutters, no boxes inside boxes.
 
 **Key Characteristics:**
 - Accent on live work only; everything at rest is ink.

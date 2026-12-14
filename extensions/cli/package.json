@@ -28,7 +28,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "watch:logs": "touch ~/.aivenue/logs/cn.log && tail -f ~/.aivenue/logs/cn.log",
+    "watch:logs": "touch ~/.aivenue/logs/aivenue.log && tail -f ~/.aivenue/logs/aivenue.log",
     "prepare": "npm run build",
     "semantic-release": "semantic-release",
     "semantic-release:dry-run": "semantic-release --dry-run"

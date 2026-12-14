@@ -87,4 +87,4 @@ Determine if the Aivenue Docs should be updated based on the changes in the prov
 
 # Context: Aivenue
 
-Aivenue is the leading open-source AI coding agent, with IDE extensions for VS Code and JetBrains, as well as a CLI, `cn`.
+Aivenue is the leading open-source AI coding agent, with IDE extensions for VS Code and JetBrains, as well as a CLI, `aivenue`.

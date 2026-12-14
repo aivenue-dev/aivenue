@@ -17,7 +17,7 @@
 
 _A community fork of [Continue](https://github.com/continuedev/continue), which is no longer maintained._
 
-> **Note:** The JetBrains plugin gets less attention than the VS Code extension and the [Aivenue CLI](https://github.com/itslowis/aivenue/tree/main/extensions/cli) (`cn`), which you can run in a terminal alongside your IDE.
+> **Note:** The JetBrains plugin gets less attention than the VS Code extension and the [Aivenue CLI](https://github.com/itslowis/aivenue/tree/main/extensions/cli) (`aivenue`), which you can run in a terminal alongside your IDE.
 
 ## JetBrains Agent
 

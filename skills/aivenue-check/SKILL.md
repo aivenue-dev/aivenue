@@ -1,5 +1,5 @@
 ---
-name: cn-check
+name: aivenue-check
 description: Install and run the Aivenue CLI (`aivenue`) to execute AI agent checks on local code changes. Use when asked to "run checks", "lint with AI", "review my changes with aivenue", or set up Aivenue CI locally.
 license: Apache-2.0
 metadata:

@@ -199,7 +199,7 @@ jobs:
             - **VS Code**: download the `.vsix` for your platform, then run
               `code --install-extension <file>.vsix` (or Extensions view → `...` → Install from VSIX).
             - **JetBrains**: download the `.zip`, then Settings → Plugins → ⚙ → Install Plugin from Disk.
-            - **CLI**: `npm install -g ./aivenue-cli-${{ inputs.version }}.tgz`, then run `cn`.
+            - **CLI**: `npm install -g ./aivenue-cli-${{ inputs.version }}.tgz`, then run `aivenue`.
 
             Verify downloads against `SHA256SUMS.txt`.
           files: dist/*

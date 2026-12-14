@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Developers working in VS Code or JetBrains, and in the terminal through the `cn` CLI, who want an AI coding assistant in their editor. They chat about their code, let an agent edit and run things in the workspace, and use autocomplete and inline edits while they type.
+Developers working in VS Code or JetBrains, and in the terminal through the `aivenue` CLI, who want an AI coding assistant in their editor. They chat about their code, let an agent edit and run things in the workspace, and use autocomplete and inline edits while they type.
 
 ## Product Purpose
 
