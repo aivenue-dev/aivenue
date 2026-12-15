@@ -343,8 +343,10 @@ export abstract class BaseLLM implements ILLM {
     usage: Usage | undefined,
     error?: any,
   ): InteractionStatus {
-    let promptTokens = this.countTokens(prompt);
-    let generatedTokens = this.countTokens(completion);
+    // What the provider reported, when it did, over local estimates
+    let promptTokens = usage?.promptTokens ?? this.countTokens(prompt);
+    let generatedTokens =
+      usage?.completionTokens ?? this.countTokens(completion);
     let thinkingTokens = thinking ? this.countTokens(thinking) : 0;
 
     void DevDataSqliteDb.logTokensGenerated(
@@ -352,6 +354,7 @@ export abstract class BaseLLM implements ILLM {
       this.providerName,
       promptTokens,
       generatedTokens,
+      usage?.costUsd,
     );
 
     if (typeof error === "undefined") {

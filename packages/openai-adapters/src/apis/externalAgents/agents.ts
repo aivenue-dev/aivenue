@@ -1,5 +1,14 @@
 import type { WebSearchMode } from "../../webSearch.js";
 import { readCodexUsage } from "./codexUsage.js";
+import {
+  anthropicStyleSpend,
+  antigravitySpend,
+  codexSpend,
+  museSpend,
+  openCodeSpend,
+  piSpend,
+  readVibeSessionSpend,
+} from "./spend.js";
 import { usageWindowName } from "./usage.js";
 import type {
   AgentEvent,
@@ -152,18 +161,23 @@ const claudeCode: ExternalAgentDefinition = {
         const limit = parseClaudeRateLimit(line.rate_limit_info);
         return limit ? [{ type: "usage", limits: [limit] }] : [];
       }
-      case "result":
-        return line.is_error
-          ? [
-              {
-                type: "error",
-                message:
-                  typeof line.result === "string" && line.result
-                    ? line.result
-                    : `run ended with ${line.subtype}`,
-              },
-            ]
+      case "result": {
+        // The result totals the whole run, priced by Claude Code
+        const spend = anthropicStyleSpend(line.usage, line.total_cost_usd);
+        const events: AgentEvent[] = spend
+          ? [{ type: "spend", spend, total: true }]
           : [];
+        if (line.is_error) {
+          events.push({
+            type: "error",
+            message:
+              typeof line.result === "string" && line.result
+                ? line.result
+                : `run ended with ${line.subtype}`,
+          });
+        }
+        return events;
+      }
       default:
         return [];
     }
@@ -287,6 +301,10 @@ const codex: ExternalAgentDefinition = {
             default:
               return [];
           }
+        case "turn.completed": {
+          const spend = codexSpend(line.usage);
+          return spend ? [{ type: "spend", spend }] : [];
+        }
         case "turn.failed":
           return [
             { type: "error", message: line.error?.message ?? "turn failed" },
@@ -342,10 +360,17 @@ const grokBuild: ExternalAgentDefinition = {
             ),
           },
         ];
-      case "end":
-        return typeof line.sessionId === "string"
-          ? [{ type: "session", id: line.sessionId }]
-          : [];
+      case "end": {
+        const events: AgentEvent[] =
+          typeof line.sessionId === "string"
+            ? [{ type: "session", id: line.sessionId }]
+            : [];
+        const spend = anthropicStyleSpend(line.usage);
+        if (spend) {
+          events.push({ type: "spend", spend, total: true });
+        }
+        return events;
+      }
       case "error": {
         const error = line.error ?? line.message ?? line.data;
         return [
@@ -426,14 +451,21 @@ const antigravity: ExternalAgentDefinition = {
           }
           return [];
         }
-        case "result":
+        case "result": {
+          const spend = antigravitySpend(line.result?.usage);
+          const events: AgentEvent[] = spend
+            ? [{ type: "spend", spend, total: true }]
+            : [];
+          if (line.result?.status === "ERROR") {
+            events.push({
+              type: "error",
+              message: line.result.error ?? "run failed",
+            });
+          }
           // In stream-json input mode the process waits for more prompts
-          return line.result?.status === "ERROR"
-            ? [
-                { type: "error", message: line.result.error ?? "run failed" },
-                { type: "end" },
-              ]
-            : [{ type: "end" }];
+          events.push({ type: "end" });
+          return events;
+        }
         default:
           return [];
       }
@@ -540,6 +572,7 @@ const mistralVibe: ExternalAgentDefinition = {
   ],
   stdin: ({ prompt }) => prompt,
   createParser: createVibeParser,
+  readSessionSpend: readVibeSessionSpend,
 };
 
 const OPENCODE_APPROVAL_ARGS: Record<ExternalAgentApproval, string[]> = {
@@ -589,6 +622,14 @@ function createOpenCodeParser() {
           summary:
             part.state?.status === "error" ? `${summary} (failed)` : summary,
         });
+        break;
+      }
+      case "step_finish": {
+        // One per model call, each priced by OpenCode
+        const spend = openCodeSpend(part);
+        if (spend) {
+          events.push({ type: "spend", spend });
+        }
         break;
       }
       case "error": {
@@ -660,6 +701,14 @@ function createPiParser() {
         }
         return [];
       }
+      case "message_end": {
+        // One per model call, each priced by Pi
+        const spend =
+          line.message?.role === "assistant"
+            ? piSpend(line.message.usage)
+            : undefined;
+        return spend ? [{ type: "spend", spend }] : [];
+      }
       case "tool_execution_start":
         return [
           {
@@ -720,7 +769,13 @@ function createMuseParser() {
     }
     const type: string = line.payload_type ?? "";
     const payload = line.payload ?? {};
-    if (type === "run.output.delta") {
+    if (type === "run.usage" || type === "exec.usage") {
+      // Taken as the run's total so far, so a repeat doesn't count twice
+      const spend = museSpend(payload);
+      if (spend) {
+        events.push({ type: "spend", spend, total: true });
+      }
+    } else if (type === "run.output.delta") {
       if (typeof payload.text === "string" && payload.text) {
         events.push({ type: "text", text: payload.text });
       }

@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { spendSummary } from "../components/modelSelection/AgentUsageMeter";
 import {
   currentUsage,
   formatClock,
   formatTimeUntil,
+  formatTokenCount,
+  formatUsd,
   tightestWindow,
 } from "./agentUsage";
 
@@ -64,5 +67,39 @@ describe("agent usage", () => {
       ])?.window,
     ).toBe("Weekly");
     expect(tightestWindow([])).toBeUndefined();
+  });
+});
+
+describe("spend formatting", () => {
+  it("prints dollars and token counts compactly", () => {
+    expect(formatUsd(0)).toBe("$0");
+    expect(formatUsd(0.0042)).toBe("$0.004");
+    expect(formatUsd(0.2184)).toBe("$0.22");
+    expect(formatUsd(12.4)).toBe("$12.40");
+    expect(formatTokenCount(950)).toBe("950");
+    expect(formatTokenCount(1234)).toBe("1.2k");
+    expect(formatTokenCount(48_200)).toBe("48k");
+    expect(formatTokenCount(1_250_000)).toBe("1.3M");
+  });
+
+  it("says when only some runs were priced", () => {
+    expect(
+      spendSummary({
+        promptTokens: 12_300,
+        generatedTokens: 1_200,
+        costUsd: 0.31,
+        calls: 4,
+        pricedCalls: 4,
+      }),
+    ).toBe("12k in · 1.2k out · $0.31");
+    expect(
+      spendSummary({
+        promptTokens: 500,
+        generatedTokens: 20,
+        costUsd: 0.05,
+        calls: 3,
+        pricedCalls: 1,
+      }),
+    ).toBe("500 in · 20 out · $0.05 for 1 of 3 runs");
   });
 });

@@ -7,10 +7,15 @@ import {
   ChatCompletionCreateParamsStreaming,
   ChatCompletionMessageParam,
   Completion,
+  CompletionUsage,
   Model,
 } from "openai/resources/index";
 import type { ExternalAgentConfig } from "../../types.js";
-import { chatChunkFromDelta, chatCompletion } from "../../util.js";
+import {
+  chatChunkFromDelta,
+  chatCompletion,
+  usageChatChunk,
+} from "../../util.js";
 import {
   DEEP_RESEARCH_INSTRUCTIONS,
   type WebSearchMode,
@@ -23,6 +28,7 @@ import type {
 import { EXTERNAL_AGENTS } from "./agents.js";
 import type { ExternalAgentProvider } from "./types.js";
 import { runExternalAgent } from "./runAgent.js";
+import { addSpend, subtractSpend } from "./spend.js";
 import {
   clearUsageLimit,
   type ExternalAgentUsage,
@@ -33,6 +39,7 @@ import {
 } from "./usage.js";
 import {
   TOOL_LINE_MARKER,
+  type AgentSpend,
   type AgentToolServer,
   type ExternalAgentDefinition,
 } from "./types.js";
@@ -181,6 +188,12 @@ export class ExternalAgentApi implements BaseLlmApi {
     const cwd = this.config.env?.cwd ?? process.cwd();
     const provider = this.config.provider;
     let runSessionId = sessionId;
+    let spend: AgentSpend | undefined;
+    // Agents that only keep a session total: the run is the difference
+    const spendBefore =
+      sessionId && this.agent.readSessionSpend
+        ? await this.agent.readSessionSpend(sessionId)
+        : undefined;
     try {
       for await (const event of runExternalAgent(
         this.agent,
@@ -231,6 +244,12 @@ export class ExternalAgentApi implements BaseLlmApi {
           case "usage":
             recordUsage(provider, event.limits);
             break;
+          case "spend":
+            spend =
+              event.total || !spend
+                ? event.spend
+                : addSpend(spend, event.spend);
+            break;
           case "error":
             throw new Error(`${this.agent.displayName}: ${event.message}`);
         }
@@ -246,6 +265,14 @@ export class ExternalAgentApi implements BaseLlmApi {
       throw error;
     }
     await this.refreshUsage(runSessionId);
+
+    if (!spend && runSessionId && this.agent.readSessionSpend) {
+      const after = await this.agent.readSessionSpend(runSessionId);
+      spend = after ? subtractSpend(after, spendBefore) : undefined;
+    }
+    if (spend) {
+      yield usageChatChunk({ model: body.model, usage: spendToUsage(spend) });
+    }
 
     yield chatChunkFromDelta({
       delta: {},
@@ -335,4 +362,23 @@ export async function loadExternalAgentUsage(
     }
   }
   return getExternalAgentUsage(provider);
+}
+
+/**
+ * A run's spend as OpenAI usage, with the agent's own price as cost_usd
+ * (not an OpenAI field; Aivenue's core reads it)
+ */
+export function spendToUsage(spend: AgentSpend): CompletionUsage {
+  return {
+    prompt_tokens: spend.inputTokens,
+    completion_tokens: spend.outputTokens,
+    total_tokens: spend.inputTokens + spend.outputTokens,
+    ...(spend.cachedTokens !== undefined && {
+      prompt_tokens_details: { cached_tokens: spend.cachedTokens },
+    }),
+    ...(spend.reasoningTokens !== undefined && {
+      completion_tokens_details: { reasoning_tokens: spend.reasoningTokens },
+    }),
+    ...(spend.costUsd !== undefined && { cost_usd: spend.costUsd }),
+  } as CompletionUsage;
 }

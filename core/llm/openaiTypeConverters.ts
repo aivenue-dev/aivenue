@@ -39,6 +39,7 @@ import {
   TextMessagePart,
   ThinkingChatMessage,
   ToolCallDelta,
+  Usage,
 } from "..";
 import { stripImages } from "../util/messageContent";
 
@@ -344,7 +345,44 @@ export function fromChatResponse(response: ChatCompletion): ChatMessage[] {
   return messages;
 }
 
+/** OpenAI usage as core's, with the cost_usd that installed agents add */
+function fromCompletionUsage(usage: any): Usage | undefined {
+  if (!usage || typeof usage.completion_tokens !== "number") {
+    return undefined;
+  }
+  return {
+    promptTokens: usage.prompt_tokens ?? 0,
+    completionTokens: usage.completion_tokens,
+    ...(typeof usage.cost_usd === "number" && { costUsd: usage.cost_usd }),
+    ...(usage.prompt_tokens_details?.cached_tokens !== undefined && {
+      promptTokensDetails: {
+        cachedTokens: usage.prompt_tokens_details.cached_tokens,
+      },
+    }),
+    ...(usage.completion_tokens_details?.reasoning_tokens !== undefined && {
+      completionTokensDetails: {
+        reasoningTokens: usage.completion_tokens_details.reasoning_tokens,
+      },
+    }),
+  };
+}
+
 export function fromChatCompletionChunk(
+  chunk: ChatCompletionChunk,
+): ChatMessage | undefined {
+  const message = fromChatCompletionChunkDelta(chunk);
+  const usage = fromCompletionUsage(chunk.usage);
+  if (!usage) {
+    return message;
+  }
+  // Usage usually comes alone in the last chunk
+  if (!message) {
+    return { role: "assistant", content: "", usage };
+  }
+  return message.role === "assistant" ? { ...message, usage } : message;
+}
+
+function fromChatCompletionChunkDelta(
   chunk: ChatCompletionChunk,
 ): ChatMessage | undefined {
   const delta = chunk.choices?.[0]?.delta as

@@ -23,17 +23,18 @@ export class DevDataSqliteDb {
         )`,
     );
 
-    // Add tokens_prompt column if it doesn't exist
-    const columnCheckResult = await db.all(
-      "PRAGMA table_info(tokens_generated);",
+    // Columns added after the table first shipped
+    const columns = (await db.all("PRAGMA table_info(tokens_generated);")).map(
+      (col: any) => col.name,
     );
-    const columnExists = columnCheckResult.some(
-      (col: any) => col.name === "tokens_prompt",
-    );
-    if (!columnExists) {
+    if (!columns.includes("tokens_prompt")) {
       await db.exec(
         "ALTER TABLE tokens_generated ADD COLUMN tokens_prompt INTEGER NOT NULL DEFAULT 0;",
       );
+    }
+    // What the call cost in US dollars, when the provider or agent said
+    if (!columns.includes("cost_usd")) {
+      await db.exec("ALTER TABLE tokens_generated ADD COLUMN cost_usd REAL;");
     }
   }
 
@@ -42,12 +43,44 @@ export class DevDataSqliteDb {
     provider: string,
     promptTokens: number,
     generatedTokens: number,
+    costUsd?: number,
   ) {
     const db = await DevDataSqliteDb.get();
     await db?.run(
-      "INSERT INTO tokens_generated (model, provider, tokens_prompt, tokens_generated) VALUES (?, ?, ?, ?)",
-      [model, provider, promptTokens, generatedTokens],
+      "INSERT INTO tokens_generated (model, provider, tokens_prompt, tokens_generated, cost_usd) VALUES (?, ?, ?, ?, ?)",
+      [model, provider, promptTokens, generatedTokens, costUsd ?? null],
     );
+  }
+
+  /**
+   * One provider's tokens and cost since local midnight. Cost sums the calls
+   * that were priced, pricedCalls of the calls
+   */
+  public static async getSpendToday(provider: string): Promise<{
+    promptTokens: number;
+    generatedTokens: number;
+    costUsd?: number;
+    calls: number;
+    pricedCalls: number;
+  }> {
+    const db = await DevDataSqliteDb.get();
+    const row = await db?.get(
+      `SELECT count(*) as calls, sum(tokens_prompt) as promptTokens,
+          sum(tokens_generated) as generatedTokens, sum(cost_usd) as costUsd,
+          count(cost_usd) as pricedCalls
+        FROM tokens_generated
+        WHERE provider = ?
+          AND date(timestamp, 'localtime') = date('now', 'localtime')`,
+      [provider],
+    );
+    const pricedCalls = row?.pricedCalls ?? 0;
+    return {
+      calls: row?.calls ?? 0,
+      pricedCalls,
+      promptTokens: row?.promptTokens ?? 0,
+      generatedTokens: row?.generatedTokens ?? 0,
+      costUsd: pricedCalls > 0 ? row.costUsd : undefined,
+    };
   }
 
   public static async getTokensPerDay() {

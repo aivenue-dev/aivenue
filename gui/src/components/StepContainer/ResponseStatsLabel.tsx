@@ -1,8 +1,13 @@
-import { BoltIcon, ClockIcon } from "@heroicons/react/24/outline";
+import {
+  BoltIcon,
+  ClockIcon,
+  CurrencyDollarIcon,
+} from "@heroicons/react/24/outline";
 import { ResponseStats } from "core";
 import { useEffect, useState } from "react";
 import { shallowEqual } from "react-redux";
 import { useAppSelector } from "../../redux/hooks";
+import { formatUsd } from "../../util/agentUsage";
 import { ToolTip } from "../gui/Tooltip";
 
 /** Below a second as "0.8s", then "12s", "1m 05s" */
@@ -32,7 +37,14 @@ export function summarizeResponseStats(stats: ResponseStats[]) {
   );
   const tokensPerSecond =
     generatingMs > 0 ? outputTokens / (generatingMs / 1000) : undefined;
+  // Only what was reported; a reply with none has neither
+  const sumReported = (values: (number | undefined)[]) =>
+    values.some((value) => value !== undefined)
+      ? values.reduce<number>((sum, value) => sum + (value ?? 0), 0)
+      : undefined;
   return {
+    inputTokens: sumReported(stats.map((s) => s.inputTokens)),
+    costUsd: sumReported(stats.map((s) => s.costUsd)),
     endAt,
     durationMs,
     outputTokens,
@@ -110,9 +122,17 @@ function StatsHud({
   return (
     <ToolTip
       place="top"
-      content={`${approx}${summary.outputTokens.toLocaleString()} output tokens${
-        summary.estimated ? ", estimated from the reply's length" : ""
-      }`}
+      content={[
+        summary.inputTokens !== undefined &&
+          `${summary.inputTokens.toLocaleString()} input tokens`,
+        `${approx}${summary.outputTokens.toLocaleString()} output tokens${
+          summary.estimated ? ", estimated from the reply's length" : ""
+        }`,
+        summary.costUsd !== undefined &&
+          `${formatUsd(summary.costUsd)}, as priced by the provider`,
+      ]
+        .filter(Boolean)
+        .join(" · ")}
     >
       <span
         className="aiv-hud text-description-muted mr-auto"
@@ -127,6 +147,12 @@ function StatsHud({
             <BoltIcon className="h-3 w-3" aria-hidden />
             {approx}
             {Math.round(speed)} tok/s
+          </span>
+        )}
+        {summary.costUsd !== undefined && (
+          <span>
+            <CurrencyDollarIcon className="h-3 w-3" aria-hidden />
+            {formatUsd(summary.costUsd).slice(1)}
           </span>
         )}
       </span>

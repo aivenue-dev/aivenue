@@ -407,6 +407,8 @@ export interface ThinkingChatMessage {
 export interface Usage {
   completionTokens: number;
   promptTokens: number;
+  /** US dollars, when the provider or agent prices the call itself */
+  costUsd?: number;
   promptTokensDetails?: {
     cachedTokens?: number;
     /** This an Anthropic-specific property */
@@ -558,6 +560,10 @@ export interface ResponseStats {
   outputTokens: number;
   /** Counted from the output's length, as the model reported no usage */
   estimated: boolean;
+  /** Input tokens, cached included, when the model reported usage */
+  inputTokens?: number;
+  /** US dollars, when the provider or agent priced the call */
+  costUsd?: number;
 }
 
 export interface LLMFullCompletionOptions extends BaseCompletionOptions {

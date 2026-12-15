@@ -262,6 +262,8 @@ export const streamNormalInput = createAsyncThunk<
       let firstOutputAt: number | undefined;
       let outputChars = 0;
       let reportedTokens: number | undefined;
+      let reportedInputTokens: number | undefined;
+      let reportedCostUsd: number | undefined;
       let next = await gen.next();
       while (!next.done) {
         if (!getState().session.isStreaming) {
@@ -277,6 +279,8 @@ export const streamNormalInput = createAsyncThunk<
           outputChars += chars;
           if (message.role === "assistant" && message.usage) {
             reportedTokens = message.usage.completionTokens;
+            reportedInputTokens = message.usage.promptTokens;
+            reportedCostUsd = message.usage.costUsd;
           }
         }
         dispatch(streamUpdate(next.value));
@@ -292,6 +296,8 @@ export const streamNormalInput = createAsyncThunk<
             outputTokens:
               reportedTokens ?? Math.ceil(outputChars / CHARS_PER_TOKEN),
             estimated: reportedTokens === undefined,
+            inputTokens: reportedInputTokens,
+            costUsd: reportedCostUsd,
           }),
         );
       }

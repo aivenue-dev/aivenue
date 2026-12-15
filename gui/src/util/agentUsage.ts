@@ -56,3 +56,25 @@ export function tightestWindow(
     undefined,
   );
 }
+
+/** "$0.22", "$0.004", "$12.40" */
+export function formatUsd(usd: number): string {
+  if (usd === 0) {
+    return "$0";
+  }
+  if (usd < 0.01) {
+    return `$${usd.toPrecision(1)}`;
+  }
+  return `$${usd.toFixed(2)}`;
+}
+
+/** "950", "12.3k", "1.2M" */
+export function formatTokenCount(tokens: number): string {
+  if (tokens < 1000) {
+    return String(Math.round(tokens));
+  }
+  if (tokens < 1_000_000) {
+    return `${(tokens / 1000).toFixed(tokens < 10_000 ? 1 : 0)}k`;
+  }
+  return `${(tokens / 1_000_000).toFixed(1)}M`;
+}

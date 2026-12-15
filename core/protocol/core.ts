@@ -70,6 +70,15 @@ export interface AgentUsageInfo {
   limitMessage?: string;
   /** When that limit lifts (epoch ms), if known */
   limitedUntil?: number;
+  /** What runs used since local midnight */
+  spendToday?: {
+    promptTokens: number;
+    generatedTokens: number;
+    /** US dollars over pricedCalls of the calls, when the agent prices them */
+    costUsd?: number;
+    calls: number;
+    pricedCalls: number;
+  };
 }
 
 export type ToCoreFromIdeOrWebviewProtocol = {

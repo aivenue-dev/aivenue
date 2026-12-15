@@ -54,12 +54,29 @@ export interface AgentUsageLimit {
   reached: boolean;
 }
 
+/** Tokens (and money, when the agent prices them) one run used */
+export interface AgentSpend {
+  /** Everything the model read, cached input included */
+  inputTokens: number;
+  /** Everything it wrote, reasoning included */
+  outputTokens: number;
+  cachedTokens?: number;
+  reasoningTokens?: number;
+  /** US dollars, as the agent itself computed it */
+  costUsd?: number;
+}
+
 export type AgentEvent =
   | { type: "text"; text: string }
   | { type: "reasoning"; text: string }
   | { type: "tool"; summary: string }
   | { type: "session"; id: string }
   | { type: "usage"; limits: AgentUsageLimit[] }
+  /**
+   * What a model call used, added to the run's total; with total, the whole
+   * run's spend so far instead
+   */
+  | { type: "spend"; spend: AgentSpend; total?: boolean }
   | { type: "error"; message: string }
   /** The run is over even if the process keeps running */
   | { type: "end" };
@@ -120,4 +137,9 @@ export interface ExternalAgentDefinition {
    * session or else of the most recent one
    */
   readUsage?(sessionId?: string): Promise<AgentUsageLimit[] | undefined>;
+  /**
+   * For agents that only keep token counts on disk: a session's total so far
+   * (the run's spend is the difference across it)
+   */
+  readSessionSpend?(sessionId: string): Promise<AgentSpend | undefined>;
 }

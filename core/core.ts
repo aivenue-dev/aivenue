@@ -805,7 +805,21 @@ export class Core {
       if (!model || !isExternalAgentProvider(model.providerName)) {
         return null;
       }
-      return (await loadExternalAgentUsage(model.providerName)) ?? null;
+      const [usage, spendToday] = await Promise.all([
+        loadExternalAgentUsage(model.providerName),
+        DevDataSqliteDb.getSpendToday(model.providerName).catch(
+          () => undefined,
+        ),
+      ]);
+      if (!usage && !spendToday?.calls) {
+        return null;
+      }
+      return {
+        limits: usage?.limits ?? [],
+        limitMessage: usage?.limitMessage,
+        limitedUntil: usage?.limitedUntil,
+        spendToday: spendToday?.calls ? spendToday : undefined,
+      };
     });
 
     on("addAutocompleteModel", this.handleAddAutocompleteModel.bind(this));

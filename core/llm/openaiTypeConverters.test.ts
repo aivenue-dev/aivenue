@@ -879,3 +879,54 @@ describe("fromChatCompletionChunk", () => {
     });
   });
 });
+
+describe("fromChatCompletionChunk usage", () => {
+  it("turns a usage-only chunk into an assistant message with usage", () => {
+    const message = fromChatCompletionChunk({
+      id: "",
+      created: 0,
+      model: "m",
+      object: "chat.completion.chunk",
+      choices: [],
+      usage: {
+        prompt_tokens: 15,
+        completion_tokens: 3,
+        total_tokens: 18,
+        prompt_tokens_details: { cached_tokens: 5 },
+        cost_usd: 0.03,
+      } as any,
+    });
+    expect(message).toEqual({
+      role: "assistant",
+      content: "",
+      usage: {
+        promptTokens: 15,
+        completionTokens: 3,
+        costUsd: 0.03,
+        promptTokensDetails: { cachedTokens: 5 },
+      },
+    });
+  });
+
+  it("keeps usage that arrives with the last content", () => {
+    const message = fromChatCompletionChunk({
+      id: "",
+      created: 0,
+      model: "m",
+      object: "chat.completion.chunk",
+      choices: [
+        {
+          index: 0,
+          delta: { content: "hi" },
+          finish_reason: "stop",
+          logprobs: null,
+        },
+      ],
+      usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
+    });
+    expect(message).toMatchObject({
+      content: "hi",
+      usage: { promptTokens: 1, completionTokens: 1 },
+    });
+  });
+});
