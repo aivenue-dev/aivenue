@@ -82,6 +82,7 @@ class MessageTypes {
             "config/ideSettingsUpdate",
             "config/addLocalWorkspaceBlock",
             "config/addGlobalRule",
+            "config/addContextSource",
             "config/deleteRule",
             "config/getSerializedProfileInfo",
             "config/deleteModel",
@@ -140,6 +141,7 @@ class MessageTypes {
             //
             "onboarding/complete",
             "externalAgents/installed",
+            "externalAgents/models",
             "addAutocompleteModel",
             "didChangeSelectedProfile",
             "tools/call",

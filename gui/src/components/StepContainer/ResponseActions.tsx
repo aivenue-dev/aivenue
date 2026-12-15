@@ -9,6 +9,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { useCompactConversation } from "../../util/compactConversation";
 import { CopyIconButton } from "../gui/CopyIconButton";
 import HeaderButtonWithToolTip from "../gui/HeaderButtonWithToolTip";
+import { ResponseStatsLabel } from "./ResponseStatsLabel";
 
 export interface ResponseActionsProps {
   isTruncated: boolean;
@@ -44,6 +45,7 @@ export default function ResponseActions({
 
   return (
     <div className="text-description-muted mx-2 flex cursor-default items-center justify-end space-x-1 bg-transparent pb-0 text-xs">
+      <ResponseStatsLabel index={index} />
       <HeaderButtonWithToolTip
         testId={`compact-button-${index}`}
         text={

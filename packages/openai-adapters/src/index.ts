@@ -263,6 +263,10 @@ export {
   type ExternalAgentProvider,
 } from "./apis/externalAgents/types.js";
 export { findInstalledExternalAgents } from "./apis/externalAgents/detect.js";
+export {
+  listExternalAgentModels,
+  type AgentModel,
+} from "./apis/externalAgents/models.js";
 export type { ExternalAgentChatParams } from "./apis/externalAgents/ExternalAgentApi.js";
 export {
   DEEP_RESEARCH_INSTRUCTIONS,

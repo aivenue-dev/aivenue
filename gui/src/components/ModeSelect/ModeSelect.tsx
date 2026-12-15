@@ -98,7 +98,7 @@ export function ModeSelect() {
             {mode === "chat" ? "Chat" : mode === "agent" ? "Agent" : "Plan"}
           </span>
           <ChevronDownIcon
-            className="h-2 w-2 flex-shrink-0"
+            className="h-2.5 w-2.5 flex-shrink-0"
             aria-hidden="true"
           />
         </ListboxButton>

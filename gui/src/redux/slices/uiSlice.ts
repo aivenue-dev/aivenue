@@ -34,6 +34,8 @@ type UIState = {
   webSearchMode: WebSearchMode;
   /** Model title -> search with the installed agent's own search or Aivenue's */
   webSearchSources: Record<string, WebSearchSource>;
+  /** Installed agent's model title -> the model it runs; unset uses its default */
+  agentModels: Record<string, string>;
 };
 
 export const DEFAULT_TOOL_SETTING: ToolPolicy = "allowedWithPermission";
@@ -56,6 +58,7 @@ export const DEFAULT_UI_SLICE: UIState = {
   reasoningSettings: {},
   webSearchMode: "web",
   webSearchSources: {},
+  agentModels: {},
 };
 
 export const uiSlice = createSlice({
@@ -158,6 +161,17 @@ export const uiSlice = createSlice({
     ) => {
       state.webSearchSources[action.payload.modelTitle] = action.payload.source;
     },
+    setAgentModel: (
+      state,
+      action: PayloadAction<{ modelTitle: string; model?: string }>,
+    ) => {
+      const { modelTitle, model } = action.payload;
+      if (model) {
+        state.agentModels[modelTitle] = model;
+      } else {
+        delete state.agentModels[modelTitle];
+      }
+    },
     setReasoningSetting: (
       state,
       action: PayloadAction<{ modelTitle: string; enabled: boolean }>,
@@ -182,6 +196,7 @@ export const {
   toggleRuleSetting,
   setTTSActive,
   setReasoningSetting,
+  setAgentModel,
   setWebSearchMode,
   setWebSearchSource,
 } = uiSlice.actions;

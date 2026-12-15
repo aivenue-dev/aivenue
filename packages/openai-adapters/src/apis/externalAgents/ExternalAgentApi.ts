@@ -22,7 +22,11 @@ import type {
 } from "../base.js";
 import { EXTERNAL_AGENTS } from "./agents.js";
 import { runExternalAgent } from "./runAgent.js";
-import type { AgentToolServer, ExternalAgentDefinition } from "./types.js";
+import {
+  TOOL_LINE_MARKER,
+  type AgentToolServer,
+  type ExternalAgentDefinition,
+} from "./types.js";
 
 /** Conversations remembered for resuming their agent session */
 const MAX_REMEMBERED_SESSIONS = 200;
@@ -203,7 +207,7 @@ export class ExternalAgentApi implements BaseLlmApi {
           if (summary.length > MAX_TOOL_SUMMARY_LENGTH) {
             summary = `${summary.slice(0, MAX_TOOL_SUMMARY_LENGTH - 1)}…`;
           }
-          const line = `${separator}*${summary}*\n\n`;
+          const line = `${separator}*${TOOL_LINE_MARKER}${summary}*\n\n`;
           output += line;
           yield chunk({ content: line });
           break;

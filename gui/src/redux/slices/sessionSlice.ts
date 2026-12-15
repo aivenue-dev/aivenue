@@ -24,6 +24,7 @@ import {
   Tool,
   ToolCallDelta,
   ToolCallState,
+  ResponseStats,
 } from "core";
 import { mergeReasoningDetails } from "core/llm/openaiTypeConverters";
 import { NEW_SESSION_TITLE } from "core/util/constants";
@@ -265,6 +266,12 @@ export const sessionSlice = createSlice({
       if (lastMessage.reasoning?.active) {
         lastMessage.reasoning.active = false;
         lastMessage.reasoning.endAt = Date.now();
+      }
+    },
+    setResponseStats: (state, { payload }: PayloadAction<ResponseStats>) => {
+      const lastItem = state.history.at(-1);
+      if (lastItem && lastItem.message.role !== "user") {
+        lastItem.responseStats = payload;
       }
     },
     setActive: (state) => {
@@ -1047,6 +1054,7 @@ export const selectApplyStateByToolCallId = createSelector(
 
 export const {
   updateFileSymbols,
+  setResponseStats,
   setContextItemsAtIndex,
   addContextItemsAtIndex,
   setAppliedRulesAtIndex,

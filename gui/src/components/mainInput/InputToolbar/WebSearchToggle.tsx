@@ -43,7 +43,7 @@ export function WebSearchToggle() {
         <HoverItem
           onClick={() => ideMessenger.post("openUrl", WEB_SEARCH_DOCS_URL)}
         >
-          <GlobeAltIconOutline className="h-3 w-3 opacity-60 hover:brightness-125" />
+          <GlobeAltIconOutline className="h-3.5 w-3.5 opacity-60 hover:brightness-125" />
         </HoverItem>
       </ToolTip>
     );
@@ -90,9 +90,9 @@ export function WebSearchToggle() {
             className="text-description gap-0.5 border-none bg-transparent px-1 py-0.5 hover:brightness-125"
           >
             {isOn ? (
-              <GlobeAltIconSolid className="h-3 w-3 brightness-200" />
+              <GlobeAltIconSolid className="h-3.5 w-3.5 brightness-200" />
             ) : (
-              <GlobeAltIconOutline className="h-3 w-3" />
+              <GlobeAltIconOutline className="h-3.5 w-3.5" />
             )}
             {mode === "deep" && <span className="text-[10px]">Deep</span>}
           </ListboxButton>

@@ -20,6 +20,7 @@ import { setReasoningSetting } from "../../redux/slices/uiSlice";
 import { exitEdit } from "../../redux/thunks/edit";
 import { getMetaKeyLabel, isMetaEquivalentKeyPressed } from "../../util";
 import { ToolTip } from "../gui/Tooltip";
+import { AgentModelSelect } from "../modelSelection/AgentModelSelect";
 import ModelSelect from "../modelSelection/ModelSelect";
 import { ModeSelect } from "../ModeSelect";
 import { useFontSize } from "../ui/font";
@@ -72,8 +73,8 @@ function InputToolbar(props: InputToolbarProps) {
 
   const supportsReasoning = modelSupportsReasoning(defaultModel);
 
-  const smallFont = useFontSize(-2);
-  const tinyFont = useFontSize(-3);
+  const smallFont = useFontSize(-1);
+  const tinyFont = useFontSize(-2);
 
   return (
     <>
@@ -97,6 +98,7 @@ function InputToolbar(props: InputToolbarProps) {
               <ModelSelect />
             </HoverItem>
           </ToolTip>
+          {!isInEdit && <AgentModelSelect />}
           <div className="xs:flex text-description -mb-1 hidden items-center transition-colors duration-200">
             {props.toolbarOptions?.hideImageUpload ||
               (supportsImages && (
@@ -120,7 +122,7 @@ function InputToolbar(props: InputToolbarProps) {
                   <ToolTip place="top" content="Attach Image">
                     <HoverItem className="">
                       <PhotoIcon
-                        className="h-3 w-3 hover:brightness-125"
+                        className="h-3.5 w-3.5 hover:brightness-125"
                         onClick={(e) => {
                           fileInputRef.current?.click();
                         }}
@@ -132,7 +134,7 @@ function InputToolbar(props: InputToolbarProps) {
             {props.toolbarOptions?.hideAddContext || (
               <ToolTip place="top" content="Attach Context">
                 <HoverItem onClick={props.onAddContextItem}>
-                  <AtSymbolIcon className="h-3 w-3 hover:brightness-125" />
+                  <AtSymbolIcon className="h-3.5 w-3.5 hover:brightness-125" />
                 </HoverItem>
               </ToolTip>
             )}
@@ -160,9 +162,9 @@ function InputToolbar(props: InputToolbarProps) {
                   }
                 >
                   {hasReasoningEnabled ? (
-                    <LightBulbIconSolid className="h-3 w-3 brightness-200 hover:brightness-150" />
+                    <LightBulbIconSolid className="h-3.5 w-3.5 brightness-200 hover:brightness-150" />
                   ) : (
-                    <LightBulbIconOutline className="h-3 w-3 hover:brightness-150" />
+                    <LightBulbIconOutline className="h-3.5 w-3.5 hover:brightness-150" />
                   )}
                 </ToolTip>
               </HoverItem>

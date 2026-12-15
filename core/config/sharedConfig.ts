@@ -133,9 +133,9 @@ export function modifyAnyConfigWithSharedConfig<
     configCopy.ui.showChatScrollbar = sharedConfig.showChatScrollbar;
   }
 
-  if (sharedConfig.disableIndexing !== undefined) {
-    configCopy.disableIndexing = sharedConfig.disableIndexing;
-  }
+  // Indexing is deprecated, so it's off unless the user turned it on
+  configCopy.disableIndexing =
+    sharedConfig.disableIndexing ?? configCopy.disableIndexing ?? true;
   if (sharedConfig.disableSessionTitles !== undefined) {
     configCopy.disableSessionTitles = sharedConfig.disableSessionTitles;
   }

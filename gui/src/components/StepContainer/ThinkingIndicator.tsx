@@ -1,43 +1,50 @@
 import { ChatHistoryItem } from "core";
 import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
-import { selectSelectedChatModel } from "../../redux/slices/configSlice";
+import { formatDuration } from "./ResponseStatsLabel";
 
 interface ThinkingIndicatorProps {
   historyItem: ChatHistoryItem;
 }
-/*
-    Thinking animation
-    Only for reasoning (long load time) models for now
-*/
-const ThinkingIndicator = ({ historyItem }: ThinkingIndicatorProps) => {
-  // Animation for thinking ellipses
-  const [animation, setAnimation] = useState(2);
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setAnimation((prevState) => (prevState === 2 ? 0 : prevState + 1));
-    }, 600);
-    return () => {
-      clearInterval(interval);
-    };
-  }, []);
 
-  const selectedModel = useAppSelector(selectSelectedChatModel);
+/**
+ * While the last reply streams: a pulsing dot and how long it has taken,
+ * with "Thinking" until the model writes something.
+ */
+const ThinkingIndicator = ({ historyItem }: ThinkingIndicatorProps) => {
   const isStreaming = useAppSelector((state) => state.session.isStreaming);
+  const [startedAt] = useState(() => Date.now());
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!isStreaming) {
+      return;
+    }
+    const interval = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(interval);
+  }, [isStreaming]);
+
+  if (!isStreaming) {
+    return null;
+  }
 
   const hasContent = Array.isArray(historyItem.message.content)
     ? !!historyItem.message.content.length
     : !!historyItem.message.content;
-  const isO1 = selectedModel?.model.startsWith("o1");
   const isThinking =
-    isStreaming && !historyItem.isGatheringContext && !hasContent;
-  if (!isThinking || !isO1) {
-    return null;
-  }
+    !hasContent || (!!historyItem.reasoning && !historyItem.reasoning.endAt);
+  const elapsed = now - startedAt;
 
   return (
-    <div className="px-2 py-2">
-      <span className="text-lightgray">{`Thinking.${".".repeat(animation)}`}</span>
+    <div
+      className="text-description-muted flex items-center gap-2 px-2 pb-1 pt-2 text-xs"
+      role="status"
+    >
+      <span className="aiv-live-dot !m-0" aria-hidden />
+      <span className="tabular-nums">
+        {isThinking ? "Thinking" : "Responding"}
+        {elapsed >= 1000 && ` · ${formatDuration(elapsed)}`}
+      </span>
     </div>
   );
 };

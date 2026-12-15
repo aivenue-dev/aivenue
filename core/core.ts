@@ -1,5 +1,9 @@
 import { fetchwithRequestOptions } from "@aivenue/fetch";
-import { findInstalledExternalAgents } from "@aivenue/openai-adapters";
+import {
+  findInstalledExternalAgents,
+  isExternalAgentProvider,
+  listExternalAgentModels,
+} from "@aivenue/openai-adapters";
 import * as URI from "uri-js";
 import { v4 as uuidv4 } from "uuid";
 
@@ -63,6 +67,7 @@ import {
   setupProviderConfig,
   setupQuickstartConfig,
 } from "./config/onboarding";
+import { addContextSource } from "./config/workspace/contextSources";
 import {
   createNewGlobalRuleFile,
   createNewWorkspaceBlockFile,
@@ -378,6 +383,14 @@ export class Core {
       walkDirCache.invalidate();
       await this.configHandler.reloadConfig(
         "Local block created (config/addLocalWorkspaceBlock message)",
+      );
+    });
+
+    on("config/addContextSource", async (msg) => {
+      await addContextSource(this.ide, msg.data.source);
+      walkDirCache.invalidate();
+      await this.configHandler.reloadConfig(
+        "Context source added (config/addContextSource message)",
       );
     });
 
@@ -773,6 +786,16 @@ export class Core {
 
     on("onboarding/complete", this.handleCompleteOnboarding.bind(this));
     on("externalAgents/installed", () => findInstalledExternalAgents());
+    on("externalAgents/models", async (msg) => {
+      const { config } = await this.configHandler.loadConfig();
+      const model = config?.modelsByRole.chat.find(
+        (model) => model.title === msg.data.modelTitle,
+      );
+      if (!model || !isExternalAgentProvider(model.providerName)) {
+        return [];
+      }
+      return listExternalAgentModels(model.providerName, model.apiKey);
+    });
 
     on("addAutocompleteModel", this.handleAddAutocompleteModel.bind(this));
 

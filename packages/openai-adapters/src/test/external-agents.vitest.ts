@@ -9,9 +9,10 @@ import {
   type ExternalAgentChatParams,
 } from "../apis/externalAgents/ExternalAgentApi.js";
 import { runExternalAgent } from "../apis/externalAgents/runAgent.js";
-import type {
-  AgentEvent,
-  ExternalAgentDefinition,
+import {
+  TOOL_LINE_MARKER,
+  type AgentEvent,
+  type ExternalAgentDefinition,
 } from "../apis/externalAgents/types.js";
 
 function parseAll(agent: ExternalAgentDefinition, lines: unknown[]) {
@@ -469,7 +470,9 @@ describe("ExternalAgentApi", () => {
       { role: "system", content: "not forwarded" },
       { role: "user", content: "hello" },
     ]);
-    expect(first).toBe('*Read a.txt*\n\nresumed=none prompt="hello"');
+    expect(first).toBe(
+      `*${TOOL_LINE_MARKER}Read a.txt*\n\nresumed=none prompt="hello"`,
+    );
 
     const second = await reply(api, [
       { role: "user", content: "hello" },

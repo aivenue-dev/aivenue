@@ -23,6 +23,18 @@ const BLOCK_TYPE_CONFIG: Record<
   mcpServers: { singular: "MCP server", filename: "mcp-server" },
 };
 
+const MCP_SERVER_EXAMPLE = `# Replace [] above with your servers, for example:
+# mcpServers:
+#   - name: My local server
+#     command: npx
+#     args:
+#       - -y
+#       - "@scope/my-mcp-server"
+#   - name: My remote server
+#     type: streamable-http
+#     url: https://example.com/mcp
+`;
+
 function getContentsForNewBlock(blockType: BlockType): ConfigYaml {
   const configYaml: ConfigYaml = {
     name: `New ${BLOCK_TYPE_CONFIG[blockType]?.singular}`,
@@ -70,14 +82,9 @@ function getContentsForNewBlock(blockType: BlockType): ConfigYaml {
       ];
       break;
     case "mcpServers":
-      configYaml.mcpServers = [
-        {
-          name: "New MCP server",
-          command: "npx",
-          args: ["-y", "<your-mcp-server>"],
-          env: {},
-        },
-      ];
+      // Empty until the user adds one (see MCP_SERVER_EXAMPLE), so the new
+      // file doesn't fail to connect
+      configYaml.mcpServers = [];
       break;
   }
 
@@ -104,6 +111,10 @@ export function getFileContent(blockType: BlockType): string {
         description: "New prompt",
         invokable: true,
       },
+    );
+  } else if (blockType === "mcpServers") {
+    return (
+      YAML.stringify(getContentsForNewBlock(blockType)) + MCP_SERVER_EXAMPLE
     );
   } else {
     return YAML.stringify(getContentsForNewBlock(blockType));

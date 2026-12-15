@@ -7,6 +7,7 @@ import {
 } from "../autocomplete/util/types";
 import { ProfileDescription } from "../config/ProfileLifecycleManager";
 import { SharedConfigSchema } from "../config/sharedConfig";
+import type { ContextSource } from "../config/workspace/contextSourceInfo";
 import { GlobalContextModelSelections } from "../util/GlobalContext";
 
 import {
@@ -81,6 +82,8 @@ export type ToCoreFromIdeOrWebviewProtocol = {
     void,
   ];
   "config/addGlobalRule": [undefined | { baseFilename?: string }, void];
+  /** A project rule, or an MCP server for docs or other repos */
+  "config/addContextSource": [{ source: ContextSource }, void];
   "config/deleteRule": [{ filepath: string }, void];
   "config/newPromptFile": [undefined, void];
   "config/newAssistantFile": [undefined, void];
@@ -269,6 +272,11 @@ export type ToCoreFromIdeOrWebviewProtocol = {
   "externalAgents/installed": [
     undefined,
     { provider: string; displayName: string }[],
+  ];
+  /** The models an installed agent's CLI can list, for the chat model titled so */
+  "externalAgents/models": [
+    { modelTitle: string },
+    { id: string; name: string }[],
   ];
 
   // File changes

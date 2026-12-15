@@ -258,6 +258,10 @@ describe("streamResponseThunk", () => {
         ],
       },
       {
+        type: "session/setResponseStats",
+        payload: expect.any(Object),
+      },
+      {
         type: "session/addPromptCompletionPair",
         payload: [
           {
@@ -440,6 +444,7 @@ describe("streamResponseThunk", () => {
               id: "mock-uuid-123",
               role: "assistant",
             },
+            responseStats: expect.any(Object),
             promptLogs: [
               {
                 completion: "Hi there!",
@@ -591,6 +596,7 @@ describe("streamResponseThunk", () => {
       "symbols/updateFromContextItems/fulfilled",
       "session/streamUpdate",
       "session/streamUpdate",
+      "session/setResponseStats",
       "session/addPromptCompletionPair",
       "session/setToolGenerated",
       "chat/callTool/pending",
@@ -608,6 +614,7 @@ describe("streamResponseThunk", () => {
       "session/setIsPruned",
       "session/setContextPercentage",
       "session/streamUpdate",
+      "session/setResponseStats",
       "session/addPromptCompletionPair",
       "session/setInactive",
       "chat/streamNormalInput/fulfilled",
@@ -790,6 +797,7 @@ describe("streamResponseThunk", () => {
                 },
               ],
             },
+            responseStats: expect.any(Object),
             promptLogs: [
               {
                 completion: "I'll search the codebase for you.",
@@ -841,6 +849,7 @@ describe("streamResponseThunk", () => {
               id: "mock-uuid-123",
               role: "assistant",
             },
+            responseStats: expect.any(Object),
             promptLogs: [
               {
                 completion: "Search completed.",
@@ -1048,6 +1057,10 @@ describe("streamResponseThunk", () => {
         payload: undefined,
       },
       {
+        type: "session/setResponseStats",
+        payload: expect.any(Object),
+      },
+      {
         type: "chat/streamNormalInput/fulfilled",
         meta: {
           arg: {
@@ -1244,6 +1257,7 @@ describe("streamResponseThunk", () => {
               role: "assistant",
             },
             // No promptLogs because streaming was stopped before completion
+            responseStats: expect.any(Object),
           },
         ],
         id: "session-123",

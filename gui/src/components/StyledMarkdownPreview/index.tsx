@@ -1,4 +1,6 @@
+import { WrenchScrewdriverIcon } from "@heroicons/react/24/outline";
 import { ctxItemToRifWithContents } from "core/commands/util";
+import { TOOL_LINE_MARKER } from "core/llm/externalAgentDisplay";
 import { memo, useEffect, useMemo, useRef } from "react";
 import { useRemark } from "react-remark";
 import rehypeKatex from "rehype-katex";
@@ -135,6 +137,11 @@ const StyledMarkdown = styled.div<{
   /* Long unbroken text wraps instead of widening the chat */
   min-width: 0;
   overflow-wrap: anywhere;
+
+  /* A tool call line of an installed agent, on its own line */
+  p:has(> .aiv-tool-line:only-child) {
+    margin: 0.35em 0;
+  }
 
   p,
   li,
@@ -365,6 +372,24 @@ const StyledMarkdownPreview = memo(function StyledMarkdownPreview(
             return <MermaidBlock code={codeText} />;
           }
           return <code {...codeProps}>{codeProps.children}</code>;
+        },
+        em: ({ ...emProps }) => {
+          const [first, ...rest] = ([] as unknown[]).concat(emProps.children);
+          if (typeof first === "string" && first.startsWith(TOOL_LINE_MARKER)) {
+            return (
+              <span className="aiv-tool-line text-description inline-flex max-w-full items-center gap-1.5 text-[0.9em]">
+                <WrenchScrewdriverIcon
+                  className="text-description-muted h-3 w-3 shrink-0"
+                  aria-hidden
+                />
+                <span className="min-w-0 truncate">
+                  {first.slice(TOOL_LINE_MARKER.length)}
+                  {rest as React.ReactNode[]}
+                </span>
+              </span>
+            );
+          }
+          return <em {...emProps}>{emProps.children}</em>;
         },
         img: ({ ...imgProps }) => {
           return (

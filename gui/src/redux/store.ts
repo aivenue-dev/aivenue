@@ -59,6 +59,7 @@ const saveSubsetFilters = [
     "reasoningSettings",
     "webSearchMode",
     "webSearchSources",
+    "agentModels",
   ]),
   createFilter("indexing", []),
   createFilter("tabs", ["tabs"]),

@@ -266,6 +266,7 @@ describe("streamResponseThunk - tool calls", () => {
       "symbols/updateFromContextItems/fulfilled",
       "session/streamUpdate",
       "session/streamUpdate",
+      "session/setResponseStats",
       "session/addPromptCompletionPair",
       "session/setToolGenerated",
       "chat/callTool/pending",
@@ -283,6 +284,7 @@ describe("streamResponseThunk - tool calls", () => {
       "session/setIsPruned",
       "session/setContextPercentage",
       "session/streamUpdate",
+      "session/setResponseStats",
       "session/addPromptCompletionPair",
       "session/setInactive",
       "chat/streamNormalInput/fulfilled",
@@ -477,6 +479,7 @@ describe("streamResponseThunk - tool calls", () => {
                 },
               ],
             },
+            responseStats: expect.any(Object),
             promptLogs: [
               {
                 completion: "I'll search the codebase for you.",
@@ -528,6 +531,7 @@ describe("streamResponseThunk - tool calls", () => {
               id: "mock-uuid-123",
               role: "assistant",
             },
+            responseStats: expect.any(Object),
             promptLogs: [
               {
                 completion: "Search completed.",
@@ -776,6 +780,10 @@ describe("streamResponseThunk - tool calls", () => {
         ],
       },
       {
+        type: "session/setResponseStats",
+        payload: expect.any(Object),
+      },
+      {
         type: "session/addPromptCompletionPair",
         payload: [
           {
@@ -1013,6 +1021,7 @@ describe("streamResponseThunk - tool calls", () => {
                 },
               ],
             },
+            responseStats: expect.any(Object),
             promptLogs: [
               {
                 completion: "I'll search the codebase for you.",
@@ -1330,6 +1339,10 @@ describe("streamResponseThunk - tool calls", () => {
         ],
       },
       {
+        type: "session/setResponseStats",
+        payload: expect.any(Object),
+      },
+      {
         type: "session/addPromptCompletionPair",
         payload: [
           {
@@ -1599,6 +1612,10 @@ describe("streamResponseThunk - tool calls", () => {
         ],
       },
       {
+        type: "session/setResponseStats",
+        payload: expect.any(Object),
+      },
+      {
         type: "session/addPromptCompletionPair",
         payload: [
           {
@@ -1800,6 +1817,7 @@ describe("streamResponseThunk - tool calls", () => {
                 },
               ],
             },
+            responseStats: expect.any(Object),
             promptLogs: [
               {
                 completion: "I'll search for test functions in the codebase.",
@@ -1854,6 +1872,7 @@ describe("streamResponseThunk - tool calls", () => {
               id: "mock-uuid-123",
               role: "assistant",
             },
+            responseStats: expect.any(Object),
             promptLogs: [
               {
                 completion:

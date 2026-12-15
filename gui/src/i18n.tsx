@@ -170,6 +170,7 @@ const messages = {
   Tools: ["Outils", "Herramientas"],
   Configs: ["Configurations", "Configuraciones"],
   Indexing: ["Indexation", "Indexación"],
+  Context: ["Contexte", "Contexto"],
   Settings: ["Paramètres", "Configuración"],
   Help: ["Aide", "Ayuda"],
   Language: ["Langue", "Idioma"],

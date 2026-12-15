@@ -1,7 +1,8 @@
 import { createAsyncThunk, unwrapResult } from "@reduxjs/toolkit";
-import { LLMFullCompletionOptions, ModelDescription } from "core";
+import { ChatMessage, LLMFullCompletionOptions, ModelDescription } from "core";
 import { getRuleId } from "core/llm/rules/getSystemMessageWithRules";
 import { ToCoreProtocol } from "core/protocol";
+import { renderChatMessage } from "core/util/messageContent";
 import { DEEP_RESEARCH_INSTRUCTIONS } from "core/llm/webSearchModes";
 import { BUILT_IN_GROUP_NAME, BuiltInToolNames } from "core/tools/builtIn";
 import { selectActiveTools } from "../selectors/selectActiveTools";
@@ -16,6 +17,7 @@ import {
   setInactive,
   setInlineErrorMessage,
   setIsPruned,
+  setResponseStats,
   setToolGenerated,
   streamUpdate,
 } from "../slices/sessionSlice";
@@ -38,6 +40,23 @@ import { callToolById } from "./callToolById";
 import { evaluateToolPolicies } from "./evaluateToolPolicies";
 import { preprocessToolCalls } from "./preprocessToolCallArgs";
 import { streamResponseAfterToolCall } from "./streamResponseAfterToolCall";
+
+// For models that don't report usage
+const CHARS_PER_TOKEN = 4;
+
+/** The length of what the model wrote in a streamed message */
+function countOutputChars(message: ChatMessage): number {
+  let chars =
+    message.role === "assistant" || message.role === "thinking"
+      ? renderChatMessage(message).length
+      : 0;
+  if (message.role === "assistant") {
+    for (const toolCall of message.toolCalls ?? []) {
+      chars += toolCall.function?.arguments?.length ?? 0;
+    }
+  }
+  return chars;
+}
 
 /**
  * Builds completion options with reasoning configuration based on session state and model capabilities.
@@ -140,8 +159,10 @@ export const streamNormalInput = createAsyncThunk<
     const webSearch = selectWebSearchSettings(state);
     const isInstalledAgent = !!webSearch.agentName;
     if (isInstalledAgent) {
+      const agentModel = state.ui.agentModels?.[selectedChatModel.title];
       completionOptions = {
         ...completionOptions,
+        ...(agentModel ? { model: agentModel } : {}),
         webSearch: webSearch.mode,
         webSearchSource: webSearch.source,
       };
@@ -238,6 +259,9 @@ export const streamNormalInput = createAsyncThunk<
         );
       }
 
+      let firstOutputAt: number | undefined;
+      let outputChars = 0;
+      let reportedTokens: number | undefined;
       let next = await gen.next();
       while (!next.done) {
         if (!getState().session.isStreaming) {
@@ -245,8 +269,31 @@ export const streamNormalInput = createAsyncThunk<
           break;
         }
 
+        for (const message of next.value) {
+          const chars = countOutputChars(message);
+          if (chars && firstOutputAt === undefined) {
+            firstOutputAt = Date.now();
+          }
+          outputChars += chars;
+          if (message.role === "assistant" && message.usage) {
+            reportedTokens = message.usage.completionTokens;
+          }
+        }
         dispatch(streamUpdate(next.value));
         next = await gen.next();
+      }
+
+      if (outputChars || reportedTokens) {
+        dispatch(
+          setResponseStats({
+            startAt: start,
+            firstOutputAt,
+            endAt: Date.now(),
+            outputTokens:
+              reportedTokens ?? Math.ceil(outputChars / CHARS_PER_TOKEN),
+            estimated: reportedTokens === undefined,
+          }),
+        );
       }
 
       // Attach prompt log and end thinking for reasoning models

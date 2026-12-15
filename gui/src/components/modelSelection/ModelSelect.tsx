@@ -249,13 +249,13 @@ function ModelSelect() {
         <ListboxButton
           data-testid="model-select-button"
           ref={buttonRef}
-          className="text-description hover:text-foreground h-[18px] gap-1 border-none font-medium"
+          className="text-description hover:text-foreground gap-1 border-none px-1 py-0.5 font-medium"
         >
           <span className="line-clamp-1 break-all hover:brightness-110">
             {modelSelectTitle(selectedModel) || "Select model"}
           </span>
           <ChevronDownIcon
-            className="hidden h-2 w-2 flex-shrink-0 hover:brightness-110 min-[200px]:flex"
+            className="hidden h-2.5 w-2.5 flex-shrink-0 hover:brightness-110 min-[200px]:flex"
             aria-hidden="true"
           />
         </ListboxButton>

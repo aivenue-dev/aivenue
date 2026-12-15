@@ -20,7 +20,8 @@ const BACKEND_NAMES: Record<string, string> = {
   tavily: "Tavily",
 };
 
-function installedAgentName(
+/** The installed agent the model runs, e.g. "Claude Code" */
+export function installedAgentName(
   model: ModelDescription | null | undefined,
 ): string | undefined {
   if (!model) {

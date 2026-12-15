@@ -101,13 +101,6 @@ export default function StepContainer(props: StepContainerProps) {
             />
           </>
         )}
-        {props.isLast && isStreaming && (
-          <span
-            className="aiv-live-dot"
-            role="status"
-            aria-label="Responding"
-          />
-        )}
         {props.isLast && <ThinkingIndicator historyItem={props.item} />}
       </div>
 

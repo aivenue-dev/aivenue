@@ -40,6 +40,8 @@ describe("getFileContent", () => {
     expect(mcpResult).toContain("name: New MCP server");
     expect(mcpResult).toContain("mcpServers:");
     expect(mcpResult).toContain("command: npx");
+    // The example is commented out, so the new file has no server to fail
+    expect(mcpResult).toContain("mcpServers: []");
   });
 });
 

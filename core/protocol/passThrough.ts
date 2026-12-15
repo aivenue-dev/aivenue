@@ -21,6 +21,7 @@ export const WEBVIEW_TO_CORE_PASS_THROUGH: (keyof ToCoreFromWebviewProtocol)[] =
     "config/ideSettingsUpdate",
     "config/addLocalWorkspaceBlock",
     "config/addGlobalRule",
+    "config/addContextSource",
     "config/deleteRule",
     "config/getSerializedProfileInfo",
     "config/deleteModel",
@@ -77,6 +78,7 @@ export const WEBVIEW_TO_CORE_PASS_THROUGH: (keyof ToCoreFromWebviewProtocol)[] =
     //
     "onboarding/complete",
     "externalAgents/installed",
+    "externalAgents/models",
     "addAutocompleteModel",
     "didChangeSelectedProfile",
     "tools/call",

@@ -37,6 +37,12 @@ export function isExternalAgentProvider(
 export const EXTERNAL_AGENT_APPROVALS = ["read-only", "edit", "full"] as const;
 export type ExternalAgentApproval = (typeof EXTERNAL_AGENT_APPROVALS)[number];
 
+/**
+ * Starts the text of each tool call line in an agent's reply (an invisible
+ * word joiner), so the GUI can show those lines as tool activity
+ */
+export const TOOL_LINE_MARKER = "\u2060";
+
 export type AgentEvent =
   | { type: "text"; text: string }
   | { type: "reasoning"; text: string }

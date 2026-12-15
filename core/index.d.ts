@@ -544,6 +544,20 @@ export interface ChatHistoryItem {
   reasoning?: Reasoning;
   appliedRules?: RuleMetadata[];
   conversationSummary?: string;
+  /** Timing of the model call that produced this item */
+  responseStats?: ResponseStats;
+}
+
+export interface ResponseStats {
+  /** When the request was sent, in ms since the epoch */
+  startAt: number;
+  /** When the first output arrived */
+  firstOutputAt?: number;
+  endAt: number;
+  /** Output tokens, reasoning included */
+  outputTokens: number;
+  /** Counted from the output's length, as the model reported no usage */
+  estimated: boolean;
 }
 
 export interface LLMFullCompletionOptions extends BaseCompletionOptions {
