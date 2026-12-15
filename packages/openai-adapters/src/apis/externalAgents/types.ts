@@ -43,11 +43,23 @@ export type ExternalAgentApproval = (typeof EXTERNAL_AGENT_APPROVALS)[number];
  */
 export const TOOL_LINE_MARKER = "\u2060";
 
+/** One of the agent's usage windows, as its own account reports it */
+export interface AgentUsageLimit {
+  /** "5-hour", "Weekly", … */
+  window: string;
+  usedPercent?: number;
+  /** Epoch milliseconds */
+  resetsAt?: number;
+  /** The window is used up: runs fail until it resets */
+  reached: boolean;
+}
+
 export type AgentEvent =
   | { type: "text"; text: string }
   | { type: "reasoning"; text: string }
   | { type: "tool"; summary: string }
   | { type: "session"; id: string }
+  | { type: "usage"; limits: AgentUsageLimit[] }
   | { type: "error"; message: string }
   /** The run is over even if the process keeps running */
   | { type: "end" };
@@ -103,4 +115,9 @@ export interface ExternalAgentDefinition {
   stdin(options: AgentRunOptions): string;
   /** Returns a parser for one run: one parsed JSON output line in, events out */
   createParser(): (line: any) => AgentEvent[];
+  /**
+   * For agents that keep their usage on disk: the latest usage, of the given
+   * session or else of the most recent one
+   */
+  readUsage?(sessionId?: string): Promise<AgentUsageLimit[] | undefined>;
 }

@@ -259,6 +259,7 @@ export {
   EXTERNAL_AGENT_PROVIDERS,
   isExternalAgentProvider,
   type AgentToolServer,
+  type AgentUsageLimit,
   type ExternalAgentApproval,
   type ExternalAgentProvider,
 } from "./apis/externalAgents/types.js";
@@ -267,7 +268,11 @@ export {
   listExternalAgentModels,
   type AgentModel,
 } from "./apis/externalAgents/models.js";
-export type { ExternalAgentChatParams } from "./apis/externalAgents/ExternalAgentApi.js";
+export {
+  loadExternalAgentUsage,
+  type ExternalAgentChatParams,
+} from "./apis/externalAgents/ExternalAgentApi.js";
+export type { ExternalAgentUsage } from "./apis/externalAgents/usage.js";
 export {
   DEEP_RESEARCH_INSTRUCTIONS,
   WEB_SEARCH_MODES,

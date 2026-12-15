@@ -3,6 +3,7 @@ import {
   findInstalledExternalAgents,
   isExternalAgentProvider,
   listExternalAgentModels,
+  loadExternalAgentUsage,
 } from "@aivenue/openai-adapters";
 import * as URI from "uri-js";
 import { v4 as uuidv4 } from "uuid";
@@ -795,6 +796,16 @@ export class Core {
         return [];
       }
       return listExternalAgentModels(model.providerName, model.apiKey);
+    });
+    on("externalAgents/usage", async (msg) => {
+      const { config } = await this.configHandler.loadConfig();
+      const model = config?.modelsByRole.chat.find(
+        (model) => model.title === msg.data.modelTitle,
+      );
+      if (!model || !isExternalAgentProvider(model.providerName)) {
+        return null;
+      }
+      return (await loadExternalAgentUsage(model.providerName)) ?? null;
     });
 
     on("addAutocompleteModel", this.handleAddAutocompleteModel.bind(this));

@@ -9,14 +9,13 @@ import { useContext, useMemo } from "react";
 
 import { GhostButton } from "../../components";
 import { useEditModel } from "../../components/mainInput/Lump/useEditBlock";
-import { useMainEditor } from "../../components/mainInput/TipTapEditor";
 import ToggleDiv from "../../components/ToggleDiv";
 import { useAuth } from "../../context/Auth";
 import { IdeMessengerContext } from "../../context/IdeMessenger";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { selectSelectedChatModel } from "../../redux/slices/configSlice";
 import { setDialogMessage, setShowDialog } from "../../redux/slices/uiSlice";
-import { streamResponseThunk } from "../../redux/thunks/streamResponse";
+import { useResubmitLastMessage } from "../../hooks/useResubmitLastMessage";
 import { analyzeError } from "../../util/errorAnalysis";
 
 interface StreamErrorProps {
@@ -25,10 +24,10 @@ interface StreamErrorProps {
 
 const StreamErrorDialog = ({ error }: StreamErrorProps) => {
   const dispatch = useAppDispatch();
+  const resubmitLastMessage = useResubmitLastMessage();
   const ideMessenger = useContext(IdeMessengerContext);
   const selectedModel = useAppSelector(selectSelectedChatModel);
   const { refreshProfiles } = useAuth();
-  const { mainEditor } = useMainEditor();
 
   const {
     parsedError,
@@ -50,8 +49,6 @@ const StreamErrorDialog = ({ error }: StreamErrorProps) => {
   const copyErrorToClipboard = () => {
     void navigator.clipboard.writeText(parsedError);
   };
-
-  const history = useAppSelector((store) => store.session.history);
 
   const checkKeysButton = apiKeyUrl ? (
     <GhostButton
@@ -79,35 +76,9 @@ const StreamErrorDialog = ({ error }: StreamErrorProps) => {
     <GhostButton
       className="flex items-center"
       onClick={() => {
-        let index = -1;
-        for (let i = history.length - 1; i >= 0; i--) {
-          if (
-            history[i].message.role === "user" ||
-            history[i].message.role === "tool"
-          ) {
-            index = i;
-            break;
-          }
-        }
-
-        if (!mainEditor) {
-          console.error("Main editor not found, cannot resubmit message.");
+        if (!resubmitLastMessage()) {
           return;
         }
-
-        const editorState =
-          index === -1 ? mainEditor.getJSON() : history[index].editorState;
-
-        void dispatch(
-          streamResponseThunk({
-            editorState,
-            modifiers: {
-              noContext: true,
-              useCodebase: false,
-            },
-            index: index === -1 ? 0 : index,
-          }),
-        );
         dispatch(setShowDialog(false));
         dispatch(setDialogMessage(undefined));
       }}

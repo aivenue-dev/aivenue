@@ -21,7 +21,16 @@ import type {
   FimCreateParamsStreaming,
 } from "../base.js";
 import { EXTERNAL_AGENTS } from "./agents.js";
+import type { ExternalAgentProvider } from "./types.js";
 import { runExternalAgent } from "./runAgent.js";
+import {
+  clearUsageLimit,
+  type ExternalAgentUsage,
+  getExternalAgentUsage,
+  isUsageLimitMessage,
+  recordUsage,
+  recordUsageLimit,
+} from "./usage.js";
 import {
   TOOL_LINE_MARKER,
   type AgentToolServer,
@@ -170,55 +179,73 @@ export class ExternalAgentApi implements BaseLlmApi {
       chatChunkFromDelta({ delta, model: body.model, finish_reason: null });
 
     const cwd = this.config.env?.cwd ?? process.cwd();
-    for await (const event of runExternalAgent(
-      this.agent,
-      {
-        prompt: fullPrompt,
-        cwd,
-        approval: this.config.env?.approval ?? "edit",
-        model,
-        sessionId,
-        webSearch,
-        toolServer,
-        apiKey: this.config.apiKey,
-      },
-      signal,
-    )) {
-      switch (event.type) {
-        case "text": {
-          // A tool line already ends with a blank line
-          const text = output.endsWith("\n\n")
-            ? event.text.replace(/^\n+/, "")
-            : event.text;
-          output += text;
-          yield chunk({ content: text });
-          break;
-        }
-        case "reasoning":
-          yield chunk({ reasoning_content: event.text } as any);
-          break;
-        case "tool": {
-          // Each tool call on its own line, set apart from the reply text
-          const separator = output && !output.endsWith("\n\n") ? "\n\n" : "";
-          let summary = relativeToWorkspace(event.summary, cwd).replace(
-            /[*_`]/g,
-            "",
-          );
-          if (summary.length > MAX_TOOL_SUMMARY_LENGTH) {
-            summary = `${summary.slice(0, MAX_TOOL_SUMMARY_LENGTH - 1)}…`;
+    const provider = this.config.provider;
+    let runSessionId = sessionId;
+    try {
+      for await (const event of runExternalAgent(
+        this.agent,
+        {
+          prompt: fullPrompt,
+          cwd,
+          approval: this.config.env?.approval ?? "edit",
+          model,
+          sessionId,
+          webSearch,
+          toolServer,
+          apiKey: this.config.apiKey,
+        },
+        signal,
+      )) {
+        switch (event.type) {
+          case "text": {
+            // A tool line already ends with a blank line
+            const text = output.endsWith("\n\n")
+              ? event.text.replace(/^\n+/, "")
+              : event.text;
+            output += text;
+            yield chunk({ content: text });
+            break;
           }
-          const line = `${separator}*${TOOL_LINE_MARKER}${summary}*\n\n`;
-          output += line;
-          yield chunk({ content: line });
-          break;
+          case "reasoning":
+            yield chunk({ reasoning_content: event.text } as any);
+            break;
+          case "tool": {
+            // Each tool call on its own line, set apart from the reply text
+            const separator = output && !output.endsWith("\n\n") ? "\n\n" : "";
+            let summary = relativeToWorkspace(event.summary, cwd).replace(
+              /[*_`]/g,
+              "",
+            );
+            if (summary.length > MAX_TOOL_SUMMARY_LENGTH) {
+              summary = `${summary.slice(0, MAX_TOOL_SUMMARY_LENGTH - 1)}…`;
+            }
+            const line = `${separator}*${TOOL_LINE_MARKER}${summary}*\n\n`;
+            output += line;
+            yield chunk({ content: line });
+            break;
+          }
+          case "session":
+            runSessionId = event.id;
+            this.rememberSession(conversationKey(userMessages), event.id);
+            break;
+          case "usage":
+            recordUsage(provider, event.limits);
+            break;
+          case "error":
+            throw new Error(`${this.agent.displayName}: ${event.message}`);
         }
-        case "session":
-          this.rememberSession(conversationKey(userMessages), event.id);
-          break;
-        case "error":
-          throw new Error(`${this.agent.displayName}: ${event.message}`);
       }
+      clearUsageLimit(provider);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (!signal.aborted && isUsageLimitMessage(message)) {
+        // The GUI asks for the usage after a failed run to offer a resume
+        await this.refreshUsage(runSessionId);
+        recordUsageLimit(provider, message);
+      }
+      throw error;
     }
+    await this.refreshUsage(runSessionId);
 
     yield chatChunkFromDelta({
       delta: {},
@@ -239,6 +266,16 @@ export class ExternalAgentApi implements BaseLlmApi {
       content += chunk.choices[0]?.delta?.content ?? "";
     }
     return chatCompletion({ content, model: body.model });
+  }
+
+  /** For agents that keep usage on disk, read what the last run left there */
+  private async refreshUsage(sessionId?: string) {
+    const limits = await this.agent
+      .readUsage?.(sessionId)
+      .catch(() => undefined);
+    if (limits?.length) {
+      recordUsage(this.config.provider, limits);
+    }
   }
 
   private rememberSession(key: string, sessionId: string) {
@@ -280,4 +317,22 @@ export class ExternalAgentApi implements BaseLlmApi {
   async list(): Promise<Model[]> {
     return [];
   }
+}
+
+/**
+ * What is known about an agent's usage. Agents that keep it on disk (Codex)
+ * are read even before Aivenue has run them
+ */
+export async function loadExternalAgentUsage(
+  provider: ExternalAgentProvider,
+): Promise<ExternalAgentUsage | undefined> {
+  const known = getExternalAgentUsage(provider);
+  const readUsage = EXTERNAL_AGENTS[provider].readUsage;
+  if (readUsage && !known?.limits.length) {
+    const limits = await readUsage().catch(() => undefined);
+    if (limits?.length) {
+      recordUsage(provider, limits);
+    }
+  }
+  return getExternalAgentUsage(provider);
 }

@@ -199,6 +199,17 @@ export type ChatHistoryItemWithMessageId = ChatHistoryItem & {
   message: ChatMessage & { id: string };
 };
 
+export interface UsageLimitState {
+  agentName: string;
+  modelTitle: string;
+  /** The agent's own message */
+  message: string;
+  /** When the limit lifts (epoch ms), if the agent said */
+  limitedUntil?: number;
+  /** The last message is sent again at this time (epoch ms) */
+  resumeAt?: number;
+}
+
 type SessionState = {
   lastSessionId?: string;
   isSessionMetadataLoading: boolean;
@@ -221,6 +232,8 @@ type SessionState = {
   isPruned?: boolean;
   contextPercentage?: number;
   inlineErrorMessage?: InlineErrorMessageType;
+  /** An installed agent refused the last run for being out of usage */
+  usageLimit?: UsageLimitState;
   compactionLoading: Record<number, boolean>; // Track compaction loading by message index
 };
 
@@ -437,6 +450,7 @@ export const sessionSlice = createSlice({
           contextItems: [],
         });
         state.inlineErrorMessage = undefined;
+        state.usageLimit = undefined;
         state.isPruned = false;
         state.contextPercentage = undefined;
       }
@@ -1000,6 +1014,17 @@ export const sessionSlice = createSlice({
     ) => {
       state.inlineErrorMessage = action.payload;
     },
+    setUsageLimit: (
+      state,
+      action: PayloadAction<UsageLimitState | undefined>,
+    ) => {
+      state.usageLimit = action.payload;
+    },
+    setUsageLimitResume: (state, action: PayloadAction<number | undefined>) => {
+      if (state.usageLimit) {
+        state.usageLimit.resumeAt = action.payload;
+      }
+    },
     setIsPruned: (state, action: PayloadAction<boolean>) => {
       state.isPruned = action.payload;
     },
@@ -1093,6 +1118,8 @@ export const {
   setIsInEdit,
   setHasReasoningEnabled,
   setInlineErrorMessage,
+  setUsageLimit,
+  setUsageLimitResume,
   setIsPruned,
   setContextPercentage,
   setCompactionLoading,

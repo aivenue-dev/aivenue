@@ -30,6 +30,7 @@ import {
 } from "../../util";
 import { ToolTip } from "../gui/Tooltip";
 import { AgentModelSelect } from "../modelSelection/AgentModelSelect";
+import { AgentUsageMeter } from "../modelSelection/AgentUsageMeter";
 import ModelSelect from "../modelSelection/ModelSelect";
 import { ModeSelect } from "../ModeSelect";
 import { useFontSize } from "../ui/font";
@@ -190,6 +191,7 @@ function InputToolbar(props: InputToolbarProps) {
             fontSize: tinyFont,
           }}
         >
+          {props.isMainInput && !isInEdit && <AgentUsageMeter />}
           {!isInEdit && <ContextStatus />}
           {!props.toolbarOptions?.hideUseCodebase && !isInEdit && (
             <div className="hidden transition-colors duration-200 hover:underline md:flex">

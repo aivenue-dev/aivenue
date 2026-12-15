@@ -44,6 +44,7 @@ import FeedbackDialog from "../../components/dialogs/FeedbackDialog";
 
 import { FatalErrorIndicator } from "../../components/config/FatalErrorNotice";
 import InlineErrorMessage from "../../components/mainInput/InlineErrorMessage";
+import { UsageLimitNotice } from "../../components/mainInput/UsageLimitNotice";
 import { resolveEditorContent } from "../../components/mainInput/TipTapEditor/utils/resolveEditorContent";
 import { setDialogMessage, setShowDialog } from "../../redux/slices/uiSlice";
 import { RootState } from "../../redux/store";
@@ -404,7 +405,12 @@ export function Chat() {
               >
                 {renderChatHistoryItem(item, index)}
               </ErrorBoundary>
-              {index === history.length - 1 && <InlineErrorMessage />}
+              {index === history.length - 1 && (
+                <>
+                  <InlineErrorMessage />
+                  <UsageLimitNotice />
+                </>
+              )}
             </div>
           ))}
         {history.length === 0 && (

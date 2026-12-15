@@ -2,6 +2,7 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 
 import StreamErrorDialog from "../../pages/gui/StreamError";
 import { analyzeError } from "../../util/errorAnalysis";
+import { installedAgentName } from "../../util/webSearch";
 
 const OVERLOADED_RETRIES = 3;
 const OVERLOADED_DELAY_MS = 2000;
@@ -12,6 +13,7 @@ function isOverloadedErrorMessage(message?: string): boolean {
   return lower.includes("overloaded") || lower.includes("529");
 }
 import { selectSelectedChatModel } from "../slices/configSlice";
+import { setUsageLimit } from "../slices/sessionSlice";
 import { setDialogMessage, setShowDialog } from "../slices/uiSlice";
 import { ThunkApiType } from "../store";
 import { cancelStream } from "./cancelStream";
@@ -21,7 +23,7 @@ export const streamThunkWrapper = createAsyncThunk<
   void,
   () => Promise<void>,
   ThunkApiType
->("chat/streamWrapper", async (runStream, { dispatch, getState }) => {
+>("chat/streamWrapper", async (runStream, { dispatch, getState, extra }) => {
   for (let attempt = 0; attempt <= OVERLOADED_RETRIES; attempt++) {
     try {
       await runStream();
@@ -51,6 +53,29 @@ export const streamThunkWrapper = createAsyncThunk<
         await dispatch(cancelStream());
       } else {
         await dispatch(cancelStream());
+
+        // An installed agent out of usage gets a notice that can resume
+        // when the limit resets, instead of an error
+        const agentName = installedAgentName(selectedModel);
+        if (agentName && selectedModel) {
+          const usage = await extra.ideMessenger
+            .request("externalAgents/usage", {
+              modelTitle: selectedModel.title,
+            })
+            .catch(() => undefined);
+          if (usage?.status === "success" && usage.content?.limitMessage) {
+            dispatch(
+              setUsageLimit({
+                agentName,
+                modelTitle: selectedModel.title,
+                message: usage.content.limitMessage,
+                limitedUntil: usage.content.limitedUntil,
+              }),
+            );
+            return;
+          }
+        }
+
         dispatch(setDialogMessage(<StreamErrorDialog error={e} />));
         dispatch(setShowDialog(true));
 

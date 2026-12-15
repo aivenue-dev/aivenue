@@ -1,7 +1,10 @@
 import type { WebSearchMode } from "../../webSearch.js";
+import { readCodexUsage } from "./codexUsage.js";
+import { usageWindowName } from "./usage.js";
 import type {
   AgentEvent,
   AgentRunOptions,
+  AgentUsageLimit,
   AgentToolServer,
   ExternalAgentApproval,
   ExternalAgentDefinition,
@@ -80,6 +83,23 @@ function claudeToolArgs(
   ];
 }
 
+/** One usage window from Claude Code's `rate_limit_event` */
+export function parseClaudeRateLimit(info: any): AgentUsageLimit | undefined {
+  if (!info || typeof info !== "object") {
+    return undefined;
+  }
+  return {
+    window: usageWindowName(
+      typeof info.rateLimitType === "string" ? info.rateLimitType : "usage",
+    ),
+    usedPercent:
+      typeof info.utilization === "number" ? info.utilization * 100 : undefined,
+    resetsAt:
+      typeof info.resetsAt === "number" ? info.resetsAt * 1000 : undefined,
+    reached: info.status === "rejected",
+  };
+}
+
 const claudeCode: ExternalAgentDefinition = {
   displayName: "Claude Code",
   supportsToolServer: true,
@@ -128,6 +148,10 @@ const claudeCode: ExternalAgentDefinition = {
               summary: summarizeToolCall(block.name, block.input),
             }),
           );
+      case "rate_limit_event": {
+        const limit = parseClaudeRateLimit(line.rate_limit_info);
+        return limit ? [{ type: "usage", limits: [limit] }] : [];
+      }
       case "result":
         return line.is_error
           ? [
@@ -197,6 +221,7 @@ const codex: ExternalAgentDefinition = {
     "-",
   ],
   stdin: ({ prompt }) => prompt,
+  readUsage: readCodexUsage,
   createParser: () => {
     let wroteMessage = false;
     return (line) => {

@@ -142,6 +142,7 @@ class MessageTypes {
             "onboarding/complete",
             "externalAgents/installed",
             "externalAgents/models",
+            "externalAgents/usage",
             "addAutocompleteModel",
             "didChangeSelectedProfile",
             "tools/call",

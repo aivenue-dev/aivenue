@@ -524,3 +524,54 @@ body {
   font-weight: 600;
   letter-spacing: 0.02em;
 }
+
+/* A key with a label rather than a glyph */
+.aiv-key--wide {
+  width: auto;
+  height: 26px;
+  gap: 5px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* An agent out of usage: a cabinet card with a steady red lamp */
+.aiv-limit {
+  padding: 10px 12px;
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--aiv-accent, var(--vscode-focusBorder)) 45%,
+      transparent
+    );
+  border-radius: 6px;
+  background: var(--aiv-raised, var(--vscode-input-background));
+  box-shadow: 0 3px 0 var(--aiv-ledge, transparent);
+}
+
+.aiv-limit-lamp {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  background: var(--aiv-accent, var(--vscode-errorForeground));
+}
+
+/* The usage meter: five pixel cells, filled as the window is used */
+.aiv-meter {
+  display: inline-flex;
+  gap: 1.5px;
+}
+
+.aiv-meter > i {
+  width: 3px;
+  height: 7px;
+  background: color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.aiv-meter > i[data-on] {
+  background: currentColor;
+}
+
+.aiv-meter[data-level="high"] {
+  color: var(--aiv-accent, var(--vscode-errorForeground));
+}

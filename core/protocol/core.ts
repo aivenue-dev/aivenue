@@ -56,6 +56,22 @@ export interface ListHistoryOptions {
   workspaceDirectory?: string;
 }
 
+/** An installed agent's usage windows, and whether it is out of usage */
+export interface AgentUsageInfo {
+  limits: {
+    /** "5-hour", "Weekly", … */
+    window: string;
+    usedPercent?: number;
+    /** Epoch ms */
+    resetsAt?: number;
+    reached: boolean;
+  }[];
+  /** A run was refused for usage: the agent's own message */
+  limitMessage?: string;
+  /** When that limit lifts (epoch ms), if known */
+  limitedUntil?: number;
+}
+
 export type ToCoreFromIdeOrWebviewProtocol = {
   // Special
   ping: [string, string];
@@ -278,6 +294,8 @@ export type ToCoreFromIdeOrWebviewProtocol = {
     { modelTitle: string },
     { id: string; name: string }[],
   ];
+  /** What is known of an installed agent's usage; null when nothing is */
+  "externalAgents/usage": [{ modelTitle: string }, AgentUsageInfo | null];
 
   // File changes
   "files/changed": [{ uris?: string[] }, void];
