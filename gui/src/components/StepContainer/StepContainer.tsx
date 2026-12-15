@@ -74,10 +74,13 @@ export default function StepContainer(props: StepContainerProps) {
     );
   }
 
+  const isLive = props.isLast && isStreaming;
+
   return (
-    <div>
+    <div className="aiv-enter">
       <div
         className={`bg-background p-1 px-1.5 ${isBeforeLatestSummary ? "opacity-35" : ""}`}
+        data-aiv-live={isLive || undefined}
       >
         {uiConfig?.displayRawMarkdown ? (
           <pre className="text-2xs max-w-full overflow-x-auto whitespace-pre-wrap break-words p-4">

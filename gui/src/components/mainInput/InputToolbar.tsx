@@ -4,7 +4,10 @@ import {
   LightBulbIcon as LightBulbIconOutline,
   PhotoIcon,
 } from "@heroicons/react/24/outline";
-import { LightBulbIcon as LightBulbIconSolid } from "@heroicons/react/24/solid";
+import {
+  LightBulbIcon as LightBulbIconSolid,
+  StopIcon,
+} from "@heroicons/react/24/solid";
 import { InputModifiers } from "core";
 import {
   modelSupportsImages,
@@ -17,8 +20,14 @@ import { selectUseActiveFile } from "../../redux/selectors";
 import { selectSelectedChatModel } from "../../redux/slices/configSlice";
 import { setHasReasoningEnabled } from "../../redux/slices/sessionSlice";
 import { setReasoningSetting } from "../../redux/slices/uiSlice";
+import { cancelStream } from "../../redux/thunks/cancelStream";
 import { exitEdit } from "../../redux/thunks/edit";
-import { getMetaKeyLabel, isMetaEquivalentKeyPressed } from "../../util";
+import {
+  getAltKeyLabel,
+  getMetaKeyLabel,
+  isJetBrains,
+  isMetaEquivalentKeyPressed,
+} from "../../util";
 import { ToolTip } from "../gui/Tooltip";
 import { AgentModelSelect } from "../modelSelection/AgentModelSelect";
 import ModelSelect from "../modelSelection/ModelSelect";
@@ -61,6 +70,9 @@ function InputToolbar(props: InputToolbarProps) {
   );
   const isEnterDisabled =
     props.disabled || (isInEdit && codeToEdit.length === 0);
+  // Sending is blocked while a reply streams, so the send key becomes stop
+  const isStreaming = useAppSelector((store) => store.session.isStreaming);
+  const showStop = !!props.isMainInput && isStreaming;
 
   const supportsImages =
     defaultModel &&
@@ -80,7 +92,7 @@ function InputToolbar(props: InputToolbarProps) {
     <>
       <div
         onClick={props.onClick}
-        className={`find-widget-skip flex select-none flex-row items-center justify-between gap-1 pt-1 ${props.hidden ? "pointer-events-none h-0 cursor-default opacity-0" : "pointer-events-auto mt-1.5 cursor-text opacity-100"}`}
+        className={`find-widget-skip flex select-none flex-row items-center justify-between gap-1 pt-1 ${props.hidden ? "pointer-events-none h-0 w-0 min-w-full cursor-default opacity-0" : "pointer-events-auto mt-1.5 cursor-text opacity-100"}`}
         style={{
           fontSize: smallFont,
         }}
@@ -225,34 +237,49 @@ function InputToolbar(props: InputToolbarProps) {
               </span>
             </HoverItem>
           )}
-          <ToolTip
-            place="top"
-            content={`${props.toolbarOptions?.enterText ?? "Send"} (⏎)`}
-          >
-            <button
-              type="button"
-              aria-label={props.toolbarOptions?.enterText ?? "Send"}
-              data-testid="submit-input-button"
-              className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border-none transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40 ${
-                props.isMainInput
-                  ? "bg-primary text-primary-foreground hover:enabled:bg-primary-hover"
-                  : "bg-secondary text-secondary-foreground hover:enabled:bg-secondary-hover"
-              }`}
-              onClick={async (e) => {
-                if (props.onEnter) {
-                  props.onEnter({
-                    useCodebase: false,
-                    noContext: useActiveFile
-                      ? isMetaEquivalentKeyPressed(e as any) || e.altKey
-                      : !(isMetaEquivalentKeyPressed(e as any) || e.altKey),
-                  });
-                }
-              }}
-              disabled={isEnterDisabled}
+          {showStop ? (
+            <ToolTip
+              place="top"
+              content={`Stop (${isJetBrains() ? getAltKeyLabel() : getMetaKeyLabel()}⌫)`}
             >
-              <ArrowUpIcon className="h-3.5 w-3.5" strokeWidth={2.5} />
-            </button>
-          </ToolTip>
+              <button
+                type="button"
+                aria-label="Stop"
+                data-testid="stop-input-button"
+                className="aiv-key aiv-key--stop"
+                onClick={() => dispatch(cancelStream())}
+              >
+                <StopIcon className="h-3 w-3" />
+              </button>
+            </ToolTip>
+          ) : (
+            <ToolTip
+              place="top"
+              content={`${props.toolbarOptions?.enterText ?? "Send"} (⏎)`}
+            >
+              <button
+                type="button"
+                aria-label={props.toolbarOptions?.enterText ?? "Send"}
+                data-testid="submit-input-button"
+                className={`aiv-key ${
+                  props.isMainInput ? "aiv-key--send" : "aiv-key--quiet"
+                }`}
+                onClick={async (e) => {
+                  if (props.onEnter) {
+                    props.onEnter({
+                      useCodebase: false,
+                      noContext: useActiveFile
+                        ? isMetaEquivalentKeyPressed(e as any) || e.altKey
+                        : !(isMetaEquivalentKeyPressed(e as any) || e.altKey),
+                    });
+                  }
+                }}
+                disabled={isEnterDisabled}
+              >
+                <ArrowUpIcon className="h-3.5 w-3.5" strokeWidth={2.75} />
+              </button>
+            </ToolTip>
+          )}
         </div>
       </div>
     </>

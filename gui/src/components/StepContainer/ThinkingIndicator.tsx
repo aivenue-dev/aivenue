@@ -8,8 +8,8 @@ interface ThinkingIndicatorProps {
 }
 
 /**
- * While the last reply streams: a pulsing dot and how long it has taken,
- * with "Thinking" until the model writes something.
+ * While the last reply streams: stepping pips and "Thinking" until the model
+ * writes, then a block caret and "Responding", with the time so far.
  */
 const ThinkingIndicator = ({ historyItem }: ThinkingIndicatorProps) => {
   const isStreaming = useAppSelector((state) => state.session.isStreaming);
@@ -40,7 +40,15 @@ const ThinkingIndicator = ({ historyItem }: ThinkingIndicatorProps) => {
       className="text-description-muted flex items-center gap-2 px-2 pb-1 pt-2 text-xs"
       role="status"
     >
-      <span className="aiv-live-dot !m-0" aria-hidden />
+      {isThinking ? (
+        <span className="aiv-pips" aria-hidden>
+          <i />
+          <i />
+          <i />
+        </span>
+      ) : (
+        <span className="aiv-caret" aria-hidden />
+      )}
       <span className="tabular-nums">
         {isThinking ? "Thinking" : "Responding"}
         {elapsed >= 1000 && ` · ${formatDuration(elapsed)}`}

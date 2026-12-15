@@ -1,4 +1,3 @@
-import { WrenchScrewdriverIcon } from "@heroicons/react/24/outline";
 import { ctxItemToRifWithContents } from "core/commands/util";
 import { TOOL_LINE_MARKER } from "core/llm/externalAgentDisplay";
 import { memo, useEffect, useMemo, useRef } from "react";
@@ -378,10 +377,7 @@ const StyledMarkdownPreview = memo(function StyledMarkdownPreview(
           if (typeof first === "string" && first.startsWith(TOOL_LINE_MARKER)) {
             return (
               <span className="aiv-tool-line text-description inline-flex max-w-full items-center gap-1.5 text-[0.9em]">
-                <WrenchScrewdriverIcon
-                  className="text-description-muted h-3 w-3 shrink-0"
-                  aria-hidden
-                />
+                <span className="aiv-lamp" aria-hidden />
                 <span className="min-w-0 truncate">
                   {first.slice(TOOL_LINE_MARKER.length)}
                   {rest as React.ReactNode[]}

@@ -171,6 +171,19 @@ const messages = {
   Configs: ["Configurations", "Configuraciones"],
   Indexing: ["Indexation", "Indexación"],
   Context: ["Contexte", "Contexto"],
+  Start: ["Commencer", "Empezar"],
+  "Explain how this project is put together": [
+    "Explique comment ce projet est organisé",
+    "Explica cómo está organizado este proyecto",
+  ],
+  "Find bugs in my uncommitted changes": [
+    "Trouve les bugs dans mes changements non validés",
+    "Busca errores en mis cambios sin confirmar",
+  ],
+  "Write tests for the file I have open": [
+    "Écris des tests pour le fichier ouvert",
+    "Escribe pruebas para el archivo que tengo abierto",
+  ],
   Settings: ["Paramètres", "Configuración"],
   Help: ["Aide", "Ayuda"],
   Language: ["Langue", "Idioma"],

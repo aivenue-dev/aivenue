@@ -8,38 +8,46 @@ import {
 } from "../../..";
 import { getFontSize } from "../../../../util";
 
-// The focus edge is the composer's one lit state: accent border and halo
-export const InputBoxDiv = styled.div<{}>`
+// The main composer is a cabinet panel on a ledge; focus lights the ledge.
+// Sent messages reuse it as a flat chip.
+export const InputBoxDiv = styled.div<{ $isMainInput?: boolean }>`
   resize: none;
   font-family: inherit;
-  border-radius: 10px;
+  border-radius: 6px;
   padding-bottom: 1px;
   margin: 0;
   height: auto;
-  background-color: ${vscInputBackground};
   color: ${vscForeground};
-
+  outline: none;
+  font-size: ${getFontSize()}px;
+  display: flex;
+  flex-direction: column;
   border: 1px solid ${vscCommandCenterInactiveBorder};
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
   transition:
-    border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    border-color 120ms ease-out,
+    box-shadow 70ms steps(2);
+
+  ${(p) =>
+    p.$isMainInput
+      ? `
+  background-color: ${vscInputBackground};
+  box-shadow: 0 3px 0 var(--aiv-ledge, transparent);
   &:focus-within {
     border-color: ${vscInputBorderFocus};
     box-shadow:
-      0 0 0 3px color-mix(in srgb, ${vscInputBorderFocus} 18%, transparent),
-      0 1px 2px rgba(0, 0, 0, 0.12);
-  }
-
-  outline: none;
-  font-size: ${getFontSize()}px;
+      0 3px 0 var(--aiv-ledge-lit, ${vscInputBorderFocus}),
+      0 0 0 3px color-mix(in srgb, ${vscInputBorderFocus} 14%, transparent);
+  }`
+      : `
+  background-color: var(--aiv-raised, ${vscInputBackground});
+  border-color: transparent;
+  &:focus-within {
+    border-color: ${vscInputBorderFocus};
+  }`}
 
   &:focus {
     outline: none;
   }
-
-  display: flex;
-  flex-direction: column;
 `;
 
 export const HoverDiv = styled.div`

@@ -106,10 +106,16 @@ function AivenueInputBox(props: AivenueInputBoxProps) {
 
   return (
     <div
-      className={`${props.hidden ? "hidden" : ""}`}
+      className={`${props.hidden ? "hidden" : ""} ${
+        props.isMainInput ? "" : "aiv-enter"
+      }`}
       data-testid={`aivenue-input-box-${props.inputId}`}
     >
-      <div className={`relative flex flex-col px-2`}>
+      <div
+        className={`relative px-2 ${
+          props.isMainInput ? "flex flex-col" : "aiv-chip"
+        }`}
+      >
         {props.isMainInput && <Lump />}
         <TipTapEditor
           editorState={props.editorState}

@@ -1,4 +1,6 @@
+import { BoltIcon, ClockIcon } from "@heroicons/react/24/outline";
 import { ResponseStats } from "core";
+import { useEffect, useState } from "react";
 import { shallowEqual } from "react-redux";
 import { useAppSelector } from "../../redux/hooks";
 import { ToolTip } from "../gui/Tooltip";
@@ -21,9 +23,8 @@ export function summarizeResponseStats(stats: ResponseStats[]) {
   if (!stats.length) {
     return undefined;
   }
-  const durationMs =
-    Math.max(...stats.map((s) => s.endAt)) -
-    Math.min(...stats.map((s) => s.startAt));
+  const endAt = Math.max(...stats.map((s) => s.endAt));
+  const durationMs = endAt - Math.min(...stats.map((s) => s.startAt));
   const outputTokens = stats.reduce((sum, s) => sum + s.outputTokens, 0);
   const generatingMs = stats.reduce(
     (sum, s) => sum + (s.endAt - (s.firstOutputAt ?? s.startAt)),
@@ -32,11 +33,41 @@ export function summarizeResponseStats(stats: ResponseStats[]) {
   const tokensPerSecond =
     generatingMs > 0 ? outputTokens / (generatingMs / 1000) : undefined;
   return {
+    endAt,
     durationMs,
     outputTokens,
     tokensPerSecond,
     estimated: stats.some((s) => s.estimated),
   };
+}
+
+const COUNT_UP_MS = 480;
+const FRESH_MS = 4000;
+
+/** Counts up to the value once, the way a scoreboard does, for a fresh reply */
+function useCountUp(target: number, fresh: boolean) {
+  const [value, setValue] = useState(fresh ? 0 : target);
+  useEffect(() => {
+    if (
+      !fresh ||
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setValue(target);
+      return;
+    }
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / COUNT_UP_MS);
+      setValue(target * t);
+      if (t < 1) {
+        frame = requestAnimationFrame(tick);
+      }
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [target, fresh]);
+  return value;
 }
 
 /** "12s · 48 tok/s" for the reply that ends at this history index */
@@ -60,11 +91,21 @@ export function ResponseStatsLabel({ index }: { index: number }) {
   if (!summary) {
     return null;
   }
+  return <StatsHud summary={summary} index={index} />;
+}
+
+function StatsHud({
+  summary,
+  index,
+}: {
+  summary: NonNullable<ReturnType<typeof summarizeResponseStats>>;
+  index: number;
+}) {
+  // Only a reply that just finished counts up; older ones show their score
+  const [fresh] = useState(() => Date.now() - summary.endAt < FRESH_MS);
+  const duration = useCountUp(summary.durationMs, fresh);
+  const speed = useCountUp(summary.tokensPerSecond ?? 0, fresh);
   const approx = summary.estimated ? "~" : "";
-  const speed =
-    summary.tokensPerSecond !== undefined
-      ? `${approx}${Math.round(summary.tokensPerSecond)} tok/s`
-      : undefined;
 
   return (
     <ToolTip
@@ -74,11 +115,20 @@ export function ResponseStatsLabel({ index }: { index: number }) {
       }`}
     >
       <span
-        className="text-description-muted mr-auto tabular-nums"
+        className="aiv-hud text-description-muted mr-auto"
         data-testid={`response-stats-${index}`}
       >
-        {formatDuration(summary.durationMs)}
-        {speed && ` · ${speed}`}
+        <span>
+          <ClockIcon className="h-3 w-3" aria-hidden />
+          {formatDuration(duration)}
+        </span>
+        {summary.tokensPerSecond !== undefined && (
+          <span>
+            <BoltIcon className="h-3 w-3" aria-hidden />
+            {approx}
+            {Math.round(speed)} tok/s
+          </span>
+        )}
       </span>
     </ToolTip>
   );

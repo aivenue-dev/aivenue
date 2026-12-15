@@ -31,11 +31,7 @@ export function EmptyChatBody({
   return (
     <div className="flex flex-1 flex-col justify-center px-4 pb-6 pt-10">
       <div className="mx-auto flex w-full max-w-[30rem] flex-col items-center text-center">
-        <AivenueSignet
-          width={40}
-          height={39}
-          className="text-description-muted"
-        />
+        <AivenueSignet width={40} height={39} className="text-accent" />
         <h1 className="text-foreground m-0 mt-3 text-base font-semibold leading-snug [text-wrap:balance]">
           {model
             ? t(
@@ -47,11 +43,14 @@ export function EmptyChatBody({
         </h1>
 
         <div className="mt-6 flex w-full flex-col text-left">
+          <p className="text-description-muted m-0 mb-2 text-[10px] font-semibold uppercase tracking-[0.14em]">
+            {t("Start")}
+          </p>
           {onOpenLastSession && (
             <button
               type="button"
               onClick={onOpenLastSession}
-              className="text-description hover:text-foreground hover:bg-list-hover -mx-2 flex cursor-pointer items-center gap-2 rounded-md border-none bg-transparent px-2 py-1.5 text-left text-xs"
+              className="aiv-menu-row mb-1.5 text-xs"
             >
               <ArrowUturnLeftIcon className="h-3.5 w-3.5 shrink-0" />
               {t("Continue the last chat")}

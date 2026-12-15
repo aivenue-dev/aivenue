@@ -189,9 +189,9 @@ export function LumpToolbar() {
     );
   }
 
-  // Regular streaming (non-terminal)
+  // A plain reply is stopped from the composer's stop key
   if (isStreaming) {
-    return <StreamingToolbar onStop={() => dispatch(cancelStream())} />;
+    return null;
   }
 
   if (pendingToolCalls.length > 0) {

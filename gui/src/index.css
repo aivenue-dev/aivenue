@@ -29,6 +29,9 @@ body:not(.vscode-high-contrast):not(.vscode-high-contrast-light) {
   --aiv-selection: rgba(169, 14, 56, 0.2);
   --aiv-scrollbar: rgba(41, 21, 30, 0.22);
   --aiv-scrollbar-hover: rgba(41, 21, 30, 0.4);
+  --aiv-accent-ink: #f7edf1;
+  --aiv-ledge: rgba(41, 21, 30, 0.24);
+  --aiv-ledge-lit: #6e0924;
 }
 
 /* Dark themes: Aivenue's own surfaces, Neon crimson accent. The selector
@@ -68,6 +71,10 @@ body.aiv-dark:not(.vscode-high-contrast):not(.vscode-high-contrast-light) {
   --aiv-selection: rgba(255, 83, 111, 0.3);
   --aiv-scrollbar: rgba(247, 237, 241, 0.14);
   --aiv-scrollbar-hover: rgba(247, 237, 241, 0.28);
+  --aiv-accent-ink: #190e17;
+  --aiv-raised: #29151e;
+  --aiv-ledge: #0b0509;
+  --aiv-ledge-lit: #a90e38;
   color-scheme: dark;
 }
 
@@ -96,9 +103,10 @@ textarea {
 
 /* The send button stays ink until there is something to send */
 [data-aiv-composer]:has(.ProseMirror > p.is-editor-empty:only-child)
-  [data-testid="submit-input-button"]:not(:disabled) {
+  .aiv-key--send:not(:disabled) {
   color: var(--aiv-description-muted, var(--vscode-descriptionForeground));
   background-color: color-mix(in srgb, currentColor 16%, transparent);
+  box-shadow: 0 2px 0 var(--aiv-ledge, transparent);
 }
 
 ::-webkit-scrollbar {
@@ -169,40 +177,267 @@ body {
   outline: none;
 }
 
-/* Live work is the only lit thing: the reply that is still streaming */
-.aiv-live-dot {
-  display: block;
-  width: 6px;
-  height: 6px;
-  margin: 6px 0 2px 8px;
-  border-radius: 9999px;
-  background: var(--aiv-accent, var(--vscode-focusBorder));
-  box-shadow: 0 0 0 0
-    color-mix(
-      in srgb,
-      var(--aiv-accent, var(--vscode-focusBorder)) 45%,
-      transparent
-    );
-  animation: aivLive 1.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+/*
+ * Arcade cabinet at midnight: square keys that sit on a ledge and press
+ * down, a block caret while the model writes, pips that step rather than
+ * glide. Steps over easing everywhere something is "live".
+ */
+
+/* A cabinet key: square, sits on its ledge, drops onto it when pressed */
+.aiv-key {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 2px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--aiv-ledge, transparent);
+  transition:
+    transform 70ms steps(2),
+    box-shadow 70ms steps(2),
+    background-color 120ms ease-out,
+    color 120ms ease-out;
 }
 
-@keyframes aivLive {
-  0% {
-    box-shadow: 0 0 0 0
-      color-mix(
-        in srgb,
-        var(--aiv-accent, var(--vscode-focusBorder)) 45%,
-        transparent
-      );
+.aiv-key:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--aiv-ledge, transparent);
+}
+
+.aiv-key:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.aiv-key--send,
+.aiv-key--stop {
+  color: var(--aiv-accent-ink, var(--vscode-button-foreground));
+  background-color: var(--aiv-accent, var(--vscode-button-background));
+  box-shadow: 0 2px 0 var(--aiv-ledge-lit, var(--aiv-ledge, transparent));
+}
+
+.aiv-key--send:hover:not(:disabled),
+.aiv-key--stop:hover {
+  background-color: var(
+    --aiv-primary-hover,
+    var(--vscode-button-hoverBackground)
+  );
+}
+
+.aiv-key--quiet {
+  color: var(
+    --aiv-secondary-foreground,
+    var(--vscode-button-secondaryForeground)
+  );
+  background-color: var(
+    --aiv-secondary-background,
+    var(--vscode-button-secondaryBackground)
+  );
+}
+
+/* Stop is lit and breathing in two hard steps, like a coin-slot lamp */
+.aiv-key--stop {
+  animation: aivLamp 1.1s steps(1) infinite;
+}
+
+@keyframes aivLamp {
+  50% {
+    box-shadow:
+      0 2px 0 var(--aiv-ledge-lit, transparent),
+      0 0 0 3px
+        color-mix(
+          in srgb,
+          var(--aiv-accent, var(--vscode-focusBorder)) 28%,
+          transparent
+        );
   }
+}
+
+/* Block caret at the end of a reply that is still being written */
+.aiv-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  vertical-align: -0.15em;
+  background: var(--aiv-accent, var(--vscode-focusBorder));
+  animation: aivBlink 1s steps(1) infinite;
+}
+
+@keyframes aivBlink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Three pixel pips that light one after another while the model thinks */
+.aiv-pips {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.aiv-pips > i {
+  width: 4px;
+  height: 4px;
+  background: var(--aiv-accent, var(--vscode-focusBorder));
+  opacity: 0.25;
+  animation: aivPip 0.9s steps(1) infinite;
+}
+
+.aiv-pips > i:nth-child(2) {
+  animation-delay: 0.3s;
+}
+
+.aiv-pips > i:nth-child(3) {
+  animation-delay: 0.6s;
+}
+
+@keyframes aivPip {
+  0%,
+  33% {
+    opacity: 1;
+  }
+  34%,
   100% {
-    box-shadow: 0 0 0 7px transparent;
+    opacity: 0.25;
+  }
+}
+
+/* A tool call: a square lamp, blinking while it is the live one */
+.aiv-lamp {
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  background: var(--aiv-description-muted, var(--vscode-descriptionForeground));
+  opacity: 0.7;
+}
+
+[data-aiv-live] p:has(> .aiv-tool-line):last-child .aiv-lamp {
+  background: var(--aiv-accent, var(--vscode-focusBorder));
+  opacity: 1;
+  animation: aivBlink 0.6s steps(1) infinite;
+}
+
+/* The scoreboard under a reply: time and speed */
+.aiv-hud {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.aiv-hud > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* What the user said: a chip on the right that opens wide to edit */
+.aiv-chip {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Doubled class: the editor wrapper inside carries a full-width utility */
+.aiv-chip.aiv-chip > * {
+  width: auto;
+  max-width: 85%;
+  min-width: 0;
+}
+
+.aiv-chip.aiv-chip:focus-within > * {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Menu rows: a caret steps in beside the one under the pointer */
+.aiv-menu-row {
+  position: relative;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px 7px 20px;
+  border: 1px solid var(--aiv-border, var(--vscode-panel-border, transparent));
+  border-radius: 4px;
+  background: var(--aiv-raised, var(--vscode-input-background));
+  color: var(--aiv-description, var(--vscode-descriptionForeground));
+  box-shadow: 0 2px 0 var(--aiv-ledge, transparent);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    transform 70ms steps(2),
+    box-shadow 70ms steps(2),
+    color 120ms ease-out,
+    border-color 120ms ease-out;
+}
+
+.aiv-menu-row::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 0;
+  height: 0;
+  margin-top: -4px;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 5px solid var(--aiv-accent, var(--vscode-focusBorder));
+  opacity: 0;
+}
+
+.aiv-menu-row:hover,
+.aiv-menu-row:focus-visible {
+  color: var(--aiv-foreground, var(--vscode-foreground));
+  border-color: color-mix(
+    in srgb,
+    var(--aiv-accent, var(--vscode-focusBorder)) 55%,
+    transparent
+  );
+}
+
+.aiv-menu-row:hover::before,
+.aiv-menu-row:focus-visible::before {
+  opacity: 1;
+  animation: aivBlink 1s steps(1) infinite;
+}
+
+.aiv-menu-row:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--aiv-ledge, transparent);
+}
+
+/* Messages drop in: a short, stepped arrival */
+.aiv-enter {
+  animation: aivEnter 160ms steps(4) both;
+}
+
+@keyframes aivEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aiv-live-dot {
-    animation: none;
+  .aiv-key,
+  .aiv-menu-row {
+    transition: none;
+  }
+  .aiv-key--stop,
+  .aiv-caret,
+  .aiv-pips > i,
+  .aiv-enter,
+  .aiv-menu-row::before,
+  [data-aiv-live] p:has(> .aiv-tool-line):last-child .aiv-lamp {
+    animation: none !important;
+  }
+  .aiv-pips > i {
+    opacity: 0.7;
   }
 }
 
