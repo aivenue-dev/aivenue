@@ -14,6 +14,7 @@ import {
   TEST_DIR,
   TEST_DIR_PATH,
 } from "../test/testDir.js";
+import { GlobalContext } from "../util/GlobalContext.js";
 import { getIndexSqlitePath } from "../util/paths.js";
 
 import { ConfigResult } from "@aivenue/config-yaml";
@@ -109,6 +110,10 @@ describe("CodebaseIndexer", () => {
       cwd: TEST_DIR_PATH,
     });
     execSync('git config user.name "Test"', { cwd: TEST_DIR_PATH });
+
+    // Indexing is off by default
+    new GlobalContext().updateSharedConfig({ disableIndexing: false });
+    await testConfigHandler.reloadConfig("Indexing turned on for this test");
 
     codebaseIndexer = new TestCodebaseIndexer(
       testConfigHandler,
