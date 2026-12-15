@@ -7,6 +7,20 @@ sidebarTitle: Codebase and Documentation Awareness
 
 Agent mode works best when it understands the context of your project. This guide shows you how to give agent mode access to codebases and documentation, making it more helpful and accurate.
 
+## Context settings
+
+The quickest setup is **Settings → Context**. Each row adds one source:
+
+| Source | What it adds |
+|---|---|
+| Project overview | `.aivenue/rules/project.md` in your workspace, opened for you to fill in. It's sent with every message. |
+| Library docs, with Context7 | The [Context7](https://github.com/upstash/context7) MCP server, in `~/.aivenue/mcpServers/context7.yaml` |
+| Other repositories, with DeepWiki | The [DeepWiki](https://docs.devin.ai/work-with-devin/deepwiki-mcp) MCP server, in `~/.aivenue/mcpServers/deepwiki.yaml` |
+
+MCP servers added here apply to every workspace. Codebase indexing, used by `@codebase` and `@docs`, is under **Legacy** on the same page and is off by default.
+
+The rest of this guide covers each approach in more detail.
+
 ## Make Agent Mode Aware of Your Open Codebase
 
 When agent mode understands your current codebase, it can provide more relevant suggestions and answers.

@@ -2,7 +2,7 @@
 title: "Installed agents"
 ---
 
-Chat through a coding agent you already installed and signed in to: Claude Code, Codex, Grok Build, Antigravity or Mistral Vibe. Each message runs that agent in your workspace with its own login, model and tools. Aivenue never sees your credentials and doesn't need an API key (Mistral Vibe can optionally take one, see below).
+Chat through a coding agent you already installed and signed in to: Claude Code, Codex, Grok Build, Antigravity, Mistral Vibe, OpenCode, Pi or Muse Code. Each message runs that agent in your workspace with its own login, model and tools. Aivenue never sees your credentials and doesn't need an API key (Mistral Vibe and Muse Code can optionally take one, see below).
 
 ## Prerequisites
 
@@ -19,7 +19,7 @@ Install the agent and sign in once in a terminal:
 | [Pi](https://pi.dev) | `pi` | Run `pi auth login <provider>` for the provider you use |
 | [Muse Code](https://dev.meta.ai/docs/muse-code) | `muse-code` | Run `muse` and sign in with your Meta account, or use an API key |
 
-The agent's command (`claude`, `codex`, `grok`, `agy` or `vibe`) must be on your `PATH`.
+The agent's command (`claude`, `codex`, `grok`, `agy`, `vibe`, `opencode`, `pi` or `muse`) must be on your `PATH`.
 
 ## Configuration
 
@@ -36,7 +36,7 @@ models:
 
 `model: default` uses the agent's own default. To pick one, use a model name the agent accepts, such as `sonnet` for Claude Code or `gpt-5.5` for Codex.
 
-In VS Code and JetBrains you can also add one from **Add Chat model**.
+In VS Code and JetBrains you can also add one from **Add Chat model**. When an agent is selected, the chat input shows a model picker with the models that agent offers, so you can switch without editing `config.yaml`.
 
 ### Mistral Vibe with an API key
 
@@ -122,6 +122,27 @@ models:
 Follow-up messages resume the agent's session, so it keeps its own context. After Aivenue restarts, the first follow-up starts a new agent session with the earlier messages included.
 
 The agent's tool calls appear in the reply as lines such as *Read src/auth.ts* or *Run npm test*. Aivenue's own tools, rules and system message aren't passed to the agent; it uses its own.
+
+## Usage and cost
+
+Each reply ends with its time, speed and, when the agent reports one, cost: *12.4s · 38 tok/s · $0.042*. Next to the model picker, a meter shows how much usage is left:
+
+| Agent | Meter shows |
+|---|---|
+| Claude Code, Codex | Usage left in the current window (5-hour or weekly) and when it resets |
+| Others | Tokens spent today, and their cost when the agent reports it |
+
+Every agent reports tokens. Claude Code, Pi and OpenCode also report what a reply cost; the others show tokens only.
+
+### Out of usage
+
+When an agent runs out of usage, the reply is replaced by a notice with the time the limit resets, instead of an error. From the notice you can:
+
+- **Resume when it resets**: sends your message again a minute after the reset. Keep the chat open.
+- **Try again in 1 hour**: for when the agent doesn't say when it resets.
+- **Retry now**: sends the message again straight away.
+
+Sending a new message clears the notice.
 
 ## Web search
 

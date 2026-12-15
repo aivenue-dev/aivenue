@@ -1,13 +1,38 @@
-/* Custom CSS for Aivenue documentation */
+/*
+ * Aivenue docs, dressed like the extension: an arcade cabinet at midnight.
+ * Same palette (Ruby #A90E38, Neon crimson #FF536F, Electric rose #FF7188,
+ * Midnight #190E17, Dark ink #29151E, Soft white #F7EDF1), square keys that
+ * sit on a ledge and press down, and motion that steps instead of glides.
+ */
 
-/* Enable smooth scrolling for anchor links */
+:root {
+  --aiv-accent: #a90e38;
+  --aiv-accent-hover: #8e0b2f;
+  --aiv-raised: #ffffff;
+  --aiv-ink: #29151e;
+  --aiv-border: rgba(41, 21, 30, 0.12);
+  --aiv-ledge: rgba(41, 21, 30, 0.18);
+  --aiv-ledge-lit: #6e0924;
+  --aiv-code: #ffffff;
+}
+
+.dark {
+  --aiv-accent: #ff536f;
+  --aiv-accent-hover: #ff7188;
+  --aiv-raised: #29151e;
+  --aiv-ink: #f7edf1;
+  --aiv-border: rgba(247, 237, 241, 0.1);
+  --aiv-ledge: #0b0509;
+  --aiv-ledge-lit: #a90e38;
+  --aiv-code: #120a11;
+}
+
+/* Smooth scrolling for anchor links, clear of the fixed header */
 html {
   scroll-behavior: smooth;
-  /* Adjust scroll padding to account for fixed header */
   scroll-padding-top: 80px;
 }
 
-/* Ensure proper spacing for heading anchors */
 h1[id],
 h2[id],
 h3[id],
@@ -17,50 +42,166 @@ h6[id] {
   scroll-margin-top: 80px;
 }
 
-/* Optional: Add a subtle highlight effect when navigating to anchors */
+::selection {
+  background: color-mix(in srgb, var(--aiv-accent) 28%, transparent);
+}
+
+/* The section a link lands on flashes once, in two hard steps */
 :target {
-  animation: highlight 2s ease-out;
+  animation: aiv-target 1.2s steps(2) 2;
 }
 
-@keyframes highlight {
-  0% {
-    background-color: rgba(255, 235, 59, 0.3);
-  }
-  100% {
-    background-color: transparent;
+@keyframes aiv-target {
+  50% {
+    background-color: color-mix(in srgb, var(--aiv-accent) 16%, transparent);
   }
 }
 
-/* Fix: Cmd+K search modal dark mode - popover/background CSS vars unset */
+/* Panels: raised, square-cornered, resting on a ledge */
+.card,
+.code-block,
+.callout {
+  border-radius: 6px !important;
+  box-shadow: 0 3px 0 var(--aiv-ledge);
+}
+
+.card {
+  background: var(--aiv-raised) !important;
+  border-color: var(--aiv-border) !important;
+  transition:
+    transform 70ms steps(2),
+    box-shadow 70ms steps(2),
+    border-color 120ms ease-out;
+}
+
+.card:hover {
+  border-color: var(--aiv-accent) !important;
+  box-shadow: 0 3px 0 var(--aiv-ledge-lit);
+}
+
+/* Pressing a card drops it onto its ledge, like a cabinet button */
+.card:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--aiv-ledge);
+}
+
+.dark .code-block {
+  background: var(--aiv-code) !important;
+}
+
+.code-block pre,
+.code-block > div {
+  border-radius: 6px;
+}
+
+/* Keys look like the extension's: square, on a ledge */
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0.05em 0.45em;
+  border: 1px solid var(--aiv-border);
+  border-radius: 4px;
+  background: var(--aiv-raised);
+  color: var(--aiv-ink);
+  box-shadow: 0 2px 0 var(--aiv-ledge);
+  font-family: inherit;
+  font-size: 0.85em;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Search and page buttons: the same squared keys */
+#search-bar-entry,
+#page-context-menu-button,
+#page-context-menu-button + button {
+  border-radius: 6px !important;
+}
+
+#page-context-menu-button {
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+#page-context-menu-button + button {
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+}
+
+#search-bar-entry {
+  box-shadow: 0 2px 0 var(--aiv-ledge);
+}
+
+#search-bar-entry:hover {
+  box-shadow: 0 2px 0 var(--aiv-ledge-lit);
+}
+
+/* The sidebar is an arcade menu: the current page gets a blinking caret */
+#sidebar a {
+  border-radius: 4px !important;
+}
+
+#sidebar a.bg-primary\/10 {
+  position: relative;
+  color: var(--aiv-accent) !important;
+  background: color-mix(in srgb, var(--aiv-accent) 12%, transparent) !important;
+}
+
+#sidebar a.bg-primary\/10::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  margin-top: -4px;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 5px solid var(--aiv-accent);
+  animation: aiv-blink 1s steps(1) infinite;
+}
+
+@keyframes aiv-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Cmd+K search in dark mode: the popover's own variables are unset */
 .dark [role="dialog"].bg-background {
-  background-color: #1a1a1a;
-  border-color: #333;
+  background-color: var(--aiv-raised);
+  border-color: var(--aiv-border);
 }
 
 .dark .bg-popover {
-  background-color: #1a1a1a;
+  background-color: var(--aiv-raised);
 }
 
-.dark .text-popover-foreground {
-  color: #e5e5e5;
-}
-
-.dark [cmdk-item] {
-  color: #e5e5e5;
+.dark .text-popover-foreground,
+.dark [cmdk-item],
+.dark [cmdk-input] {
+  color: #f7edf1;
 }
 
 .dark [cmdk-item][data-selected="true"] {
-  background-color: #333;
-}
-
-.dark [cmdk-input] {
-  color: #e5e5e5;
+  background-color: color-mix(in srgb, var(--aiv-accent) 16%, transparent);
 }
 
 .dark [cmdk-separator] {
-  background-color: #333;
+  background-color: var(--aiv-border);
 }
 
 .dark [cmdk-group-heading] {
-  color: #999;
+  color: #a3909a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  :target,
+  #sidebar a.bg-primary\/10::before {
+    animation: none;
+  }
+  .card {
+    transition: none;
+  }
 }

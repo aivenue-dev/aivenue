@@ -3,9 +3,9 @@
   "theme": "mint",
   "name": "Aivenue",
   "colors": {
-    "primary": "#6b7280",
-    "light": "#ffffff",
-    "dark": "#000000"
+    "primary": "#A90E38",
+    "light": "#FF536F",
+    "dark": "#A90E38"
   },
   "favicon": "/favicon.png",
   "navigation": {
@@ -197,7 +197,10 @@
             "group": "Help",
             "icon": "book-open",
             "expanded": false,
-            "pages": ["faqs", "troubleshooting"]
+            "pages": [
+              "faqs",
+              "troubleshooting"
+            ]
           }
         ]
       },
@@ -227,25 +230,26 @@
   },
   "background": {
     "color": {
-      "dark": "#1a1a1a"
+      "light": "#F7EDF1",
+      "dark": "#190E17"
     }
   },
   "navbar": {
     "primary": {
       "type": "github",
-      "href": "https://github.com/itslowis/aivenue"
+      "href": "https://github.com/aivenue-dev/aivenue"
     }
   },
   "footer": {
     "socials": {
-      "x": "https://twitter.com/continuedev",
-      "github": "https://github.com/itslowis/aivenue",
-      "linkedin": "https://linkedin.com/company/continuedev",
-      "youtube": "https://www.youtube.com/@continuedev"
+      "github": "https://github.com/aivenue-dev/aivenue"
     }
   },
   "contextual": {
-    "options": ["copy", "view"]
+    "options": [
+      "copy",
+      "view"
+    ]
   },
   "feedback": {
     "thumbsRating": true,
@@ -253,7 +257,9 @@
     "raiseIssue": false
   },
   "custom": {
-    "css": ["custom.css"]
+    "css": [
+      "custom.css"
+    ]
   },
   "redirects": [
     {
