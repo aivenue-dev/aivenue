@@ -1,31 +1,24 @@
 ---
 title: "Instalación"
-description: "Instala Aivenue en VS Code o en tu IDE de JetBrains."
+description: "Instala la extensión de Aivenue en VS Code o en un IDE de JetBrains desde la última versión publicada."
 ---
 
-<iframe
-  width="100%"
-  height="400"
-  src="https://www.youtube.com/embed/gjekTru4Cg4"
-  title="Instalación de la extensión Aivenue para VS Code"
-  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-  allowfullscreen
-></iframe>
+Aivenue no está publicado en los catálogos de extensiones de VS Code ni de JetBrains. Instálalo desde la [última versión en GitHub](https://github.com/aivenue-dev/aivenue/releases/tag/snapshot), que incluye un archivo por plataforma y un `SHA256SUMS.txt` para verificar las descargas.
 
 ## VS Code
 
-1. Haz clic en **Install** en la [página de la extensión en Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=Continue.continue).
-2. La página de la extensión se abrirá en VS Code. Haz clic otra vez en **Install**.
+1. Descarga el `.vsix` de tu plataforma desde la [última versión](https://github.com/aivenue-dev/aivenue/releases/tag/snapshot), por ejemplo `aivenue-win32-x64-<version>.vsix` o `aivenue-darwin-arm64-<version>.vsix`.
+2. Instálalo con `code --install-extension aivenue-win32-x64-<version>.vsix`, o en la vista de extensiones: `...` → **Install from VSIX...**.
 3. El logotipo de Aivenue aparece en la barra lateral izquierda. Puedes mover la extensión a la barra lateral derecha.
 
 ![Mover Aivenue a la barra lateral derecha](/images/move-to-right-sidebar-b2d315296198e41046fc174d8178f30a.gif)
 
 ## JetBrains
 
-1. En tu IDE de JetBrains, abre **Settings** con `Ctrl` + `Alt` + `S`.
-2. Selecciona **Plugins** y busca «Aivenue» en el catálogo.
-3. Haz clic en **Install**. El logotipo de Aivenue aparece en la barra de herramientas derecha.
+1. Descarga `aivenue-intellij-extension-<version>.zip` desde la [última versión](https://github.com/aivenue-dev/aivenue/releases/tag/snapshot), sin descomprimirlo.
+2. Abre **Settings** (`Ctrl` + `Alt` + `S`), selecciona **Plugins**, haz clic en el icono de engranaje y elige **Install Plugin from Disk...**. Selecciona el `.zip` y reinicia el IDE.
+3. El logotipo de Aivenue aparece en la barra de herramientas derecha.
 
 ![Abrir Aivenue en un IDE de JetBrains](/images/getting-started/images/jetbrains-getting-started-d62b7edee1cdd58508c5075faf285955.png)
 
-Si tienes problemas, consulta la [guía de solución de problemas](/troubleshooting).
+Para actualizar, descarga el archivo nuevo e instálalo de la misma forma. Si tienes problemas, consulta la [guía de solución de problemas](/troubleshooting).

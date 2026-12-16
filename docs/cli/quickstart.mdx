@@ -25,7 +25,7 @@ aivenue --version
 
 ### Requirements
 
-- **Node.js 20+** — needed for the npm install path. The shell installer bundles its own runtime.
+- **Node.js 20+**.
 - One of: a coding agent you already use, such as Claude Code or Codex ([installed agents](/customize/model-providers/top-level/installed-agents)); an API key for a model provider (Anthropic, OpenAI, xAI, and others); or a local model server such as Ollama or LM Studio.
 
 ## First run
@@ -85,9 +85,9 @@ aivenue -p "your prompt"
 | `--allow <tool>` | Allow a specific tool (repeatable) |
 | `--exclude <tool>` | Exclude a specific tool (repeatable) |
 | `--rule <rule>` | Add a rule — file path or string (repeatable) |
-| `--mcp <slug>` | Add an MCP server by slug (repeatable) |
-| `--model <slug>` | Add a model by slug (repeatable) |
-| `--agent <slug>` | Load an agent file by slug |
+| `--mcp <path>` | Add an MCP server from a local YAML block file (repeatable) |
+| `--model <path>` | Add a model from a local YAML block file (repeatable) |
+| `--agent <path>` | Load a local agent file |
 | `--web-search <mode>` | Web search: `off`, `on` or `deep` (see [Web Search](/customize/deep-dives/web-search)) |
 | `--web-search-source <source>` | For installed agents: `agent` (their own search) or `aivenue` (your search service) |
 | `--no-memory` | Don't recall or save [memories](/customize/deep-dives/memory) in this run |

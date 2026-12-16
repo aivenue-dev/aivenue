@@ -265,7 +265,7 @@
     },
     {
       "source": "/changelog",
-      "destination": "https://changelog.aivenue.dev"
+      "destination": "https://github.com/aivenue-dev/aivenue/releases"
     },
     {
       "source": "/customization",
@@ -857,7 +857,7 @@
     },
     {
       "source": "/about",
-      "destination": "https://aivenue.dev/about-us"
+      "destination": "https://aivenue.dev"
     },
     {
       "source": "/autocomplete/model-setup",

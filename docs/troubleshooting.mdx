@@ -4,12 +4,11 @@ description: "Comprehensive guide to resolving common issues with Aivenue, inclu
 ---
 
 1. [Check the logs](#check-the-logs)
-2. [Try the latest pre-release](#download-the-latest-pre-release)
-3. [Download an older version](#download-an-older-version)
-4. [Resolve keyboard shortcut issues](#keyboard-shortcuts-not-resolving)
-5. [MCP Server connection issues](#mcp-server-connection-issues)
-6. [SSL certificate errors](#ssl-certificate-errors)
-7. [Check FAQs for common issues](/faqs)
+2. [Try a different version](#download-a-different-version)
+3. [Resolve keyboard shortcut issues](#keyboard-shortcuts-not-resolving)
+4. [MCP Server connection issues](#mcp-server-connection-issues)
+5. [SSL certificate errors](#ssl-certificate-errors)
+6. [Check FAQs for common issues](/faqs)
 
 ## Check the logs
 
@@ -56,31 +55,9 @@ Some JetBrains-related logs may also be found by clicking "Help" > "Show Log in 
 
 The CLI writes its logs to `~/.aivenue/logs/aivenue.log`. When a request fails, the error message includes the underlying cause and the path to this file. Start with `--verbose` for more detail.
 
-## Download the latest pre-release
+## Download a different version
 
-### VS Code
-
-We are constantly making fixes and improvements to Aivenue, but the latest changes remain in a "pre-release" version for roughly a week so that we can test their stability. If you are experiencing issues, you can try the pre-release by going to the Aivenue extension page in VS Code and selecting "Switch to Pre-Release" as shown below.
-
-![Pre-Release](/images/images/prerelease-9bed93e846914165d30a3b227a680d9b.png)
-
-### JetBrains
-
-On JetBrains, the "pre-release" happens through their Early Access Program (EAP) channel. To download the latest EAP version, enable the EAP channel:
-
-1. Open JetBrains settings (`cmd/ctrl` + `,`) and go to "Plugins"
-2. Click the gear icon at the top
-3. Select "Manage Plugin Repositories..."
-4. Add "[https://plugins.jetbrains.com/plugins/eap/list](https://plugins.jetbrains.com/plugins/eap/list)" to the list
-5. You'll now always be able to download the latest EAP version from the marketplace
-
-## Download an Older Version
-
-If you've tried everything, reported an error, know that a previous version was working for you, and are waiting to hear back, you can try downloading an older version of the extension.
-
-For VS Code, All versions are hosted on the Open VSX Registry [here](https://open-vsx.org/extension/Continue/continue). Once you've downloaded the extension, which will be a .vsix file, you can install it manually by following the instructions [here](https://code.visualstudio.com/docs/editor/extension-gallery#_install-from-a-vsix).
-
-You can find older versions of the JetBrains extension on their [marketplace](https://plugins.jetbrains.com/plugin/22707-continue), which will walk you through installing from disk.
+Every build is published on the [releases page](https://github.com/aivenue-dev/aivenue/releases): the `.vsix` files for VS Code and the `.zip` for JetBrains. If a previous version was working for you, download it and install it the same way as in [Install](/ide-extensions/install). In VS Code, use **Install from VSIX...**; in JetBrains, **Install Plugin from Disk...**.
 
 ## Keyboard shortcuts not resolving
 

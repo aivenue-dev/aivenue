@@ -13,20 +13,10 @@ Morph provides a fast apply model that helps you quickly and accurately apply co
    schema: v1
 
    models:
-     - uses: morphllm/morph-v0
-       with:
-         MORPH_API_KEY: ${{ secrets.MORPH_API_KEY }}
-```
-or
-```yaml title="config.yaml"
-     name: My Config
-     version: 0.0.1
-     schema: v1
-
      - name: Morph Fast Apply
        provider: openai
        model: morph-v2
-       apiKey: <YOUR_MORPH_API_KEY>
+       apiKey: ${{ secrets.MORPH_API_KEY }}
        apiBase: https://api.morphllm.com/v1/
        roles:
          - apply
