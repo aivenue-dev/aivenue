@@ -7,7 +7,11 @@ const baseParams = {
   enableExperimentalTools: false,
   isRemote: false,
   modelName: "",
-  ide: {} as any,
+  // No workspace and no files, so no skills or sub-agents are found
+  ide: {
+    getWorkspaceDirs: async () => [],
+    fileExists: async () => false,
+  } as any,
 };
 
 function hasSearchWeb(tools: { function: { name: string } }[]) {
