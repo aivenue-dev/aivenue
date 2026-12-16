@@ -68,6 +68,10 @@ import {
   setupProviderConfig,
   setupQuickstartConfig,
 } from "./config/onboarding";
+import {
+  loadMarkdownSkills,
+  loadSubagents,
+} from "./config/markdown/loadMarkdownSkills";
 import { addContextSource } from "./config/workspace/contextSources";
 import {
   createNewGlobalRuleFile,
@@ -393,6 +397,27 @@ export class Core {
       await this.configHandler.reloadConfig(
         "Context source added (config/addContextSource message)",
       );
+    });
+
+    on("config/listSkillsAndSubagents", async () => {
+      const [{ skills }, subagents] = await Promise.all([
+        loadMarkdownSkills(this.ide),
+        loadSubagents(this.ide),
+      ]);
+      return {
+        skills: skills.map((skill) => ({
+          name: skill.name,
+          description: skill.description,
+          source: skill.source ?? "Aivenue",
+          path: skill.uri ?? skill.path,
+        })),
+        subagents: subagents.map((agent) => ({
+          name: agent.name,
+          description: agent.description,
+          source: agent.source,
+          path: agent.path,
+        })),
+      };
     });
 
     on("config/addGlobalRule", async (msg) => {

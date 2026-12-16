@@ -1,3 +1,5 @@
+import { shortDescription } from "core/tools/definitions/readSkill.js";
+
 import { ModelService } from "../services/ModelService.js";
 import type { ModelServiceState } from "../services/types.js";
 
@@ -21,7 +23,7 @@ export function generateSubagentToolDescription(
   const agentList = ModelService.getSubagentModels(modelState)
     .map(
       (subagentModel) =>
-        `  - ${subagentModel.model.name}: ${subagentModel.model.chatOptions?.baseSystemMessage}`,
+        `  - ${subagentModel.model.name}: ${shortDescription(subagentModel.description)}`,
     )
     .join("\n");
 

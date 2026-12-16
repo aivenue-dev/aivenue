@@ -83,6 +83,7 @@ class MessageTypes {
             "config/addLocalWorkspaceBlock",
             "config/addGlobalRule",
             "config/addContextSource",
+            "config/listSkillsAndSubagents",
             "config/deleteRule",
             "config/getSerializedProfileInfo",
             "config/deleteModel",

@@ -7,6 +7,17 @@ vi.mock("./loadMarkdownSkills.js", async (importOriginal) => {
   };
 });
 
+// Keeps the real ~/.claude/skills and others out of the tests
+vi.mock("os", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("os")>();
+  const home = actual.tmpdir() + "/skills-test-home";
+  return {
+    ...actual,
+    default: { ...actual, homedir: () => home },
+    homedir: () => home,
+  };
+});
+
 vi.mock("../env.js", () => ({
   env: {
     aivenueHome: "/mock/home/.aivenue",
@@ -19,6 +30,7 @@ describe("loadMarkdownSkills", () => {
   let fs: typeof import("fs");
   let path: typeof import("path");
   let loadMarkdownSkills: typeof import("./loadMarkdownSkills.js").loadMarkdownSkills;
+  let os: typeof import("os");
 
   beforeEach(async () => {
     fs = await import("fs");
@@ -27,7 +39,7 @@ describe("loadMarkdownSkills", () => {
     loadMarkdownSkills = mod.loadMarkdownSkills;
 
     originalCwd = process.cwd();
-    const os = await import("os");
+    os = await import("os");
     tmpDir = path.join(os.tmpdir(), "skills-test");
     if (fs.existsSync(tmpDir)) {
       fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -39,6 +51,38 @@ describe("loadMarkdownSkills", () => {
   afterEach(() => {
     process.chdir(originalCwd);
     fs.rmSync(tmpDir, { recursive: true, force: true });
+    fs.rmSync(path.join(os.homedir()), { recursive: true, force: true });
+  });
+
+  const writeSkill = (dir: string, name: string) => {
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, "SKILL.md"),
+      `---\nname: ${name}\ndescription: About ${name}\n---\nBody`,
+    );
+  };
+
+  it("finds skills other agents installed, the first of a name winning", async () => {
+    writeSkill(path.join(tmpDir, ".aivenue", "skills", "pdf"), "pdf");
+    writeSkill(path.join(os.homedir(), ".claude", "skills", "pdf"), "pdf");
+    writeSkill(
+      path.join(os.homedir(), ".claude", "skills", "synced", "abc", "docx"),
+      "docx",
+    );
+    writeSkill(path.join(os.homedir(), ".agents", "skills", "xlsx"), "xlsx");
+    writeSkill(
+      path.join(os.homedir(), ".codex", "skills", ".system", "imagegen"),
+      "imagegen",
+    );
+
+    const result = await loadMarkdownSkills();
+    expect(
+      result.skills.map((skill) => [skill.name, skill.source]).sort(),
+    ).toEqual([
+      ["docx", "Claude Code"],
+      ["pdf", "Aivenue"],
+      ["xlsx", "Agent Skills"],
+    ]);
   });
 
   it("returns empty skills when no skills directories exist", async () => {

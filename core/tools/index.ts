@@ -1,6 +1,9 @@
 import { ConfigDependentToolParams, Tool } from "..";
+import { loadSubagents } from "../config/markdown/loadMarkdownSkills";
 import { isRecommendedAgentModel } from "../llm/toolSupport";
 import * as toolDefinitions from "./definitions";
+// Not in definitions/index: it takes the agents found, not config params
+import { subagentTool } from "./definitions/subagent";
 
 // I'm writing these as functions because we've messed up 3 TIMES by pushing to const, causing duplicate tool definitions on subsequent config loads.
 export const getBaseToolDefinitions = () => [
@@ -23,6 +26,12 @@ export const getConfigDependentToolDefinitions = async (
 
   tools.push(await toolDefinitions.requestRuleTool(params));
   tools.push(await toolDefinitions.readSkillTool(params));
+
+  // Offered once an agent file is found, in Aivenue's or another agent's folder
+  const subagents = await loadSubagents(params.ide);
+  if (subagents.length > 0) {
+    tools.push(subagentTool(subagents));
+  }
 
   // Offered once a search backend is set up in config.yaml's webSearch block
   if (params.webSearch) {

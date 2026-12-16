@@ -2,6 +2,7 @@ import { AssistantUnrolled, ModelConfig } from "@aivenue/config-yaml";
 
 import { AuthConfig, getModelName } from "../auth/workos.js";
 import { createLlmApi, getLlmApi } from "../config.js";
+import { loadSubagentFiles } from "../util/loadSubagents.js";
 import { logger } from "../util/logger.js";
 
 import { BaseService, ServiceWithDependencies } from "./BaseService.js";
@@ -306,24 +307,51 @@ export class ModelService
     });
   }
 
+  /**
+   * Models with the subagent role, then sub-agent files (from
+   * .aivenue/subagents or Claude Code's, OpenCode's and Cursor's folders),
+   * which run on the current model
+   */
   static getSubagentModels(modelState: ModelServiceState) {
     if (!modelState.assistant) {
       return [];
     }
-    const subagentModels = modelState.assistant.models
-      ?.filter((model) => !!model)
+    const subagentModels = (modelState.assistant.models ?? [])
+      .filter((model) => !!model)
       .filter((model) => !!model.name) // filter out models without a name
       .filter((model) => model.roles?.includes("subagent")) // filter with role subagent
-      .filter((model) => !!model.chatOptions?.baseSystemMessage); // filter those with a system message
+      .filter((model) => !!model.chatOptions?.baseSystemMessage) // filter those with a system message
+      .map((model) => ({
+        llmApi: createLlmApi(model, modelState.authConfig),
+        model,
+        description: model.chatOptions?.baseSystemMessage ?? "",
+        assistant: modelState.assistant,
+        authConfig: modelState.authConfig,
+      }));
 
-    if (!subagentModels) {
-      return [];
+    const { model: current, llmApi } = modelState;
+    if (!current || !llmApi) {
+      return subagentModels;
     }
-    return subagentModels?.map((model) => ({
-      llmApi: createLlmApi(model, modelState.authConfig),
-      model,
-      assistant: modelState.assistant,
-      authConfig: modelState.authConfig,
-    }));
+    const taken = new Set(
+      subagentModels.map((agent) => agent.model.name.toLowerCase()),
+    );
+    const fromFiles = loadSubagentFiles()
+      .filter((agent) => !taken.has(agent.name.toLowerCase()))
+      .map((agent) => ({
+        llmApi,
+        model: {
+          ...current,
+          name: agent.name,
+          chatOptions: {
+            ...current.chatOptions,
+            baseSystemMessage: agent.prompt,
+          },
+        } as ModelConfig,
+        description: agent.description,
+        assistant: modelState.assistant,
+        authConfig: modelState.authConfig,
+      }));
+    return [...subagentModels, ...fromFiles];
   }
 }

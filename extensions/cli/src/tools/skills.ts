@@ -1,3 +1,4 @@
+import { shortDescription } from "core/tools/definitions/readSkill.js";
 import { AivenueError, AivenueErrorReason } from "core/util/errors.js";
 
 import { loadMarkdownSkills } from "../util/loadMarkdownSkills.js";
@@ -33,7 +34,7 @@ export const skillsTool = async (): Promise<Tool> => {
     ...SKILLS_TOOL_META,
 
     description: `Use this tool to read the content of a skill by its name. Skills contain detailed instructions for specific tasks. The skill name should match one of the available skills listed below:
-${skills.map((skill) => `\nname: ${skill.name}\ndescription: ${skill.description}\n`)}`,
+${skills.map((skill) => `\nname: ${skill.name}\ndescription: ${shortDescription(skill.description)}\n`).join("")}`,
 
     preprocess: async (args: any) => {
       const { skill_name } = args;

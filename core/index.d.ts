@@ -1975,6 +1975,10 @@ export interface Skill {
   content: string;
   files: string[];
   license?: string;
+  /** The agent whose folder it was found in, such as Claude Code */
+  source?: string;
+  /** The SKILL.md file's full URI, where path may be relative */
+  uri?: string;
 }
 
 export interface CompleteOnboardingPayload {

@@ -1,8 +1,15 @@
 import * as fs from "fs";
 import fsPromises from "fs/promises";
+import * as os from "os";
 import * as path from "path";
 
 import { parseMarkdownRule } from "@aivenue/config-yaml";
+import {
+  HOME_SKILL_FOLDERS,
+  WORKSPACE_SKILL_FOLDERS,
+  isSkillPathSearched,
+  uniqueByName,
+} from "core/config/markdown/agentFolders.js";
 import { WalkerSync } from "ignore-walk";
 import { z } from "zod";
 
@@ -14,6 +21,8 @@ export interface Skill {
   path: string;
   content: string;
   files: string[];
+  /** The agent whose folder it was found in, such as Claude Code */
+  source?: string;
 }
 
 export interface LoadSkillsResult {
@@ -57,32 +66,46 @@ function getFilePathsInSkillDirectory(
     .map((filePath) => getRelativePath(cwd, filePath));
 }
 
-/**get the SKILL.md files from the given directory */
-async function getSkillFilesFromDir(dirPath: string): Promise<string[]> {
-  // check if dirPath exists
+/** The SKILL.md files below a skills folder, skipping hidden folders */
+async function getSkillFilesFromDir(
+  dirPath: string,
+  relative = "",
+): Promise<string[]> {
+  let entries: fs.Dirent[];
   try {
-    await fsPromises.stat(dirPath);
+    entries = await fsPromises.readdir(path.join(dirPath, relative), {
+      withFileTypes: true,
+    });
   } catch {
     return [];
   }
+  if (entries.some((entry) => entry.name === "SKILL.md")) {
+    return [path.join(dirPath, relative, "SKILL.md")];
+  }
+  const found = await Promise.all(
+    entries
+      .filter((entry) => entry.isDirectory() || entry.isSymbolicLink())
+      .map((entry) => path.join(relative, entry.name))
+      .filter((child) => isSkillPathSearched(path.join(child, "SKILL.md")))
+      .map((child) => getSkillFilesFromDir(dirPath, child)),
+  );
+  return found.flat();
+}
 
-  const skillDirs = (await fsPromises.readdir(dirPath, { withFileTypes: true }))
-    .filter((dir) => dir.isDirectory())
-    .map((dir) => path.join(dirPath, dir.name));
-
-  return (
-    await Promise.all(
-      skillDirs.map(async (skillDir) => {
-        try {
-          const skillFilePath = path.join(skillDir, "SKILL.md");
-          await fsPromises.stat(skillFilePath);
-          return skillFilePath;
-        } catch {
-          return null;
-        }
-      }),
-    )
-  ).filter((path) => typeof path === "string");
+/** Skills folders in order: workspace, Aivenue's global, then other agents' */
+function skillFolders(cwd: string): { dir: string; source: string }[] {
+  const home = os.homedir();
+  return [
+    ...WORKSPACE_SKILL_FOLDERS.map((folder) => ({
+      dir: path.join(cwd, ...folder.path.split("/")),
+      source: folder.source,
+    })),
+    { dir: path.join(env.aivenueHome, SKILLS_DIR), source: "Aivenue" },
+    ...HOME_SKILL_FOLDERS.map((folder) => ({
+      dir: path.join(home, ...folder.path.split("/")),
+      source: folder.source,
+    })),
+  ];
 }
 
 export async function loadMarkdownSkills(): Promise<LoadSkillsResult> {
@@ -92,20 +115,16 @@ export async function loadMarkdownSkills(): Promise<LoadSkillsResult> {
   const cwd = process.cwd();
 
   try {
-    const skillsDirs = [
-      path.join(cwd, ".aivenue", SKILLS_DIR),
-      path.join(cwd, ".claude", SKILLS_DIR),
-      path.join(env.aivenueHome, SKILLS_DIR),
-    ];
-
     const skillFilePaths = (
       await Promise.all(
-        skillsDirs.map((skillDir) => getSkillFilesFromDir(skillDir)),
+        skillFolders(cwd).map(async ({ dir, source }) =>
+          (await getSkillFilesFromDir(dir)).map((file) => ({ file, source })),
+        ),
       )
     ).flat();
 
-    await Promise.all(
-      skillFilePaths.map(async (skillFilePath) => {
+    const loaded: (Skill | undefined)[] = await Promise.all(
+      skillFilePaths.map(async ({ file: skillFilePath, source }) => {
         try {
           const content = await fsPromises.readFile(skillFilePath, "utf-8");
           const { frontmatter, markdown } = parseMarkdownRule(content) as {
@@ -121,19 +140,27 @@ export async function loadMarkdownSkills(): Promise<LoadSkillsResult> {
             skillFilePath,
           );
 
-          skills.push({
+          return {
             ...validatedFrontmatter,
             content: markdown,
             path: getRelativePath(cwd, skillFilePath),
             files: filesInSkillsDirectory,
-          });
+            source,
+          };
         } catch (error) {
           errors.push({
             fatal: false,
-            message: `Failed to parse markdown skill file: ${error instanceof Error ? error.message : error}`,
+            message: `Failed to parse markdown skill file ${skillFilePath}: ${error instanceof Error ? error.message : error}`,
           });
+          return undefined;
         }
       }),
+    );
+    // Folders were read in parallel; keep their order so earlier ones win
+    skills.push(
+      ...uniqueByName<Skill>(
+        loaded.filter((skill): skill is Skill => skill !== undefined),
+      ),
     );
   } catch (err) {
     errors.push({

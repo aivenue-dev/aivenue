@@ -1,0 +1,66 @@
+---
+title: "Skills and sub-agents"
+---
+
+Aivenue uses the skills and sub-agents you already installed for other coding agents. They're listed in **Settings → Context → Skills and sub-agents**; click one to open its file.
+
+## Skills
+
+A skill is a folder with a `SKILL.md` file: frontmatter with a `name` and `description`, then instructions. The agent sees each skill's name and description and reads the whole skill when a task calls for it.
+
+```markdown title=".aivenue/skills/release-notes/SKILL.md"
+---
+name: release-notes
+description: Write release notes from the pull requests merged since the last tag
+---
+
+1. Find the last tag with `git describe --tags --abbrev=0`.
+2. List merged pull requests since then with `gh pr list --state merged`.
+3. Group them under Features, Fixes and Internal.
+```
+
+Aivenue looks in these folders, in this order:
+
+| Folder | In a workspace | In your home folder |
+|---|---|---|
+| Aivenue | `.aivenue/skills` | `~/.aivenue/skills` |
+| Claude Code | `.claude/skills` | `~/.claude/skills` |
+| Shared (Codex, OpenCode, Pi, Mistral Vibe) | `.agents/skills` | `~/.agents/skills` |
+| Codex | `.codex/skills` | `~/.codex/skills` |
+| OpenCode | `.opencode/skills` | `~/.config/opencode/skills` |
+| Mistral Vibe | `.vibe/skills` | `~/.vibe/skills` |
+| Pi | `.pi/skills` | `~/.pi/agent/skills` |
+| Cursor | `.cursor/skills` | `~/.cursor/skills` |
+
+Skills can sit up to four folders deep. Hidden folders, such as Codex's built-in `.system` skills, are skipped. When two skills share a name, the first one found is used, so a workspace skill overrides one in your home folder.
+
+## Sub-agents
+
+A sub-agent is a markdown file with a `description` in its frontmatter and a prompt below it. This is the format Claude Code, OpenCode and Cursor use, so their agent files work as they are:
+
+```markdown title=".aivenue/subagents/code-reviewer.md"
+---
+name: code-reviewer
+description: Reviews a diff for bugs, missing tests and unclear names
+---
+
+You review code changes. Read the changed files and their tests, then list
+problems by severity with file paths and line numbers.
+```
+
+Without `name`, the file name is used. OpenCode agents with `mode: primary` are skipped, since they aren't sub-agents.
+
+| Folder | In a workspace | In your home folder |
+|---|---|---|
+| Aivenue | `.aivenue/subagents` | `~/.aivenue/subagents` |
+| Claude Code | `.claude/agents` | `~/.claude/agents` |
+| OpenCode | `.opencode/agents` | `~/.config/opencode/agents` |
+| Cursor | `.cursor/agents` | `~/.cursor/agents` |
+
+Once at least one is found, the agent gets a `subagent` tool. It hands a self-contained task to a sub-agent, which works in its own conversation with the same model and returns a report, so what it reads doesn't fill the main chat.
+
+In the IDE extensions, sub-agents can read and search files and the web, but can't edit files or run commands, and they can't ask you to approve anything. In the CLI they use the CLI's tools, and any tool call that would need your approval is refused. The model, tools and color fields in other agents' files are ignored.
+
+## Installed agents
+
+[Installed agents](/customize/model-providers/top-level/installed-agents) such as Claude Code and Codex load their own skills and sub-agents. Aivenue's `subagent` and `read_skill` tools are only used with API models.

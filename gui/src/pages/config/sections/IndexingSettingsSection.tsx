@@ -19,6 +19,7 @@ import { IdeMessengerContext } from "../../../context/IdeMessenger";
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
 import { updateConfig } from "../../../redux/slices/configSlice";
 import { ConfigHeader } from "../components/ConfigHeader";
+import { SkillsAndSubagents } from "../components/SkillsAndSubagents";
 import { UserSetting } from "../components/UserSetting";
 import IndexingProgress from "../features/indexing";
 import { DocsSection } from "./DocsSection";
@@ -197,6 +198,14 @@ export function IndexingSettingsSection() {
         </a>
         . MCP servers you add here are listed in Tools.
       </p>
+
+      <ConfigHeader
+        title="Skills and sub-agents"
+        variant="sm"
+        subtext="Found in Aivenue's folders and the ones other coding agents install them in. The agent reads a skill when a task calls for it, and hands self-contained tasks to sub-agents, which can read but not edit."
+      />
+      <SkillsAndSubagents />
+      <div className="mb-10" />
 
       <ConfigHeader title="Legacy" variant="sm" />
       <LegacyIndexing />

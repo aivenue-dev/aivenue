@@ -17,6 +17,7 @@ export enum BuiltInToolNames {
   FetchUrlContent = "fetch_url_content",
   CodebaseTool = "codebase",
   ReadSkill = "read_skill",
+  Subagent = "subagent",
   Memory = "memory",
   SearchPastChats = "search_past_chats",
 

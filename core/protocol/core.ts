@@ -7,6 +7,15 @@ import {
 } from "../autocomplete/util/types";
 import { ProfileDescription } from "../config/ProfileLifecycleManager";
 import { SharedConfigSchema } from "../config/sharedConfig";
+
+export interface FoundAgentFile {
+  name: string;
+  description: string;
+  /** The agent whose folder it's in, such as Claude Code */
+  source: string;
+  /** The file's URI */
+  path: string;
+}
 import type { ContextSource } from "../config/workspace/contextSourceInfo";
 import { GlobalContextModelSelections } from "../util/GlobalContext";
 
@@ -109,6 +118,14 @@ export type ToCoreFromIdeOrWebviewProtocol = {
   "config/addGlobalRule": [undefined | { baseFilename?: string }, void];
   /** A project rule, or an MCP server for docs or other repos */
   "config/addContextSource": [{ source: ContextSource }, void];
+  /** Skills and sub-agents found in Aivenue's and other agents' folders */
+  "config/listSkillsAndSubagents": [
+    undefined,
+    {
+      skills: FoundAgentFile[];
+      subagents: FoundAgentFile[];
+    },
+  ];
   "config/deleteRule": [{ filepath: string }, void];
   "config/newPromptFile": [undefined, void];
   "config/newAssistantFile": [undefined, void];

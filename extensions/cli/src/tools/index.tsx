@@ -4,6 +4,7 @@ import { ChatCompletionTool } from "openai/resources.mjs";
 import { isModelCapable } from "src/utils/modelCapability.js";
 
 import { isMemoryEnabled } from "../memory.js";
+import { ModelService } from "../services/ModelService.js";
 import {
   SERVICE_NAMES,
   serviceContainer,
@@ -110,7 +111,11 @@ export async function getAllAvailableTools(
     tools.push(exitTool);
   }
 
-  if (isBetaSubagentToolEnabled()) {
+  // On with the beta flag, or once a sub-agent file is found
+  if (
+    isBetaSubagentToolEnabled() ||
+    ModelService.getSubagentModels(modelState).length > 0
+  ) {
     tools.push(await subagentTool());
   }
 
