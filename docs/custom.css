@@ -1,33 +1,54 @@
 /*
- * Aivenue docs, dressed like the extension: an arcade cabinet at midnight.
- * Same palette (Ruby #A90E38, Neon crimson #FF536F, Electric rose #FF7188,
- * Midnight #190E17, Dark ink #29151E, Soft white #F7EDF1), square keys that
- * sit on a ledge and press down, and motion that steps instead of glides.
+ * Aivenue docs, built from the extension's own parts: raised Dark ink
+ * panels on Midnight, notices with a square lamp, keys that sit on a ledge
+ * and press down, chips for what's selected, square lamps for bullets.
+ * Palette: Ruby #A90E38, Neon crimson #FF536F, Electric rose #FF7188,
+ * Midnight #190E17, Dark ink #29151E, Soft white #F7EDF1.
  */
 
 :root {
   --aiv-accent: #a90e38;
   --aiv-accent-hover: #8e0b2f;
+  --aiv-accent-ink: #f7edf1;
+  --aiv-link: #a90e38;
+  --aiv-page: #f7edf1;
   --aiv-raised: #ffffff;
+  --aiv-secondary: #efe2e7;
+  --aiv-secondary-hover: #e6d4dc;
   --aiv-ink: #29151e;
+  --aiv-description: #6b5560;
+  --aiv-lamp: #a3909a;
   --aiv-border: rgba(41, 21, 30, 0.12);
-  --aiv-ledge: rgba(41, 21, 30, 0.18);
+  --aiv-hover: rgba(41, 21, 30, 0.05);
+  --aiv-ledge: rgba(41, 21, 30, 0.2);
   --aiv-ledge-lit: #6e0924;
   --aiv-code: #ffffff;
+  --aiv-odd-row: rgba(41, 21, 30, 0.03);
+  --aiv-radius: 12px;
+  --aiv-radius-key: 8px;
 }
 
 .dark {
   --aiv-accent: #ff536f;
   --aiv-accent-hover: #ff7188;
+  --aiv-accent-ink: #190e17;
+  --aiv-link: #ff7188;
+  --aiv-page: #190e17;
   --aiv-raised: #29151e;
+  --aiv-secondary: #3a1f2b;
+  --aiv-secondary-hover: #48283a;
   --aiv-ink: #f7edf1;
-  --aiv-border: rgba(247, 237, 241, 0.1);
+  --aiv-description: #c9b8c0;
+  --aiv-lamp: #8a7580;
+  --aiv-border: rgba(247, 237, 241, 0.12);
+  --aiv-hover: rgba(247, 237, 241, 0.06);
   --aiv-ledge: #0b0509;
   --aiv-ledge-lit: #a90e38;
   --aiv-code: #120a11;
+  --aiv-odd-row: #21111a;
 }
 
-/* Smooth scrolling for anchor links, clear of the fixed header */
+/* Anchor links land clear of the fixed header */
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 80px;
@@ -57,94 +78,49 @@ h6[id] {
   }
 }
 
-/* Panels: raised, square-cornered, resting on a ledge */
-.card,
-.code-block,
-.callout {
-  border-radius: 6px !important;
-  box-shadow: 0 3px 0 var(--aiv-ledge);
+/* ---------- Header: the chat's top bar ---------- */
+
+#navbar > div:first-child,
+#navbar .bg-background-light,
+.dark #navbar .dark\:bg-background-dark {
+  background-color: var(--aiv-page) !important;
 }
 
-.card {
-  background: var(--aiv-raised) !important;
-  border-color: var(--aiv-border) !important;
-  transition:
-    transform 70ms steps(2),
-    box-shadow 70ms steps(2),
-    border-color 120ms ease-out;
+#navbar {
+  border-bottom: 1px solid var(--aiv-border);
 }
 
-.card:hover {
-  border-color: var(--aiv-accent) !important;
-  box-shadow: 0 3px 0 var(--aiv-ledge-lit);
-}
-
-/* Pressing a card drops it onto its ledge, like a cabinet button */
-.card:active {
-  transform: translateY(3px);
-  box-shadow: 0 0 0 var(--aiv-ledge);
-}
-
-.dark .code-block {
-  background: var(--aiv-code) !important;
-}
-
-.code-block pre,
-.code-block > div {
-  border-radius: 6px;
-}
-
-/* Keys look like the extension's: square, on a ledge */
-kbd {
-  display: inline-block;
-  min-width: 1.6em;
-  padding: 0.05em 0.45em;
-  border: 1px solid var(--aiv-border);
-  border-radius: 4px;
-  background: var(--aiv-raised);
-  color: var(--aiv-ink);
-  box-shadow: 0 2px 0 var(--aiv-ledge);
-  font-family: inherit;
-  font-size: 0.85em;
-  font-weight: 600;
-  line-height: 1.5;
-  text-align: center;
-}
-
-/* Search and page buttons: the same squared keys */
-#search-bar-entry,
-#page-context-menu-button,
-#page-context-menu-button + button {
-  border-radius: 6px !important;
-}
-
-#page-context-menu-button {
-  border-top-right-radius: 0 !important;
-  border-bottom-right-radius: 0 !important;
-}
-
-#page-context-menu-button + button {
-  border-top-left-radius: 0 !important;
-  border-bottom-left-radius: 0 !important;
-}
-
+/* Search reads like the composer: a raised panel that lights up on hover */
 #search-bar-entry {
+  background: var(--aiv-raised) !important;
+  border-radius: var(--aiv-radius) !important;
+  --tw-ring-color: var(--aiv-border) !important;
   box-shadow: 0 2px 0 var(--aiv-ledge);
+  transition: box-shadow 120ms ease-out;
 }
 
 #search-bar-entry:hover {
-  box-shadow: 0 2px 0 var(--aiv-ledge-lit);
+  --tw-ring-color: var(--aiv-accent) !important;
 }
 
-/* The sidebar is an arcade menu: the current page gets a blinking caret */
+/* ---------- Sidebar: rows like the model menu ---------- */
+
 #sidebar a {
-  border-radius: 4px !important;
+  border-radius: var(--aiv-radius-key) !important;
 }
 
+#sidebar a:hover {
+  background: var(--aiv-hover);
+}
+
+/* The current page is a raised chip with a blinking caret */
 #sidebar a.bg-primary\/10 {
   position: relative;
   color: var(--aiv-accent) !important;
-  background: color-mix(in srgb, var(--aiv-accent) 12%, transparent) !important;
+  background: var(--aiv-raised) !important;
+  box-shadow:
+    inset 0 0 0 1px var(--aiv-border),
+    0 2px 0 var(--aiv-ledge);
 }
 
 #sidebar a.bg-primary\/10::before {
@@ -165,7 +141,196 @@ kbd {
   }
 }
 
-/* Cmd+K search in dark mode: the popover's own variables are unset */
+/* ---------- Panels: raised Dark ink cards ---------- */
+
+.card,
+.code-block,
+.callout,
+#content table {
+  border-radius: var(--aiv-radius) !important;
+}
+
+.card {
+  background: var(--aiv-raised) !important;
+  border-color: var(--aiv-border) !important;
+  box-shadow: 0 3px 0 var(--aiv-ledge);
+  transition:
+    transform 70ms steps(2),
+    box-shadow 70ms steps(2),
+    border-color 120ms ease-out;
+}
+
+.card:hover {
+  border-color: var(--aiv-accent) !important;
+  box-shadow: 0 3px 0 var(--aiv-ledge-lit);
+}
+
+/* Pressing a card drops it onto its ledge, like the extension's keys */
+.card:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--aiv-ledge);
+}
+
+.code-block {
+  background: var(--aiv-code) !important;
+  border-color: var(--aiv-border) !important;
+}
+
+#content img,
+#content video {
+  border-radius: var(--aiv-radius);
+}
+
+/* ---------- Callouts: the out-of-usage notice ---------- */
+
+.callout {
+  --aiv-callout: var(--aiv-accent);
+  background: var(--aiv-raised) !important;
+  border: 1px solid color-mix(in srgb, var(--aiv-callout) 55%, transparent) !important;
+  color: var(--aiv-ink) !important;
+}
+
+.callout[data-callout-type="tip"],
+.callout[data-callout-type="check"] {
+  --aiv-callout: #3fb67a;
+}
+
+.callout[data-callout-type="warning"] {
+  --aiv-callout: #e8a33d;
+}
+
+.callout[data-callout-type="info"],
+.callout[data-callout-type="note"] {
+  --aiv-callout: var(--aiv-link);
+}
+
+/* The icon becomes the notice's square lamp */
+.callout [data-component-part="callout-icon"] {
+  display: flex;
+  justify-content: center;
+  padding-top: 6px;
+}
+
+.callout [data-component-part="callout-icon"] svg {
+  display: none;
+}
+
+.callout [data-component-part="callout-icon"]::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--aiv-callout);
+}
+
+.callout .prose,
+.callout .prose * {
+  color: var(--aiv-ink) !important;
+}
+
+/* ---------- Steps: numbered keys ---------- */
+
+.steps [data-component-part="step-indicator"] {
+  border-radius: var(--aiv-radius-key) !important;
+  background: var(--aiv-accent) !important;
+  color: var(--aiv-accent-ink) !important;
+  box-shadow: 0 2px 0 var(--aiv-ledge-lit);
+}
+
+/* ---------- Buttons: keys on a ledge ---------- */
+
+#page-context-menu-button,
+#page-context-menu-button + button {
+  background: var(--aiv-secondary) !important;
+  border-color: transparent !important;
+  box-shadow: 0 2px 0 var(--aiv-ledge);
+}
+
+#page-context-menu-button:hover,
+#page-context-menu-button + button:hover {
+  background: var(--aiv-secondary-hover) !important;
+}
+
+#page-context-menu-button {
+  border-radius: var(--aiv-radius-key) 0 0 var(--aiv-radius-key) !important;
+}
+
+#page-context-menu-button + button {
+  border-radius: 0 var(--aiv-radius-key) var(--aiv-radius-key) 0 !important;
+}
+
+#page-context-menu-button:active,
+#page-context-menu-button + button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0.05em 0.45em;
+  border: 1px solid var(--aiv-border);
+  border-radius: 6px;
+  background: var(--aiv-raised);
+  color: var(--aiv-ink);
+  box-shadow: 0 2px 0 var(--aiv-ledge);
+  font-family: inherit;
+  font-size: 0.85em;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ---------- Text ---------- */
+
+/* Bullets are the square lamps that mark tool lines in a reply */
+#content li::before {
+  border-radius: 0 !important;
+  width: 6px !important;
+  height: 6px !important;
+  background-color: var(--aiv-lamp) !important;
+}
+
+#content a:not(.card a):not(.card) {
+  text-decoration-color: color-mix(
+    in srgb,
+    var(--aiv-link) 60%,
+    transparent
+  ) !important;
+  border-color: color-mix(in srgb, var(--aiv-link) 60%, transparent);
+}
+
+/* Inline code is a small raised chip */
+#content :not(pre) > code {
+  background: var(--aiv-raised) !important;
+  box-shadow: inset 0 0 0 1px var(--aiv-border);
+  border-radius: 6px !important;
+}
+
+/* Tables sit in a raised panel with the chat's striped rows */
+#content table {
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  background: var(--aiv-raised);
+  border: 1px solid var(--aiv-border) !important;
+}
+
+#content table th,
+#content table td {
+  padding-left: 14px !important;
+  padding-right: 14px !important;
+}
+
+#content table th {
+  border-bottom: 1px solid var(--aiv-border);
+}
+
+#content table tbody tr:nth-child(even) {
+  background: var(--aiv-odd-row);
+}
+
+/* ---------- Cmd+K search dialog ---------- */
+
 .dark [role="dialog"].bg-background {
   background-color: var(--aiv-raised);
   border-color: var(--aiv-border);
@@ -181,7 +346,7 @@ kbd {
   color: #f7edf1;
 }
 
-.dark [cmdk-item][data-selected="true"] {
+[cmdk-item][data-selected="true"] {
   background-color: color-mix(in srgb, var(--aiv-accent) 16%, transparent);
 }
 
@@ -201,7 +366,13 @@ kbd {
   #sidebar a.bg-primary\/10::before {
     animation: none;
   }
-  .card {
+  .card,
+  #search-bar-entry {
     transition: none;
+  }
+  .card:active,
+  #page-context-menu-button:active,
+  #page-context-menu-button + button:active {
+    transform: none;
   }
 }
