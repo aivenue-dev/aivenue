@@ -59,19 +59,19 @@ const NAV_LINKS = NAV_LINK_DEFS.map((d) => ({
 const NAV_LINK_CLASSES =
   "text-[13px] text-black/40 dark:text-white/40 hover:text-black/70 dark:hover:text-white/70 transition-colors tracking-wide uppercase font-mono";
 
-/** The signet in Ruby (Neon crimson in dark mode) and the name */
+/** The mark (Ruby in light mode, Neon crimson in dark mode) and the name */
 function AivenueLogo() {
   return (
     <span className="flex items-center gap-2.5">
       <img
-        src={withBasePath("/images/aivenue-signet-light.svg")}
+        src={withBasePath("/images/aivenue-mark-light.svg")}
         alt=""
-        className="h-6 w-auto dark:hidden"
+        className="h-6 w-6 dark:hidden"
       />
       <img
-        src={withBasePath("/images/aivenue-signet-dark.svg")}
+        src={withBasePath("/images/aivenue-mark-dark.svg")}
         alt=""
-        className="hidden h-6 w-auto dark:block"
+        className="hidden h-6 w-6 dark:block"
       />
       <span className="text-[17px] font-semibold tracking-tight text-black/90 dark:text-white/90">
         Aivenue

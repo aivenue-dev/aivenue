@@ -597,7 +597,7 @@
         {
           "id": "aivenue",
           "title": "Aivenue",
-          "icon": "media/sidebar-icon.png"
+          "icon": "media/sidebar-icon.svg"
         }
       ],
       "panel": [
@@ -614,7 +614,7 @@
           "type": "webview",
           "id": "aivenue.aivenueGUIView",
           "name": "Aivenue",
-          "icon": "media/sidebar-icon.png",
+          "icon": "media/sidebar-icon.svg",
           "visibility": "visible"
         }
       ],

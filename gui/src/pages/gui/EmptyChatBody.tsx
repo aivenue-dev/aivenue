@@ -31,7 +31,7 @@ export function EmptyChatBody({
   return (
     <div className="flex flex-1 flex-col justify-center px-4 pb-6 pt-10">
       <div className="mx-auto flex w-full max-w-[30rem] flex-col items-center text-center">
-        <AivenueSignet width={40} height={39} className="text-accent" />
+        <AivenueSignet size={36} className="text-accent" />
         <h1 className="text-foreground m-0 mt-3 text-base font-semibold leading-snug [text-wrap:balance]">
           {model
             ? t(

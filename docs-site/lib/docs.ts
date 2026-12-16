@@ -276,3 +276,10 @@ export function getAllDocTitles(locale: Locale = "en"): Record<string, string> {
   titleMaps.set(locale, titles);
   return titles;
 }
+
+/** The locales that have their own file for a page (English always does). */
+export function getDocLocales(slug: string[]): Locale[] {
+  return (["en", "fr", "es"] as const).filter(
+    (locale) => findMdxFile(slug, locale)?.language === locale,
+  );
+}

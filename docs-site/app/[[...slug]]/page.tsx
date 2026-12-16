@@ -11,6 +11,7 @@ import {
   type Heading,
   getAllDocTitles,
   getAllDocSlugs,
+  getDocLocales,
   docsNav,
   resolveDocsRedirect,
   docsRedirects,
@@ -26,7 +27,16 @@ import {
   resolveLocalizedHref,
   translatedLocales,
   translate,
+  type Locale,
 } from "@/lib/i18n";
+import {
+  SITE_NAME,
+  OG_IMAGE,
+  absoluteUrl,
+  describeDoc,
+  languageAlternates,
+  ogLocales,
+} from "@/lib/seo";
 import { Card } from "@/components/docs/mdx/CardGroup";
 import { MdxLink } from "@/components/docs/mdx/MdxLink";
 import "../docs.css";
@@ -91,14 +101,96 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const { locale, path } = docsRoute(slug);
+
+  const redirectTo = resolveDocsRedirect(path);
+  if (redirectTo) {
+    return { robots: { index: false, follow: true } };
+  }
+
   const doc = await loadMdxFile(path, locale);
-  if (!doc) return {};
+  if (!doc) return { robots: { index: false, follow: true } };
+
+  const pageSlug = path.join("/");
+  const title = doc.frontmatter.title
+    ? `${doc.frontmatter.title} | ${SITE_NAME}`
+    : SITE_NAME;
+  const description = describeDoc(doc);
+  // A translated route that falls back to English points search engines at
+  // the English page, so the two never compete as duplicates.
+  const url = absoluteUrl(doc.language, pageSlug);
 
   return {
-    title: doc.frontmatter.title
-      ? `${doc.frontmatter.title} | Aivenue Docs`
-      : "Aivenue Docs",
-    description: doc.frontmatter.description || "",
+    title: { absolute: title },
+    description,
+    alternates: {
+      canonical: url,
+      languages: languageAlternates(pageSlug, getDocLocales(path)),
+    },
+    openGraph: {
+      type: "article",
+      url,
+      siteName: SITE_NAME,
+      title,
+      description,
+      locale: ogLocales[doc.language],
+      images: [OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [OG_IMAGE.url],
+    },
+  };
+}
+
+function structuredData(
+  locale: Locale,
+  pageSlug: string,
+  title: string,
+  description: string,
+) {
+  const url = absoluteUrl(locale, pageSlug);
+  const home = absoluteUrl(locale, "index");
+  if (pageSlug === "index") {
+    return {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: SITE_NAME,
+      url: home,
+      inLanguage: locale,
+      description,
+      publisher: {
+        "@type": "Organization",
+        name: "Aivenue",
+        url: "https://aivenue.dev",
+      },
+    };
+  }
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        headline: title,
+        description,
+        url,
+        inLanguage: locale,
+        isPartOf: { "@type": "WebSite", name: SITE_NAME, url: home },
+        publisher: {
+          "@type": "Organization",
+          name: "Aivenue",
+          url: "https://aivenue.dev",
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: home },
+          { "@type": "ListItem", position: 2, name: title, item: url },
+        ],
+      },
+    ],
   };
 }
 
@@ -181,6 +273,19 @@ export default async function DocsPage({ params }: Props) {
           </a>
         </p>
       )}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            structuredData(
+              doc.language,
+              currentSlug,
+              doc.frontmatter.title || SITE_NAME,
+              describeDoc(doc),
+            ),
+          ).replace(/</g, "\\u003c"),
+        }}
+      />
       <article lang={doc.language}>
         {doc.frontmatter.title && (
           <div className="mb-2 flex items-start justify-between gap-4">

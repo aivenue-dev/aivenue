@@ -7,7 +7,7 @@
     "light": "#FF536F",
     "dark": "#A90E38"
   },
-  "favicon": "/favicon.png",
+  "favicon": "/favicon.svg",
   "navigation": {
     "tabs": [
       {

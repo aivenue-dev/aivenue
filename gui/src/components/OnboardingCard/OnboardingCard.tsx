@@ -204,11 +204,7 @@ export function OnboardingCard({ isDialog }: OnboardingCardProps) {
       className="mx-auto flex w-full max-w-[30rem] flex-col px-1 py-6"
     >
       <div className="flex flex-col items-center text-center">
-        <AivenueSignet
-          width={36}
-          height={35}
-          className="text-description-muted"
-        />
+        <AivenueSignet size={32} className="text-description-muted" />
         <h1 className="text-foreground m-0 mt-3 text-base font-semibold">
           Set up a model
         </h1>
