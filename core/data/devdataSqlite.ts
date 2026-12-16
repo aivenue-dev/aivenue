@@ -10,6 +10,7 @@ import { getDevDataSqlitePath } from "../util/paths.js";
 /* The Dev Data SQLITE table is only used for local tokens generated */
 export class DevDataSqliteDb {
   static db: DatabaseConnection | null = null;
+  private static opening: Promise<DatabaseConnection> | null = null;
 
   private static async createTables(db: DatabaseConnection) {
     await db.exec(
@@ -28,13 +29,28 @@ export class DevDataSqliteDb {
       (col: any) => col.name,
     );
     if (!columns.includes("tokens_prompt")) {
-      await db.exec(
-        "ALTER TABLE tokens_generated ADD COLUMN tokens_prompt INTEGER NOT NULL DEFAULT 0;",
+      await DevDataSqliteDb.addColumn(
+        db,
+        "tokens_prompt INTEGER NOT NULL DEFAULT 0",
       );
     }
     // What the call cost in US dollars, when the provider or agent said
     if (!columns.includes("cost_usd")) {
-      await db.exec("ALTER TABLE tokens_generated ADD COLUMN cost_usd REAL;");
+      await DevDataSqliteDb.addColumn(db, "cost_usd REAL");
+    }
+  }
+
+  /**
+   * Another process (a second IDE window, a parallel test worker) can add the
+   * same column between the check and the ALTER; that column is then there.
+   */
+  private static async addColumn(db: DatabaseConnection, definition: string) {
+    try {
+      await db.exec(`ALTER TABLE tokens_generated ADD COLUMN ${definition};`);
+    } catch (e) {
+      if (!(e instanceof Error && /duplicate column name/i.test(e.message))) {
+        throw e;
+      }
     }
   }
 
@@ -111,15 +127,20 @@ export class DevDataSqliteDb {
       return DevDataSqliteDb.db;
     }
 
-    DevDataSqliteDb.db = await open({
-      filename: devDataSqlitePath,
-      driver: sqlite3.Database,
-    });
-
-    await DevDataSqliteDb.db.exec("PRAGMA busy_timeout = 3000;");
-
-    await DevDataSqliteDb.createTables(DevDataSqliteDb.db!);
-
+    // Callers that arrive while the database opens share that one open
+    DevDataSqliteDb.opening ??= DevDataSqliteDb.open(devDataSqlitePath).finally(
+      () => {
+        DevDataSqliteDb.opening = null;
+      },
+    );
+    DevDataSqliteDb.db = await DevDataSqliteDb.opening;
     return DevDataSqliteDb.db;
+  }
+
+  private static async open(filename: string): Promise<DatabaseConnection> {
+    const db = await open({ filename, driver: sqlite3.Database });
+    await db.exec("PRAGMA busy_timeout = 3000;");
+    await DevDataSqliteDb.createTables(db);
+    return db;
   }
 }
