@@ -48,7 +48,9 @@ runs:
       uses: actions/cache@v4
       with:
         path: ~/.npm
-        key: ${{ runner.os }}-npm-cache-build-${{ hashFiles('**/package-lock.json') }}
+        # Name the lockfiles: '**/package-lock.json' walks every node_modules
+        # and timed out after 120s on the macOS runners
+        key: ${{ runner.os }}-npm-cache-build-${{ hashFiles('package-lock.json', 'core/package-lock.json', 'gui/package-lock.json', 'extensions/vscode/package-lock.json', 'binary/package-lock.json', 'packages/*/package-lock.json') }}
 
     - name: Cache extension node_modules
       uses: actions/cache@v4

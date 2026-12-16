@@ -40,9 +40,10 @@ jobs:
           - { os: ubuntu-latest, platform: linux, arch: arm64, npm_config_arch: arm64 }
           - { os: ubuntu-latest, platform: linux, arch: armhf, npm_config_arch: arm }
           - { os: ubuntu-latest, platform: alpine, arch: x64, npm_config_arch: x64 }
-          # Packaging selects native assets by target, so both can use the Intel runner pool.
+          # Packaging selects native assets by target, so either macOS pool can
+          # build either target. One per pool, so a busy pool can't hold up both.
           - { os: macos-15-intel, platform: darwin, arch: x64, npm_config_arch: x64 }
-          - { os: macos-15-intel, platform: darwin, arch: arm64, npm_config_arch: arm64 }
+          - { os: macos-latest, platform: darwin, arch: arm64, npm_config_arch: arm64 }
     steps:
       - uses: actions/checkout@v6
 
