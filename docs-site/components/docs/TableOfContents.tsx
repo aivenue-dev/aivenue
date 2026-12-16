@@ -50,8 +50,8 @@ export function TableOfContents({
               heading.level === 3 ? "pl-3" : heading.level === 4 ? "pl-6" : ""
             } ${
               activeId === heading.id
-                ? "font-medium text-black/80 dark:text-white/80"
-                : "text-black/35 hover:text-black/60 dark:text-white/35 dark:hover:text-white/60"
+                ? "text-ruby dark:text-crimson font-medium"
+                : "text-black/50 hover:text-black/75 dark:text-white/50 dark:hover:text-white/75"
             }`}
           >
             {heading.text}

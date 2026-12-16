@@ -59,6 +59,27 @@ const NAV_LINKS = NAV_LINK_DEFS.map((d) => ({
 const NAV_LINK_CLASSES =
   "text-[13px] text-black/40 dark:text-white/40 hover:text-black/70 dark:hover:text-white/70 transition-colors tracking-wide uppercase font-mono";
 
+/** The signet in Ruby (Neon crimson in dark mode) and the name */
+function AivenueLogo() {
+  return (
+    <span className="flex items-center gap-2.5">
+      <img
+        src={withBasePath("/images/aivenue-signet-light.svg")}
+        alt=""
+        className="h-6 w-auto dark:hidden"
+      />
+      <img
+        src={withBasePath("/images/aivenue-signet-dark.svg")}
+        alt=""
+        className="hidden h-6 w-auto dark:block"
+      />
+      <span className="text-[17px] font-semibold tracking-tight text-black/90 dark:text-white/90">
+        Aivenue
+      </span>
+    </span>
+  );
+}
+
 const SIDEBAR_W = "w-64"; // shared sidebar width token
 
 function ThemeToggle() {
@@ -179,7 +200,7 @@ function SidebarItem({
         href={resolve(`/docs/${item}`)}
         className={`-mx-2.5 block rounded px-2.5 py-1.5 text-[13px] no-underline transition-colors ${
           isActive
-            ? "bg-black/[0.04] font-medium text-black/90 dark:bg-white/[0.06] dark:text-white/90"
+            ? "aiv-chip text-ruby dark:text-crimson font-medium"
             : "text-black/45 hover:text-black/70 dark:text-white/45 dark:hover:text-white/70"
         }`}
       >
@@ -239,7 +260,7 @@ export function DocsShell({
   return (
     <div className="flex h-full flex-col" lang={locale}>
       {/* ---- Header: nav + tabs ---- */}
-      <div className="z-30 flex-shrink-0 bg-white dark:bg-[#0a0a0a]">
+      <div className="dark:bg-midnight z-30 flex-shrink-0 bg-white">
         {/* Top nav bar */}
         <nav className="border-b border-black/[0.06] dark:border-white/[0.06]">
           <div className="mx-auto flex max-w-[90rem] items-center">
@@ -248,21 +269,13 @@ export function DocsShell({
               className={`hidden items-center lg:flex ${SIDEBAR_W} flex-shrink-0 px-5 py-3`}
             >
               <Link href={resolveHref("/")} className="flex items-center">
-                <img
-                  src={withBasePath("/images/aivenue-logo-light.png")}
-                  alt="Aivenue"
-                  className="h-8 w-auto dark:invert"
-                />
+                <AivenueLogo />
               </Link>
             </div>
             {/* Mobile logo */}
             <div className="flex items-center px-5 py-3 lg:hidden">
               <Link href={resolveHref("/")} className="flex items-center">
-                <img
-                  src={withBasePath("/images/aivenue-logo-light.png")}
-                  alt="Aivenue"
-                  className="h-8 w-auto dark:invert"
-                />
+                <AivenueLogo />
               </Link>
             </div>
             {/* Centered search */}
@@ -356,7 +369,7 @@ export function DocsShell({
               >
                 {translate(locale, tab.tab)}
                 {selectedTab === tab.tab && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-black/70 dark:bg-white/70" />
+                  <span className="bg-ruby dark:bg-crimson absolute bottom-0 left-0 right-0 h-[2px] rounded-full" />
                 )}
               </button>
             ))}
@@ -407,7 +420,7 @@ export function DocsShell({
             className="fixed inset-0 z-40 bg-black/20 lg:hidden dark:bg-black/50"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="fixed inset-y-0 left-0 z-40 w-72 overflow-y-auto border-r border-black/[0.06] bg-white px-4 pb-8 pt-4 shadow-xl lg:hidden dark:border-white/[0.06] dark:bg-[#0a0a0a]">
+          <aside className="dark:bg-midnight fixed inset-y-0 left-0 z-40 w-72 overflow-y-auto border-r border-black/[0.06] bg-white px-4 pb-8 pt-4 shadow-xl lg:hidden dark:border-white/[0.06]">
             <div className="mb-4 flex gap-4 border-b border-black/[0.06] pb-2 dark:border-white/[0.06]">
               {docsNav.map((tab) => (
                 <button
@@ -421,7 +434,7 @@ export function DocsShell({
                 >
                   {translate(locale, tab.tab)}
                   {selectedTab === tab.tab && (
-                    <span className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-black/70 dark:bg-white/70" />
+                    <span className="bg-ruby dark:bg-crimson absolute bottom-0 left-0 right-0 h-[2px] rounded-full" />
                   )}
                 </button>
               ))}

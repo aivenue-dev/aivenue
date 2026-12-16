@@ -37,7 +37,7 @@ export function Card({
 }) {
   const inner = (
     <div
-      className={`rounded-lg border border-black/[0.08] bg-white p-5 dark:border-white/[0.08] dark:bg-white/5 h-full${href ? "transition-colors hover:border-black/[0.18] dark:hover:border-white/[0.18]" : ""}`}
+      className={`aiv-panel h-full rounded-xl p-5${href ? "aiv-panel--link" : ""}`}
     >
       {title && (
         <h3 className="!mt-0 mb-1 text-[15px] font-medium text-black/80 dark:text-white/80">

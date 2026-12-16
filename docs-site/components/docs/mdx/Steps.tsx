@@ -29,11 +29,9 @@ export function Step({
 }) {
   return (
     <div className="relative pl-10">
-      {/* Numbered circle */}
-      <div className="absolute left-0 top-0.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/[0.08] dark:bg-white/[0.1]">
-        <span className="text-xs font-medium text-black/70 dark:text-white/70">
-          {stepNumber}
-        </span>
+      {/* Numbered key, like the extension's accent buttons */}
+      <div className="aiv-key absolute left-0 top-0.5 flex h-7 w-7 items-center justify-center rounded-lg">
+        <span className="text-xs font-semibold">{stepNumber}</span>
       </div>
       {/* Connecting line */}
       {!isLast && (

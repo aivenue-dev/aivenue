@@ -115,7 +115,7 @@ export function DocsSearch({
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex h-9 w-full max-w-md items-center gap-2 rounded-lg border border-black/10 bg-black/[0.02] px-3 text-[13px] text-black/40 transition-colors hover:border-black/20 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/40 dark:hover:border-white/20"
+        className="aiv-chip flex h-9 w-full max-w-md items-center gap-2 rounded-xl px-3 text-[13px] text-black/45 transition-shadow hover:shadow-[inset_0_0_0_1px_#a90e38,0_2px_0_rgb(41_21_30/0.2)] dark:text-white/45 dark:hover:shadow-[inset_0_0_0_1px_#ff536f,0_2px_0_#0b0509]"
       >
         <Search className="h-4 w-4 flex-shrink-0" />
         <span className="flex-1 text-left">

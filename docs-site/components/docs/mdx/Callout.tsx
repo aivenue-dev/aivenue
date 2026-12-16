@@ -1,30 +1,15 @@
-import { Info, Lightbulb, AlertTriangle, FileText } from "lucide-react";
-
+/**
+ * Styled like the extension's out-of-usage notice: a raised panel with a
+ * coloured border and a square lamp in the colour of its kind
+ */
 const variants = {
-  info: {
-    icon: Info,
-    borderColor: "border-blue-400",
-    bgColor: "bg-blue-50 dark:bg-blue-950",
-    iconColor: "text-blue-500",
-  },
-  tip: {
-    icon: Lightbulb,
-    borderColor: "border-green-400",
-    bgColor: "bg-green-50 dark:bg-green-950",
-    iconColor: "text-green-500",
-  },
+  info: { lamp: "bg-ruby dark:bg-rose", border: "aiv-callout--info" },
+  tip: { lamp: "bg-[#2f9e68] dark:bg-[#3fb67a]", border: "aiv-callout--tip" },
   warning: {
-    icon: AlertTriangle,
-    borderColor: "border-amber-400",
-    bgColor: "bg-amber-50 dark:bg-amber-950",
-    iconColor: "text-amber-500",
+    lamp: "bg-[#c9851f] dark:bg-[#e8a33d]",
+    border: "aiv-callout--warning",
   },
-  note: {
-    icon: FileText,
-    borderColor: "border-gray-400",
-    bgColor: "bg-gray-50 dark:bg-gray-950",
-    iconColor: "text-gray-500",
-  },
+  note: { lamp: "bg-black/40 dark:bg-white/40", border: "aiv-callout--note" },
 };
 
 export function Callout({
@@ -35,13 +20,16 @@ export function Callout({
   children: React.ReactNode;
 }) {
   const config = variants[variant] || variants.info;
-  const Icon = config.icon;
 
   return (
     <div
-      className={`my-4 flex gap-3 border-l-4 ${config.borderColor} ${config.bgColor} rounded-r-md p-4`}
+      role="note"
+      className={`aiv-callout ${config.border} my-5 flex gap-3 rounded-xl p-4`}
     >
-      <Icon className={`mt-0.5 h-5 w-5 flex-shrink-0 ${config.iconColor}`} />
+      <span
+        aria-hidden="true"
+        className={`mt-[7px] h-2 w-2 flex-shrink-0 ${config.lamp}`}
+      />
       <div className="flex-1 text-sm [&>p:last-child]:mb-0">{children}</div>
     </div>
   );

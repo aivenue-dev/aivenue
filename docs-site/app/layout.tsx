@@ -23,7 +23,7 @@ export default function RootLayout({
       <body>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <div
-            className={`fixed inset-0 flex flex-col bg-white dark:bg-[#0a0a0a] ${GeistSans.variable} ${GeistMono.variable}`}
+            className={`fixed inset-0 flex flex-col bg-white dark:bg-midnight ${GeistSans.variable} ${GeistMono.variable}`}
             style={{
               fontFamily: "var(--font-geist-sans), system-ui, sans-serif",
             }}

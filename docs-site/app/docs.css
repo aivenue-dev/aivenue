@@ -1,39 +1,143 @@
 /* Docs content typography — matches homepage palette */
 
+/*
+ * Docs content in the extension's look: Dark ink panels on Midnight (white
+ * on Soft white in light mode), keys on a ledge, square lamps.
+ * Palette: Ruby #A90E38, Neon crimson #FF536F, Electric rose #FF7188,
+ * Midnight #190E17, Dark ink #29151E, Soft white #F7EDF1.
+ */
+
 :root {
-  --docs-text: rgb(0 0 0 / 0.7);
-  --docs-heading: rgb(0 0 0 / 0.85);
-  --docs-link: rgb(0 0 0 / 0.8);
-  --docs-link-underline: rgb(0 0 0 / 0.2);
-  --docs-link-underline-hover: rgb(0 0 0 / 0.6);
-  --docs-muted: rgb(0 0 0 / 0.5);
-  --docs-border: rgb(0 0 0 / 0.1);
-  --docs-border-light: rgb(0 0 0 / 0.06);
-  --docs-border-faint: rgb(0 0 0 / 0.05);
-  --docs-code-bg: rgb(0 0 0 / 0.03);
-  --docs-code-bg-solid: #f7f7f8;
-  --docs-code-border: rgb(0 0 0 / 0.06);
-  --docs-inline-code-bg: rgb(0 0 0 / 0.04);
-  --docs-anchor: rgb(0 0 0 / 0.2);
-  --docs-video-bg: rgb(0 0 0 / 0.03);
+  --docs-text: rgb(41 21 30 / 0.78);
+  --docs-heading: #29151e;
+  --docs-link: #a90e38;
+  --docs-link-underline: rgb(169 14 56 / 0.35);
+  --docs-link-underline-hover: #a90e38;
+  --docs-muted: rgb(41 21 30 / 0.55);
+  --docs-border: rgb(41 21 30 / 0.12);
+  --docs-border-light: rgb(41 21 30 / 0.08);
+  --docs-border-faint: rgb(41 21 30 / 0.06);
+  --docs-code-bg: #ffffff;
+  --docs-code-bg-solid: #ffffff;
+  --docs-code-border: rgb(41 21 30 / 0.12);
+  --docs-inline-code-bg: #ffffff;
+  --docs-anchor: rgb(41 21 30 / 0.2);
+  --docs-video-bg: rgb(41 21 30 / 0.04);
+  --aiv-accent: #a90e38;
+  --aiv-accent-hover: #8e0b2f;
+  --aiv-accent-ink: #f7edf1;
+  --aiv-raised: #ffffff;
+  --aiv-lamp: #a3909a;
+  --aiv-hover: rgb(41 21 30 / 0.05);
+  --aiv-ledge: rgb(41 21 30 / 0.2);
+  --aiv-ledge-lit: #6e0924;
+  --aiv-odd-row: rgb(41 21 30 / 0.03);
 }
 
 .dark {
-  --docs-text: rgb(255 255 255 / 0.7);
-  --docs-heading: rgb(255 255 255 / 0.85);
-  --docs-link: rgb(255 255 255 / 0.8);
-  --docs-link-underline: rgb(255 255 255 / 0.2);
-  --docs-link-underline-hover: rgb(255 255 255 / 0.6);
-  --docs-muted: rgb(255 255 255 / 0.5);
-  --docs-border: rgb(255 255 255 / 0.1);
-  --docs-border-light: rgb(255 255 255 / 0.06);
-  --docs-border-faint: rgb(255 255 255 / 0.05);
-  --docs-code-bg: rgb(255 255 255 / 0.05);
-  --docs-code-bg-solid: #171717;
-  --docs-code-border: rgb(255 255 255 / 0.06);
-  --docs-inline-code-bg: rgb(255 255 255 / 0.06);
-  --docs-anchor: rgb(255 255 255 / 0.2);
-  --docs-video-bg: rgb(255 255 255 / 0.05);
+  --docs-text: rgb(247 237 241 / 0.78);
+  --docs-heading: #f7edf1;
+  --docs-link: #ff7188;
+  --docs-link-underline: rgb(255 113 136 / 0.4);
+  --docs-link-underline-hover: #ff7188;
+  --docs-muted: rgb(247 237 241 / 0.55);
+  --docs-border: rgb(247 237 241 / 0.12);
+  --docs-border-light: rgb(247 237 241 / 0.08);
+  --docs-border-faint: rgb(247 237 241 / 0.06);
+  --docs-code-bg: #120a11;
+  --docs-code-bg-solid: #120a11;
+  --docs-code-border: rgb(247 237 241 / 0.12);
+  --docs-inline-code-bg: #29151e;
+  --docs-anchor: rgb(247 237 241 / 0.2);
+  --docs-video-bg: rgb(247 237 241 / 0.05);
+  --aiv-accent: #ff536f;
+  --aiv-accent-hover: #ff7188;
+  --aiv-accent-ink: #190e17;
+  --aiv-raised: #29151e;
+  --aiv-lamp: #8a7580;
+  --aiv-hover: rgb(247 237 241 / 0.06);
+  --aiv-ledge: #0b0509;
+  --aiv-ledge-lit: #a90e38;
+  --aiv-odd-row: #21111a;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--aiv-accent) 28%, transparent);
+}
+
+/* ---------- Extension parts ---------- */
+
+/* A raised panel: cards, tables, code */
+.aiv-panel {
+  background: var(--aiv-raised);
+  border: 1px solid var(--docs-border);
+  box-shadow: 0 3px 0 var(--aiv-ledge);
+}
+
+.aiv-panel--link {
+  transition:
+    transform 70ms steps(2),
+    box-shadow 70ms steps(2),
+    border-color 120ms ease-out;
+}
+
+.aiv-panel--link:hover {
+  border-color: var(--aiv-accent);
+  box-shadow: 0 3px 0 var(--aiv-ledge-lit);
+}
+
+/* Pressing drops it onto its ledge, like the extension's keys */
+.aiv-panel--link:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--aiv-ledge);
+}
+
+/* An accent key with its glyph in the page colour */
+.aiv-key {
+  background: var(--aiv-accent);
+  color: var(--aiv-accent-ink);
+  box-shadow: 0 2px 0 var(--aiv-ledge-lit);
+}
+
+/* The selected row: a raised chip */
+.aiv-chip {
+  background: var(--aiv-raised);
+  box-shadow:
+    inset 0 0 0 1px var(--docs-border),
+    0 2px 0 var(--aiv-ledge);
+}
+
+/* Callouts: the out-of-usage notice */
+.aiv-callout {
+  --aiv-callout: var(--aiv-accent);
+  background: var(--aiv-raised);
+  border: 1px solid color-mix(in srgb, var(--aiv-callout) 55%, transparent);
+  color: var(--docs-heading);
+}
+
+.aiv-callout--info {
+  --aiv-callout: var(--docs-link);
+}
+
+.aiv-callout--tip {
+  --aiv-callout: #3fb67a;
+}
+
+.aiv-callout--warning {
+  --aiv-callout: #e8a33d;
+}
+
+.aiv-callout--note {
+  --aiv-callout: var(--aiv-lamp);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aiv-panel--link {
+    transition: none;
+  }
+  .aiv-panel--link:active {
+    transform: none;
+  }
 }
 
 .docs-content {
@@ -107,7 +211,7 @@
 .docs-content pre {
   background: var(--docs-code-bg);
   border: 1px solid var(--docs-code-border);
-  border-radius: 6px;
+  border-radius: 12px;
   padding: 0.75em 4em 0.75em 1em;
   white-space: pre-wrap;
   word-wrap: break-word;
@@ -124,16 +228,31 @@
 
 .docs-content :not(pre) > code {
   background: var(--docs-inline-code-bg);
+  box-shadow: inset 0 0 0 1px var(--docs-border);
   padding: 0.15em 0.4em;
-  border-radius: 3px;
+  border-radius: 6px;
 }
 
 /* Tables */
+/* Tables sit in a raised panel with the chat's striped rows */
 .docs-content table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   margin: 1.5em 0;
   font-size: 0.9em;
+  background: var(--aiv-raised);
+  border: 1px solid var(--docs-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.docs-content tbody tr:nth-child(even) {
+  background: var(--aiv-odd-row);
+}
+
+.docs-content tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .docs-content th {
@@ -150,10 +269,15 @@
 }
 
 /* Lists */
+/* Bullets are the square lamps that mark tool lines in a reply */
 .docs-content ul {
   padding-left: 1.5em;
   margin-bottom: 1.5em;
-  list-style-type: disc;
+  list-style-type: square;
+}
+
+.docs-content ul > li::marker {
+  color: var(--aiv-lamp);
 }
 
 .docs-content ol {
@@ -176,21 +300,21 @@
 .docs-content img {
   max-width: 100%;
   height: auto;
-  border-radius: 6px;
+  border-radius: 12px;
   margin: 1.5em 0;
 }
 
 /* Videos and iframes */
 .docs-content iframe {
   max-width: 100%;
-  border-radius: 6px;
+  border-radius: 12px;
   margin: 1.5em 0;
 }
 
 .docs-content video {
   max-width: 100%;
   height: auto;
-  border-radius: 6px;
+  border-radius: 12px;
   margin: 1.5em 0;
   background: var(--docs-video-bg);
 }
