@@ -56,5 +56,16 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" vi
   <text x="98" y="470" fill="#ff7188" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="40"><tspan x="98">The open-source AI code assistant</tspan><tspan x="98" dy="54">for VS Code, JetBrains and the terminal</tspan></text>
 </svg>`;
 out["docs-site/public/og.png"] = await sharp(Buffer.from(og)).png().toBuffer();
+// README banner (GitHub README and the VS Code extension page), 1500×500.
+const banner = `<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="500" viewBox="0 0 1500 500">
+  <rect width="1500" height="500" fill="#190e17"/>
+  <rect x="0" y="484" width="1500" height="16" fill="#a90e38"/>
+  <g transform="translate(445 150) scale(5.4)"><path fill="#ff536f" d="M1 28 13 4h6l12 24h-8L16 13 9 28z"/><path fill="#ffc2ce" d="m12 28 4-9 4 9z"/></g>
+  <text x="640" y="282" fill="#f7edf1" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="128" font-weight="700" letter-spacing="-3">Aivenue</text>
+  <text x="644" y="340" fill="#ff7188" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="34">Open-source AI code assistant</text>
+</svg>`;
+const bannerPng = await sharp(Buffer.from(banner)).png().toBuffer();
+out["media/readme.png"] = bannerPng;
+out["media/github-readme.png"] = bannerPng;
 for (const [file, data] of Object.entries(out)) fs.writeFileSync(file, data);
 console.log(Object.keys(out).join("\n"));

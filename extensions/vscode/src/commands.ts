@@ -818,6 +818,18 @@ const getCommandsMap: (
           enableScripts: true,
         },
       );
+      panel.iconPath = {
+        light: vscode.Uri.joinPath(
+          extensionContext.extensionUri,
+          "media",
+          "aivenue-mark-light.svg",
+        ),
+        dark: vscode.Uri.joinPath(
+          extensionContext.extensionUri,
+          "media",
+          "aivenue-mark-dark.svg",
+        ),
+      };
       fullScreenPanel = panel;
 
       // Add content to the panel
