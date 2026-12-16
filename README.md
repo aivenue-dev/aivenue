@@ -41,7 +41,7 @@ The documentation source is in [`docs/`](docs) and is published at [docs.aivenue
 
 ## Contributing
 
-Bug reports and pull requests are welcome. Please [open an issue](https://github.com/itslowis/aivenue/issues) first for anything non-trivial.
+Bug reports and pull requests are welcome. Please [open an issue](https://github.com/aivenue-dev/aivenue/issues) first for anything non-trivial.
 
 ## Acknowledgements
 

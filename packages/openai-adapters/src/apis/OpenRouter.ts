@@ -11,7 +11,7 @@ export interface OpenRouterConfig extends OpenAIConfig {
 // TODO: Extract detailed error info from OpenRouter's error.metadata.raw to surface better messages
 
 export const OPENROUTER_HEADERS: Record<string, string> = {
-  "HTTP-Referer": "https://github.com/itslowis/aivenue",
+  "HTTP-Referer": "https://github.com/aivenue-dev/aivenue",
   "X-OpenRouter-Title": "Aivenue",
   "X-OpenRouter-Categories": "ide-extension",
 };

@@ -53,4 +53,4 @@ _A community fork of [Continue](https://github.com/continuedev/continue), which 
 
 ## License
 
-[Apache 2.0](https://github.com/itslowis/aivenue/blob/main/LICENSE). Original work © 2023-2026 Continue Dev, Inc.
+[Apache 2.0](https://github.com/aivenue-dev/aivenue/blob/main/LICENSE). Original work © 2023-2026 Continue Dev, Inc.

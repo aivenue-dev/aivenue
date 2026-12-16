@@ -5,7 +5,7 @@ import {
 
 // Message types to pass through from webview to core
 // Note: If updating these values, make a corresponding update in
-// extensions/intellij/src/main/kotlin/com/github/itslowis/aivenueintellijextension/toolWindow/AivenueBrowser.kt
+// extensions/intellij/src/main/kotlin/com/github/aivenue/aivenueintellijextension/toolWindow/AivenueBrowser.kt
 export const WEBVIEW_TO_CORE_PASS_THROUGH: (keyof ToCoreFromWebviewProtocol)[] =
   [
     "ping",
@@ -95,7 +95,7 @@ export const WEBVIEW_TO_CORE_PASS_THROUGH: (keyof ToCoreFromWebviewProtocol)[] =
 
 // Message types to pass through from core to webview
 // Note: If updating these values, make a corresponding update in
-// extensions/intellij/src/main/kotlin/com/github/itslowis/aivenueintellijextension/constants/MessageTypes.kt
+// extensions/intellij/src/main/kotlin/com/github/aivenue/aivenueintellijextension/constants/MessageTypes.kt
 export const CORE_TO_WEBVIEW_PASS_THROUGH: (keyof ToWebviewFromCoreProtocol)[] =
   [
     "configUpdate",

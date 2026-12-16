@@ -14,7 +14,7 @@ JetBrains/IntelliJ extension for Aivenue AI code agent. Provides chat, autocompl
 ## Key Source Structure
 
 ```
-src/main/kotlin/com/github/itslowis/aivenueintellijextension/
+src/main/kotlin/com/github/aivenue/aivenueintellijextension/
 ├── aivenue/         # Core integration (CoreMessenger, IntelliJIde, IdeProtocolClient)
 ├── autocomplete/     # Code completion logic
 ├── editor/          # Diff handling, inline edits

@@ -5,6 +5,6 @@ src/main/resources/config_schema.json
 src/main/resources/aivenue_rc_schema.json
 video
 .intellijPlatform
-src/testIntegration/kotlin/com/github/itslowis/aivenueintellijextension/test-aivenue/*
-!src/testIntegration/kotlin/com/github/itslowis/aivenueintellijextension/test-aivenue/config.json
+src/testIntegration/kotlin/com/github/aivenue/aivenueintellijextension/test-aivenue/*
+!src/testIntegration/kotlin/com/github/aivenue/aivenueintellijextension/test-aivenue/config.json
 .kotlin/

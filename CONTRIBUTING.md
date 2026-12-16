@@ -36,7 +36,7 @@ dependency updates, and new model support are all welcome.
 
 ## 🐛 Report Bugs
 
-If you find a bug, please [create an issue](https://github.com/itslowis/aivenue/issues) to report it! A great bug
+If you find a bug, please [create an issue](https://github.com/aivenue-dev/aivenue/issues) to report it! A great bug
 report includes:
 
 - A description of the bug
@@ -47,7 +47,7 @@ report includes:
 
 ## ✨ Suggest Enhancements
 
-[Create an issue](https://github.com/itslowis/aivenue/issues) describing the enhancement and why it would be useful.
+[Create an issue](https://github.com/aivenue-dev/aivenue/issues) describing the enhancement and why it would be useful.
 Please check first whether a similar proposal already exists.
 
 ## 📖 Updating / Improving Documentation
@@ -111,7 +111,7 @@ npm i -g vite
 
 #### Fork the Aivenue Repository
 
-1. Go to the [Aivenue GitHub repository](https://github.com/itslowis/aivenue) and fork it to your GitHub account.
+1. Go to the [Aivenue GitHub repository](https://github.com/aivenue-dev/aivenue) and fork it to your GitHub account.
 
 2. Clone your forked repository to your local machine. Use: `git clone https://github.com/YOUR_USERNAME/aivenue.git`
 
@@ -203,7 +203,7 @@ The maintainer reviews each PR, may request changes, and merges it into `main` o
 
 ### Getting Help
 
-[Open an issue](https://github.com/itslowis/aivenue/issues) if you get stuck.
+[Open an issue](https://github.com/aivenue-dev/aivenue/issues) if you get stuck.
 
 ## Contributing New LLM Providers/Models
 
@@ -211,7 +211,7 @@ The maintainer reviews each PR, may request changes, and merges it into `main` o
 
 Aivenue has support for more than a dozen different LLM "providers", making it easy to use models running on OpenAI,
 Ollama, Together, LM Studio, Msty, and more. You can find all of the existing
-providers [here](https://github.com/itslowis/aivenue/tree/main/core/llm/llms), and if you see one missing, you can
+providers [here](https://github.com/aivenue-dev/aivenue/tree/main/core/llm/llms), and if you see one missing, you can
 add it with the following steps:
 
 1. Create a new file in the `core/llm/llms` directory. The name of the file should be the name of the provider, and it

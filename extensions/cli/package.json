@@ -37,10 +37,10 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/itslowis/aivenue.git"
+    "url": "https://github.com/aivenue-dev/aivenue.git"
   },
   "bugs": {
-    "url": "https://github.com/itslowis/aivenue/issues"
+    "url": "https://github.com/aivenue-dev/aivenue/issues"
   },
   "homepage": "https://aivenue.dev",
   "dependencies": {

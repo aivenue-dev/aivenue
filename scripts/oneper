@@ -6,7 +6,7 @@ set -e
 #   oneper install --pr X     - Install VSIX from PR number X
 #   oneper install --latest   - Install latest pre-release from marketplace
 
-REPO="itslowis/aivenue"
+REPO="aivenue-dev/aivenue"
 ONEPER_DIR="$HOME/.aivenue/.utils/oneper"
 
 show_help() {

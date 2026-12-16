@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please do not open a public issue for security vulnerabilities. Report them privately through [GitHub's private vulnerability reporting](https://github.com/itslowis/aivenue/security/advisories/new) instead.
+Please do not open a public issue for security vulnerabilities. Report them privately through [GitHub's private vulnerability reporting](https://github.com/aivenue-dev/aivenue/security/advisories/new) instead.
 
 Please include:
 

@@ -12,7 +12,7 @@ body:
 
         ### Quick Contribution Tips:
         - Click "Edit this page" at the bottom of any page on [docs.aivenue.dev](https://docs.aivenue.dev) to contribute directly.
-        - For local development, see [CONTRIBUTING.md](https://github.com/itslowis/aivenue/blob/main/CONTRIBUTING.md#-updating--improving-documentation).
+        - For local development, see [CONTRIBUTING.md](https://github.com/aivenue-dev/aivenue/blob/main/CONTRIBUTING.md#-updating--improving-documentation).
 
   - type: dropdown
     id: doc-issue-category
