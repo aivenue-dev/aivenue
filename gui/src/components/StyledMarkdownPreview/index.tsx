@@ -72,6 +72,10 @@ const StyledMarkdown = styled.div<{
     overflow-y: hidden;
 
     padding: 8px;
+
+    /* Code is always left-to-right, also in right-to-left messages */
+    direction: ltr;
+    text-align: left;
   }
 
   code {
@@ -89,7 +93,7 @@ const StyledMarkdown = styled.div<{
   ul ol,
   ol ul,
   ol ol {
-    padding-left: 1.5em;
+    padding-inline-start: 1.5em;
     margin-top: 1em;
   }
 
@@ -102,7 +106,7 @@ const StyledMarkdown = styled.div<{
 
   ul,
   ol {
-    padding-left: 2em;
+    padding-inline-start: 2em;
   }
 
   code:not(pre > code) {
@@ -113,6 +117,9 @@ const StyledMarkdown = styled.div<{
       --vscode-textPreformat-background,
       ${vscEditorBackground}
     );
+    /* Keep inline code such as file names in one left-to-right piece */
+    direction: ltr;
+    unicode-bidi: isolate;
   }
 
   background-color: ${(props) => props.bgColor};
@@ -413,6 +420,7 @@ const StyledMarkdownPreview = memo(function StyledMarkdownPreview(
 
   return (
     <StyledMarkdown
+      dir="auto"
       fontSize={getFontSize()}
       whiteSpace={codeWrapState}
       bgColor={props.useParentBackgroundColor ? "" : vscBackground}
