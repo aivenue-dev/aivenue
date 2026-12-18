@@ -27,8 +27,9 @@ describe("E2E: Headless Mode with Tool Calls", () => {
   });
 
   it("should print nothing when response contains only tool calls in headless mode", async () => {
-    // In headless mode, the CLI makes only one request and exits
-    // If that response contains only tool calls, nothing is printed
+    // In headless mode the CLI runs the tool calls and asks again until a
+    // response has no tool calls. With no text in any response, nothing
+    // is printed
 
     mockServer = await setupMockLLMTest(context, {
       customHandler: (req: http.IncomingMessage, res: http.ServerResponse) => {
@@ -45,6 +46,18 @@ describe("E2E: Headless Mode with Tool Calls", () => {
               "Cache-Control": "no-cache",
               Connection: "keep-alive",
             });
+
+            // Once the tool result comes back, end the turn without
+            // another tool call, as a model would. Repeating the call
+            // forever is stopped by the CLI's loop guard.
+            if (body.includes('"role":"tool"')) {
+              res.write(
+                `data: {"choices":[{"delta":{},"finish_reason":"stop","index":0}]}\n\n`,
+              );
+              res.write(`data: [DONE]\n\n`);
+              res.end();
+              return;
+            }
 
             // Send only tool call (no text content)
             res.write(

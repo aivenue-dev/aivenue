@@ -67,7 +67,6 @@ models:
         // Run CLI in TUI mode - it should fail quickly but show the branch in output
         const result = await runCLI(context, {
           args: ["--config", context.configPath!, "--help"],
-          timeout: 3000,
         });
 
         // The help command should succeed
@@ -101,7 +100,6 @@ models:
       // CLI should still work without git
       const result = await runCLI(context, {
         args: ["--help"],
-        timeout: 3000,
       });
 
       expect(result.exitCode).toBe(0);

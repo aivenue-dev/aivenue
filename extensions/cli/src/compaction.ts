@@ -2,7 +2,7 @@ import { ModelConfig } from "@aivenue/config-yaml";
 import { BaseLlmApi } from "@aivenue/openai-adapters";
 import type { ChatHistoryItem } from "core/index.js";
 import { encode } from "gpt-tokenizer";
-import { ChatCompletionTool } from "openai/resources.mjs";
+import { ChatCompletionFunctionTool } from "openai/resources.mjs";
 
 import { streamChatResponse } from "./stream/streamChatResponse.js";
 import { StreamCallbacks } from "./stream/streamChatResponse.types.js";
@@ -244,7 +244,7 @@ export interface AutoCompactParams {
   chatHistory: ChatHistoryItem[];
   model: ModelConfig;
   systemMessage?: string;
-  tools?: ChatCompletionTool[];
+  tools?: ChatCompletionFunctionTool[];
 }
 
 /**

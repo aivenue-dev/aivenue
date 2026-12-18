@@ -1,15 +1,15 @@
 // @ts-ignore
-import { ChatCompletionTool } from "openai/resources.mjs";
+import { ChatCompletionFunctionTool } from "openai/resources.mjs";
 
 import { isModelCapable } from "src/utils/modelCapability.js";
 
 import { isMemoryEnabled } from "../memory.js";
-import { ModelService } from "../services/ModelService.js";
 import {
   SERVICE_NAMES,
   serviceContainer,
   services,
 } from "../services/index.js";
+import { ModelService } from "../services/ModelService.js";
 import type {
   MCPServiceState,
   MCPTool,
@@ -161,7 +161,7 @@ export function extractToolCalls(
 
 export function convertToolToChatCompletionTool(
   tool: Tool,
-): ChatCompletionTool {
+): ChatCompletionFunctionTool {
   return {
     type: "function" as const,
     function: {

@@ -5,10 +5,11 @@ import { convertFromUnifiedHistoryWithSystemMessage } from "core/util/messageCon
 import * as dotenv from "dotenv";
 import type {
   ChatCompletionMessageParam,
-  ChatCompletionTool,
+  ChatCompletionFunctionTool,
 } from "openai/resources.mjs";
 
 import { pruneLastMessage } from "../compaction.js";
+import { withMemory } from "../memory.js";
 import { services } from "../services/index.js";
 import { applyChatCompletionToolOverrides } from "../tools/applyToolOverrides.js";
 import { ToolCall } from "../tools/index.js";
@@ -19,7 +20,6 @@ import {
 } from "../util/exponentialBackoff.js";
 import { logger } from "../util/logger.js";
 import { validateContextLength } from "../util/tokenizer.js";
-import { withMemory } from "../memory.js";
 import { agentRequestFields, withDeepResearch } from "../webSearch.js";
 
 import { getRequestTools, handleToolCalls } from "./handleToolCalls.js";
@@ -192,7 +192,7 @@ interface ProcessStreamingResponseOptions {
   abortController: AbortController;
   callbacks?: StreamCallbacks;
   isHeadless?: boolean;
-  tools?: ChatCompletionTool[];
+  tools?: ChatCompletionFunctionTool[];
   systemMessage: string;
 }
 
