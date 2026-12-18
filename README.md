@@ -43,6 +43,12 @@ The documentation source is in [`docs/`](docs) and is published at [docs.aivenue
 
 Bug reports and pull requests are welcome. Please [open an issue](https://github.com/aivenue-dev/aivenue/issues) first for anything non-trivial.
 
+## Contributors
+
+| [![Lowis](https://avatars.githubusercontent.com/u/233640643?s=64)](https://github.com/itslowis) | [![Anthropic](https://avatars.githubusercontent.com/u/76263028?s=64)](https://github.com/anthropics) | [![Ali Ahmadi](https://avatars.githubusercontent.com/u/41846701?s=64)](https://github.com/al-ah) |
+| :---------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------: |
+|                            [@itslowis](https://github.com/itslowis)                             |                                        Claude (AI assistance)                                        |                                [@al-ah](https://github.com/al-ah)                                |
+
 ## Acknowledgements
 
 Aivenue is built on the work of the Continue team and its [contributors](https://github.com/continuedev/continue/graphs/contributors).
