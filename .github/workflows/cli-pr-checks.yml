@@ -49,15 +49,16 @@ jobs:
   test:
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
         node-version: [18, 20, 22, 24]
-        # Hosted macOS arm64 runners are scarce: extra jobs went unassigned
-        # and were cancelled. Node versions are covered on Linux and Windows,
+        # Hosted macOS arm64 runners went unassigned ("not acquired by
+        # Runner") even for a single job, so macOS uses the Intel pool, one
+        # job only. Node versions are covered on Linux and Windows,
         # so macOS runs only the project's Node (.nvmrc).
         exclude:
-          - { os: macos-latest, node-version: 18 }
-          - { os: macos-latest, node-version: 22 }
-          - { os: macos-latest, node-version: 24 }
+          - { os: macos-15-intel, node-version: 18 }
+          - { os: macos-15-intel, node-version: 22 }
+          - { os: macos-15-intel, node-version: 24 }
       fail-fast: false
     runs-on: ${{ matrix.os }}
 
