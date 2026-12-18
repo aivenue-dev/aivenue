@@ -393,6 +393,7 @@ export function Chat() {
           .map((item, index: number) => (
             <div
               key={item.message.id}
+              className="shrink-0"
               style={{
                 minHeight: index === history.length - 1 ? "200px" : 0,
               }}
