@@ -50,6 +50,18 @@ describe("E2E: Headless Mode Permission Errors", () => {
               Connection: "keep-alive",
             });
 
+            // Once the tool result comes back, end the turn without
+            // another tool call, as a model would. Repeating the call
+            // forever is stopped by the CLI's loop guard.
+            if (body.includes('"role":"tool"')) {
+              res.write(
+                `data: {"choices":[{"delta":{},"finish_reason":"stop","index":0}]}\n\n`,
+              );
+              res.write(`data: [DONE]\n\n`);
+              res.end();
+              return;
+            }
+
             // Send a Write tool call
             res.write(
               `data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"call_write","type":"function","function":{"name":"Write"}}]},"index":0}]}\n\n`,
@@ -107,6 +119,18 @@ describe("E2E: Headless Mode Permission Errors", () => {
               "Cache-Control": "no-cache",
               Connection: "keep-alive",
             });
+
+            // Once the tool result comes back, end the turn without
+            // another tool call, as a model would. Repeating the call
+            // forever is stopped by the CLI's loop guard.
+            if (body.includes('"role":"tool"')) {
+              res.write(
+                `data: {"choices":[{"delta":{},"finish_reason":"stop","index":0}]}\n\n`,
+              );
+              res.write(`data: [DONE]\n\n`);
+              res.end();
+              return;
+            }
 
             // Send a Write tool call
             res.write(

@@ -1,6 +1,6 @@
-import { getDefaultToolPolicies } from "./defaultPolicies.js";
 import { logger } from "../util/logger.js";
 
+import { getDefaultToolPolicies } from "./defaultPolicies.js";
 import {
   InvalidPermissionsYamlError,
   loadPermissionsYaml,
