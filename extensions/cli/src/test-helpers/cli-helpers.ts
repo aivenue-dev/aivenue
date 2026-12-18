@@ -105,6 +105,9 @@ export async function runCLI(
   try {
     // Run the wrapper via Node for cross-platform consistency
     const result = await execaNode(context.cliPath, args, execOptions);
+    if (result.timedOut) {
+      throw result;
+    }
 
     return {
       stdout: result.stdout,
@@ -112,7 +115,7 @@ export async function runCLI(
       exitCode: result.exitCode ?? 0,
     };
   } catch (error: any) {
-    if (!expectError) {
+    if (error.timedOut || !expectError) {
       throw error;
     }
 
