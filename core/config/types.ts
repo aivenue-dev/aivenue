@@ -1033,6 +1033,7 @@ declare global {
     fontSize?: number;
     displayRawMarkdown?: boolean;
     showChatScrollbar?: boolean;
+    notificationSound?: boolean;
     codeWrap?: boolean;
   }
   

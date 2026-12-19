@@ -281,6 +281,8 @@ export interface Session {
   history: ChatHistoryItem[];
   /** Optional: per-session UI mode (chat/agent/plan/background) */
   mode?: MessageModes;
+  /** Optional: per-session tool permission mode */
+  permissionMode?: ChatPermissionMode;
   /** Optional: title of the selected chat model for this session */
   chatModelTitle?: string | null;
   /** Optional: cumulative usage and cost for all LLM API calls in this session */
@@ -495,6 +497,8 @@ export interface PromptLog {
 }
 
 export type MessageModes = "chat" | "agent" | "plan" | "background";
+
+export type ChatPermissionMode = "default" | "allowAll";
 
 export type ToolStatus =
   | "generating" // Tool call arguments are being streamed from the LLM
@@ -1490,6 +1494,7 @@ export interface AivenueUIConfig {
   fontSize?: number;
   displayRawMarkdown?: boolean;
   showChatScrollbar?: boolean;
+  notificationSound?: boolean;
   codeWrap?: boolean;
   showSessionTabs?: boolean;
   continueAfterToolRejection?: boolean;

@@ -36,6 +36,11 @@ const messages = {
     "Affiche une barre de défilement dans la fenêtre de chat.",
     "Activa una barra de desplazamiento en la ventana del chat.",
   ],
+  "Notification Sound": ["Son de notification", "Sonido de notificación"],
+  "Plays a sound when a tool call or file edit needs your approval.": [
+    "Joue un son lorsqu’un appel d’outil ou une modification de fichier attend votre approbation.",
+    "Reproduce un sonido cuando una llamada de herramienta o edición de archivo necesita tu aprobación.",
+  ],
   "Text-to-Speech Output": ["Lecture à voix haute", "Lectura en voz alta"],
   "Reads LLM responses aloud with TTS.": [
     "Lit les réponses des modèles à voix haute.",

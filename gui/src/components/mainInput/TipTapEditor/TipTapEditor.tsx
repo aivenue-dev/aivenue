@@ -311,7 +311,6 @@ function TipTapEditorInner(props: TipTapEditorProps) {
         ) && (
           <DragOverlay show={showDragOverMsg} setShow={setShowDragOverMsg} />
         )}
-      <div id={TIPPY_DIV_ID} className="fixed z-50" />
     </InputBoxDiv>
   );
 }

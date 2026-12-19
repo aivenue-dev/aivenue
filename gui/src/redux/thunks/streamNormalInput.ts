@@ -34,6 +34,7 @@ import {
   selectCurrentToolCalls,
   selectPendingToolCalls,
 } from "../selectors/selectToolCalls";
+import { playApprovalSound } from "../../util/notificationSound";
 import { selectWebSearchSettings } from "../../util/webSearch";
 import { getBaseSystemMessage } from "../util/getBaseSystemMessage";
 import { callToolById } from "./callToolById";
@@ -374,10 +375,19 @@ export const streamNormalInput = createAsyncThunk<
       generatedCalls3,
       toolPolicies,
     );
-    const autoApprovedPolicies = policies.filter(
+    // "Allow all" in this chat runs tools that would otherwise ask for approval
+    const effectivePolicies =
+      state3.session.permissionMode === "allowAll"
+        ? policies.map((result) =>
+            result.policy === "allowedWithPermission"
+              ? { ...result, policy: "allowedWithoutPermission" as const }
+              : result,
+          )
+        : policies;
+    const autoApprovedPolicies = effectivePolicies.filter(
       ({ policy }) => policy === "allowedWithoutPermission",
     );
-    const needsApprovalPolicies = policies.filter(
+    const needsApprovalPolicies = effectivePolicies.filter(
       ({ policy }) => policy === "allowedWithPermission",
     );
 
@@ -385,6 +395,9 @@ export const streamNormalInput = createAsyncThunk<
     if (originalToolCalls.length === 0) {
       dispatch(setInactive());
     } else if (needsApprovalPolicies.length > 0) {
+      // Only tools that wait for user approval play a sound
+      playApprovalSound(getState().config.config.ui?.notificationSound ?? true);
+
       const builtInReadonlyAutoApproved = autoApprovedPolicies.filter(
         ({ toolCallState }) =>
           toolCallState.tool?.group === BUILT_IN_GROUP_NAME &&

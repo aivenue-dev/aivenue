@@ -17,6 +17,7 @@ import { useFindWidget } from "../../components/find/FindWidget";
 import TimelineItem from "../../components/gui/TimelineItem";
 import ThinkingBlockPeek from "../../components/mainInput/belowMainInput/ThinkingBlockPeek";
 import AivenueInputBox from "../../components/mainInput/AivenueInputBox";
+import { TIPPY_DIV_ID } from "../../components/mainInput/TipTapEditor/TipTapEditor";
 import { useOnboardingCard } from "../../components/OnboardingCard";
 import StepContainer from "../../components/StepContainer";
 import { TabBar } from "../../components/TabBar/TabBar";
@@ -385,7 +386,7 @@ export function Chat() {
 
       <StepsDiv
         ref={stepsDivRef}
-        className={`flex min-h-0 flex-1 flex-col pt-[8px] ${history.length > 0 ? "overflow-y-scroll" : "overflow-y-auto"} ${showScrollbar ? "thin-scrollbar" : "no-scrollbar"}`}
+        className={`flex min-h-0 flex-1 flex-col pb-4 pt-[8px] ${history.length > 0 ? "overflow-y-scroll" : "overflow-y-auto"} ${showScrollbar ? "thin-scrollbar" : "no-scrollbar"}`}
       >
         {highlights}
         {history
@@ -447,6 +448,9 @@ export function Chat() {
           inputId={MAIN_EDITOR_INPUT_ID}
         />
       </div>
+      {/* Single popup container, outside the scroll area, so mention and slash
+          menus always paint above the chat history */}
+      <div id={TIPPY_DIV_ID} className="fixed z-50" />
     </>
   );
 }

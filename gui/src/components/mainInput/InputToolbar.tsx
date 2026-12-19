@@ -33,6 +33,7 @@ import { AgentModelSelect } from "../modelSelection/AgentModelSelect";
 import { AgentUsageMeter } from "../modelSelection/AgentUsageMeter";
 import ModelSelect from "../modelSelection/ModelSelect";
 import { ModeSelect } from "../ModeSelect";
+import { PermissionModeSelect } from "../PermissionModeSelect";
 import { useFontSize } from "../ui/font";
 import ContextStatus from "./ContextStatus";
 import HoverItem from "./InputToolbar/HoverItem";
@@ -65,6 +66,7 @@ function InputToolbar(props: InputToolbarProps) {
   const defaultModel = useAppSelector(selectSelectedChatModel);
   const useActiveFile = useAppSelector(selectUseActiveFile);
   const isInEdit = useAppSelector((store) => store.session.isInEdit);
+  const mode = useAppSelector((store) => store.session.mode);
   const codeToEdit = useAppSelector((store) => store.editModeState.codeToEdit);
   const hasReasoningEnabled = useAppSelector(
     (store) => store.session.hasReasoningEnabled,
@@ -112,6 +114,13 @@ function InputToolbar(props: InputToolbarProps) {
             </HoverItem>
           </ToolTip>
           {!isInEdit && <AgentModelSelect />}
+          {!isInEdit && props.isMainInput && mode !== "chat" && (
+            <ToolTip place="top" content="Permissions for this chat">
+              <HoverItem className="!p-0">
+                <PermissionModeSelect />
+              </HoverItem>
+            </ToolTip>
+          )}
           <div className="xs:flex text-description -mb-1 hidden items-center transition-colors duration-200">
             {props.toolbarOptions?.hideImageUpload ||
               (supportsImages && (

@@ -3304,6 +3304,13 @@
               "default": false,
               "type": "boolean"
             },
+            "notificationSound": {
+              "title": "Notification Sound",
+              "markdownDescription": "If set to `true`, a sound plays when a tool call or file edit needs your approval.",
+              "x-intellij-html-description": "If set to <code>true</code>, a sound plays when a tool call or file edit needs your approval.",
+              "default": true,
+              "type": "boolean"
+            },
             "codeWrap": {
               "type": "boolean",
               "description": "If set to true, code in pre blocks will wrap.",
