@@ -496,6 +496,8 @@ export interface PromptLog {
 
 export type MessageModes = "chat" | "agent" | "plan" | "background";
 
+export type ChatPermissionMode = "default" | "allowAll";
+
 export type ToolStatus =
   | "generating" // Tool call arguments are being streamed from the LLM
   | "generated" // Tool call is complete and ready for execution (awaiting approval)
@@ -1490,6 +1492,7 @@ export interface AivenueUIConfig {
   fontSize?: number;
   displayRawMarkdown?: boolean;
   showChatScrollbar?: boolean;
+  notificationSound?: boolean;
   codeWrap?: boolean;
   showSessionTabs?: boolean;
   continueAfterToolRejection?: boolean;

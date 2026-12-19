@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { ChatHistoryItemWithMessageId } from "../../redux/slices/sessionSlice";
+
+const BOTTOM_THRESHOLD = 12;
 
 /**
  * Only reset scroll state when a new user message is added to the chat.
@@ -13,49 +15,78 @@ export const useAutoScroll = (
   ref: React.RefObject<HTMLDivElement>,
   history: ChatHistoryItemWithMessageId[],
 ) => {
-  const [userHasScrolled, setUserHasScrolled] = useState(false);
-  const numUserMsgs = useMemo(() => getNumUserMsgs(history), [history.length]);
+  const userHasScrolledRef = useRef(false);
+  const isProgrammaticScrollRef = useRef(false);
+  const numUserMsgs = useMemo(() => getNumUserMsgs(history), [history]);
 
   useEffect(() => {
-    setUserHasScrolled(false);
+    userHasScrolledRef.current = false;
   }, [numUserMsgs]);
 
   useEffect(() => {
-    if (!ref.current || history.length === 0) return;
+    const elem = ref.current;
+    if (!elem || history.length === 0) return;
+
+    const isAtBottom = () =>
+      elem.scrollHeight - elem.scrollTop - elem.clientHeight <=
+      BOTTOM_THRESHOLD;
+
+    const scrollToBottom = () => {
+      if (userHasScrolledRef.current) return;
+      isProgrammaticScrollRef.current = true;
+      elem.scrollTop = elem.scrollHeight;
+      requestAnimationFrame(() => {
+        isProgrammaticScrollRef.current = false;
+      });
+    };
 
     const handleScroll = () => {
-      const elem = ref.current;
-      if (!elem) return;
-
-      const isAtBottom =
-        Math.abs(elem.scrollHeight - elem.scrollTop - elem.clientHeight) < 1;
+      if (isProgrammaticScrollRef.current) return;
 
       /**
        * We stop auto scrolling if a user manually scrolled up.
        * We resume auto scrolling if a user manually scrolled to the bottom.
        */
-      setUserHasScrolled(!isAtBottom);
+      userHasScrolledRef.current = !isAtBottom();
     };
 
-    const resizeObserver = new ResizeObserver(() => {
-      const elem = ref.current;
-      if (!elem || userHasScrolled) return;
-      elem.scrollTop = elem.scrollHeight;
+    const handleWheel = (event: WheelEvent) => {
+      if (event.deltaY < 0) {
+        userHasScrolledRef.current = true;
+      }
+    };
+
+    const resizeObserver = new ResizeObserver(scrollToBottom);
+    resizeObserver.observe(elem);
+
+    // Observe direct children, including ones added while streaming
+    const observedChildren = new Set<Element>();
+    const observeChildren = () => {
+      for (const child of Array.from(elem.children)) {
+        if (!observedChildren.has(child)) {
+          observedChildren.add(child);
+          resizeObserver.observe(child);
+        }
+      }
+    };
+    observeChildren();
+
+    const mutationObserver = new MutationObserver(() => {
+      observeChildren();
+      scrollToBottom();
     });
+    mutationObserver.observe(elem, { childList: true });
 
-    ref.current.addEventListener("scroll", handleScroll);
+    elem.addEventListener("scroll", handleScroll, { passive: true });
+    elem.addEventListener("wheel", handleWheel, { passive: true });
 
-    // Observe the container
-    resizeObserver.observe(ref.current);
-
-    // Observe all immediate children
-    Array.from(ref.current.children).forEach((child) => {
-      resizeObserver.observe(child);
-    });
+    scrollToBottom();
 
     return () => {
       resizeObserver.disconnect();
-      ref.current?.removeEventListener("scroll", handleScroll);
+      mutationObserver.disconnect();
+      elem.removeEventListener("scroll", handleScroll);
+      elem.removeEventListener("wheel", handleWheel);
     };
-  }, [ref, history.length, userHasScrolled]);
+  }, [ref, history.length]);
 };

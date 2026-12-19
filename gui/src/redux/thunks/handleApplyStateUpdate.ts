@@ -12,8 +12,9 @@ import {
   updateApplyState,
   updateToolCallOutput,
 } from "../slices/sessionSlice";
-import { ThunkApiType } from "../store";
+import { RootState, ThunkApiType } from "../store";
 import { findToolCallById } from "../util";
+import { playApprovalSound } from "../../util/notificationSound";
 import { exitEdit } from "./edit";
 import { streamResponseAfterToolCall } from "./streamResponseAfterToolCall";
 
@@ -24,15 +25,40 @@ export const handleApplyStateUpdate = createAsyncThunk<
 >(
   "apply/handleStateUpdate",
   async (applyState, { dispatch, getState, extra }) => {
+    const notificationSoundEnabled =
+      (getState() as RootState | undefined)?.config?.config?.ui
+        ?.notificationSound ?? true;
+
     if (applyState.streamId === EDIT_MODE_STREAM_ID) {
       dispatch(updateEditStateApplyState(applyState));
+
+      if (applyState.status === "done") {
+        playApprovalSound(notificationSoundEnabled);
+      }
 
       if (applyState.status === "closed") {
         void dispatch(exitEdit({}));
       }
     } else {
-      // chat or agent
+      if (applyState.toolCallId) {
+        const pending = selectApplyStateByToolCallId(
+          getState(),
+          applyState.toolCallId,
+        );
+        if (
+          !pending ||
+          pending.streamId !== applyState.streamId ||
+          pending.status === "closed" ||
+          (pending.status === "done" && applyState.status !== "closed")
+        ) {
+          return;
+        }
+      }
       dispatch(updateApplyState(applyState));
+
+      if (!applyState.toolCallId && applyState.status === "done") {
+        playApprovalSound(notificationSoundEnabled);
+      }
 
       // Handle apply status updates - use toolCallId from event payload
       if (applyState.toolCallId) {
@@ -41,16 +67,24 @@ export const handleApplyStateUpdate = createAsyncThunk<
           applyState.toolCallId,
         );
 
-        if (
-          applyState.status === "done" &&
-          toolCallState?.toolCall.function.name &&
-          getState().ui.toolSettings[toolCallState.toolCall.function.name] ===
-            "allowedWithoutPermission"
-        ) {
-          extra.ideMessenger.post("acceptDiff", {
-            streamId: applyState.streamId,
-            filepath: applyState.filepath,
-          });
+        const toolName = toolCallState?.toolCall.function.name;
+        const autoAcceptsDiff =
+          toolCallState?.status === "calling" &&
+          (getState().session.permissionMode === "allowAll" ||
+            (toolName !== undefined &&
+              getState().ui?.toolSettings?.[toolName] ===
+                "allowedWithoutPermission"));
+
+        if (applyState.status === "done") {
+          if (autoAcceptsDiff) {
+            extra.ideMessenger.post("acceptDiff", {
+              streamId: applyState.streamId,
+              filepath: applyState.filepath,
+            });
+          } else {
+            // The diff is waiting for the user to accept or reject it
+            playApprovalSound(notificationSoundEnabled);
+          }
         }
 
         if (applyState.status === "closed") {

@@ -30,6 +30,7 @@ export const sharedConfigSchema = z
     codeWrap: z.boolean(),
     displayRawMarkdown: z.boolean(),
     showChatScrollbar: z.boolean(),
+    notificationSound: z.boolean(),
     continueAfterToolRejection: z.boolean(),
 
     // `tabAutocompleteOptions` in `AivenueConfig`
@@ -131,6 +132,9 @@ export function modifyAnyConfigWithSharedConfig<
   }
   if (sharedConfig.showChatScrollbar !== undefined) {
     configCopy.ui.showChatScrollbar = sharedConfig.showChatScrollbar;
+  }
+  if (sharedConfig.notificationSound !== undefined) {
+    configCopy.ui.notificationSound = sharedConfig.notificationSound;
   }
 
   // Indexing is deprecated, so it's off unless the user turned it on

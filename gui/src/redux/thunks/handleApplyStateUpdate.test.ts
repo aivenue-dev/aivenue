@@ -13,6 +13,7 @@ import {
   updateToolCallOutput,
 } from "../slices/sessionSlice";
 import { findToolCallById } from "../util";
+import { playApprovalSound } from "../../util/notificationSound";
 import { exitEdit } from "./edit";
 import {
   applyForEditTool,
@@ -41,6 +42,10 @@ vi.mock("../slices/sessionSlice", () => ({
 
 vi.mock("../util", () => ({
   findToolCallById: vi.fn(),
+}));
+
+vi.mock("../../util/notificationSound", () => ({
+  playApprovalSound: vi.fn(),
 }));
 
 vi.mock("./edit", () => ({
@@ -72,6 +77,11 @@ describe("handleApplyStateUpdate", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(selectApplyStateByToolCallId).mockReturnValue({
+      streamId: "chat-stream",
+      status: "streaming",
+      toolCallId: "test-tool-call",
+    });
     mockDispatch = vi.fn();
     mockGetState = vi.fn();
     mockExtra = {
@@ -148,6 +158,92 @@ describe("handleApplyStateUpdate", () => {
       expect(mockDispatch).toHaveBeenCalledWith(
         expect.objectContaining({ type: "session/updateApplyState" }),
       );
+    });
+  });
+
+  describe("notification sound setting", () => {
+    const toolCallState: ToolCallState = {
+      toolCallId: "test-tool-call",
+      status: "calling",
+      ...UNUSED_TOOL_CALL_PARAMS,
+    };
+    const applyState: ApplyState = {
+      streamId: "chat-stream",
+      toolCallId: "test-tool-call",
+      status: "done",
+      filepath: "test.txt",
+      numDiffs: 1,
+    };
+
+    beforeEach(() => {
+      vi.mocked(findToolCallById).mockReturnValue(toolCallState);
+    });
+
+    it("ignores an old stream even if this session allows edits", async () => {
+      mockGetState.mockReturnValue({
+        session: { history: [], permissionMode: "allowAll" },
+      });
+      await handleApplyStateUpdate({ ...applyState, streamId: "old" })(
+        mockDispatch,
+        mockGetState,
+        mockExtra,
+      );
+      expect(mockExtra.ideMessenger.post).not.toHaveBeenCalled();
+      expect(updateApplyState).not.toHaveBeenCalled();
+    });
+
+    it("accepts a matching active edit in allow-all mode", async () => {
+      mockGetState.mockReturnValue({
+        session: { history: [], permissionMode: "allowAll" },
+      });
+      await handleApplyStateUpdate(applyState)(
+        mockDispatch,
+        mockGetState,
+        mockExtra,
+      );
+      expect(mockExtra.ideMessenger.post).toHaveBeenCalledWith("acceptDiff", {
+        streamId: applyState.streamId,
+        filepath: applyState.filepath,
+      });
+    });
+
+    it("defaults to enabled when the setting is not set", async () => {
+      mockGetState.mockReturnValue({
+        session: { history: [] },
+        config: { config: {} },
+        ui: { toolSettings: {} },
+      });
+
+      const thunk = handleApplyStateUpdate(applyState);
+      await thunk(mockDispatch, mockGetState, mockExtra);
+
+      expect(playApprovalSound).toHaveBeenCalledWith(true);
+    });
+
+    it("passes disabled when the setting is off", async () => {
+      mockGetState.mockReturnValue({
+        session: { history: [] },
+        config: { config: { ui: { notificationSound: false } } },
+        ui: { toolSettings: {} },
+      });
+
+      const thunk = handleApplyStateUpdate(applyState);
+      await thunk(mockDispatch, mockGetState, mockExtra);
+
+      expect(playApprovalSound).toHaveBeenCalledWith(false);
+    });
+
+    it("passes enabled when the setting is on", async () => {
+      mockGetState.mockReturnValue({
+        session: { history: [] },
+        config: { config: { ui: { notificationSound: true } } },
+        ui: { toolSettings: {} },
+      });
+
+      const thunk = handleApplyStateUpdate(applyState);
+      await thunk(mockDispatch, mockGetState, mockExtra);
+
+      expect(playApprovalSound).toHaveBeenCalledWith(true);
     });
   });
 
@@ -286,7 +382,8 @@ describe("handleApplyStateUpdate", () => {
       expect(streamResponseAfterToolCall).not.toHaveBeenCalled();
     });
 
-    it("should handle closure when no apply state found", async () => {
+    it("ignores closure when no apply state is registered", async () => {
+      vi.mocked(selectApplyStateByToolCallId).mockReturnValue(undefined);
       const toolCallState: ToolCallState = {
         toolCallId: "test-tool-call",
         status: "done",
@@ -315,9 +412,7 @@ describe("handleApplyStateUpdate", () => {
       const thunk = handleApplyStateUpdate(applyState);
       await thunk(mockDispatch, mockGetState, mockExtra);
 
-      expect(acceptToolCall).toHaveBeenCalledWith({
-        toolCallId: "test-tool-call",
-      });
+      expect(acceptToolCall).not.toHaveBeenCalled();
     });
   });
 

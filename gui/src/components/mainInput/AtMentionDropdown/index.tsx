@@ -91,6 +91,9 @@ const ItemsDiv = styled.div`
   max-height: 330px;
   padding: 0.2rem;
   position: relative; // absolute to test tippy.js bug
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 
   background-color: ${vscQuickInputBackground};
   /* backdrop-filter: blur(12px); */
@@ -121,7 +124,9 @@ const QueryInput = styled.textarea`
   overflow: hidden;
 
   padding: 0.2rem 0.4rem;
-  width: 240px;
+  width: 100%;
+  flex: 1;
+  min-width: 0;
 
   color: ${vscForeground};
 
@@ -547,26 +552,24 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
                   onMouseEnter={() => setSelectedIndex(index)}
                   data-testid="context-provider-dropdown-item"
                 >
-                  <span className="flex w-full items-center justify-between">
-                    <div className="flex items-center justify-center">
+                  <span className="flex w-full min-w-0 items-center justify-between gap-2">
+                    <div className="flex min-w-0 flex-1 items-center">
                       {showFileIconForItem(item) ? (
                         <FileIcon
                           height="20px"
                           width="20px"
-                          filename={item.description}
+                          filename={item.title}
                         />
                       ) : (
                         <DropdownIcon item={item} className="mr-2" />
                       )}
-                      <span title={item.id} className="whitespace-nowrap">
+                      <span title={item.id} className="truncate">
                         {item.title}
                       </span>
-                      {"  "}
                     </div>
                     <span
                       style={{
                         color: lightGray,
-                        float: "right",
                         textAlign: "right",
                         opacity:
                           subMenuTitle || item.type !== "contextProvider"
@@ -574,11 +577,11 @@ const AtMentionDropdown = forwardRef((props: AtMentionDropdownProps, ref) => {
                             : isSelected
                               ? 1
                               : 0,
-                        minWidth: "30px",
+                        minWidth: 0,
                       }}
-                      className="ml-2 flex items-center overflow-hidden overflow-ellipsis whitespace-nowrap"
+                      className="ml-2 flex min-w-0 max-w-[60%] shrink items-center justify-end whitespace-nowrap"
                     >
-                      {item.description}
+                      <span className="truncate">{item.description}</span>
                       {item.type === "contextProvider" &&
                         item.contextProvider?.type === "submenu" && (
                           <ArrowRightIcon
