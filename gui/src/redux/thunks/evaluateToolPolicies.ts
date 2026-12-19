@@ -21,20 +21,22 @@ async function evaluateToolPolicy(
   activeTools: Tool[],
   toolCallState: ToolCallState,
   toolPolicies: ToolPolicies,
+  allowAll: boolean,
 ): Promise<EvaluatedPolicy> {
-  // allow edit tool calls without permission
-  if (isEditTool(toolCallState.toolCall.function.name)) {
+  const toolName = toolCallState.toolCall.function.name;
+  const tool = activeTools.find(
+    (candidate) => candidate.function.name === toolName,
+  );
+  const configured =
+    toolPolicies[toolName] ?? tool?.defaultToolPolicy ?? DEFAULT_TOOL_SETTING;
+  if (!tool || configured === "disabled") {
+    return { policy: "disabled", toolCallState };
+  }
+  if (isEditTool(toolName)) {
     return { policy: "allowedWithoutPermission", toolCallState };
   }
 
-  const basePolicy =
-    toolPolicies[toolCallState.toolCall.function.name] ??
-    activeTools.find(
-      (tool) => tool.function.name === toolCallState.toolCall.function.name,
-    )?.defaultToolPolicy ??
-    DEFAULT_TOOL_SETTING;
-
-  const toolName = toolCallState.toolCall.function.name;
+  const basePolicy = allowAll ? "allowedWithoutPermission" : configured;
   const result = await ideMessenger.request("tools/evaluatePolicy", {
     toolName,
     basePolicy,
@@ -53,9 +55,6 @@ async function evaluateToolPolicy(
 
   // Ensure dynamic policy cannot be more lenient than base policy
   // Policy hierarchy (most restrictive to least): disabled > allowedWithPermission > allowedWithoutPermission
-  if (basePolicy === "disabled") {
-    return { policy: "disabled", displayValue, toolCallState }; // Cannot override disabled
-  }
   if (
     basePolicy === "allowedWithPermission" &&
     dynamicPolicy === "allowedWithoutPermission"
@@ -66,17 +65,13 @@ async function evaluateToolPolicy(
   return { policy: dynamicPolicy, displayValue, toolCallState };
 }
 
-/*
-    1. Get arg-dependent tool policies from core
-    2. Mark any disabled ones as errored
-    3. Mark others as generated
-*/
 export async function evaluateToolPolicies(
   dispatch: AppThunkDispatch,
   ideMessenger: IIdeMessenger,
   activeTools: Tool[],
   generatedToolCalls: ToolCallState[],
   toolPolicies: ToolPolicies,
+  allowAll = false,
 ): Promise<EvaluatedPolicy[]> {
   // Check if ALL tool calls are auto-approved using dynamic evaluation
   const policyResults = await Promise.all(
@@ -86,6 +81,7 @@ export async function evaluateToolPolicies(
         activeTools,
         toolCallState,
         toolPolicies,
+        allowAll,
       ),
     ),
   );

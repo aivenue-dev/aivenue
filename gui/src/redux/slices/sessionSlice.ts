@@ -717,6 +717,8 @@ export const sessionSlice = createSlice({
       state.inlineErrorMessage = undefined;
       state.isPruned = false;
       state.contextPercentage = undefined;
+      state.permissionMode = "default";
+      state.codeBlockApplyStates = { states: [], curIndex: 0 };
 
       if (payload) {
         state.history = payload.history as any;
@@ -725,12 +727,10 @@ export const sessionSlice = createSlice({
         if (payload.mode) {
           state.mode = payload.mode;
         }
-        state.permissionMode = payload.permissionMode ?? "default";
       } else {
         state.history = [];
         state.title = NEW_SESSION_TITLE;
         state.id = uuidv4();
-        state.permissionMode = "default";
       }
     },
     updateSessionTitle: (state, { payload }: PayloadAction<string>) => {

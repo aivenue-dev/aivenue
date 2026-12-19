@@ -4,60 +4,22 @@ import {
   ShieldCheckIcon,
 } from "@heroicons/react/24/outline";
 import { ChatPermissionMode } from "core";
-import { useCallback, useContext } from "react";
-import { IdeMessengerContext } from "../context/IdeMessenger";
 import { useAppDispatch, useAppSelector } from "../redux/hooks";
-import {
-  selectDoneApplyStates,
-  selectPendingToolCalls,
-} from "../redux/selectors/selectToolCalls";
 import { setPermissionMode } from "../redux/slices/sessionSlice";
-import { callToolById } from "../redux/thunks/callToolById";
 import { useMainEditor } from "./mainInput/TipTapEditor";
 import { Listbox, ListboxButton, ListboxOption, ListboxOptions } from "./ui";
 
 export function PermissionModeSelect() {
   const dispatch = useAppDispatch();
-  const ideMessenger = useContext(IdeMessengerContext);
   const permissionMode = useAppSelector(
     (store) => store.session.permissionMode ?? "default",
   );
-  const pendingToolCalls = useAppSelector(selectPendingToolCalls);
-  const pendingApplyStates = useAppSelector(selectDoneApplyStates);
   const { mainEditor } = useMainEditor();
 
-  const selectPermissionMode = useCallback(
-    (newMode: ChatPermissionMode) => {
-      if (newMode === permissionMode) {
-        return;
-      }
-
-      dispatch(setPermissionMode(newMode));
-
-      if (newMode === "allowAll") {
-        // Approve anything that is already waiting in this chat
-        pendingToolCalls.forEach((toolCall) => {
-          void dispatch(callToolById({ toolCallId: toolCall.toolCallId }));
-        });
-        pendingApplyStates.forEach((applyState) => {
-          ideMessenger.post("acceptDiff", {
-            filepath: applyState.filepath ?? "",
-            streamId: applyState.streamId,
-          });
-        });
-      }
-
-      mainEditor?.commands.focus();
-    },
-    [
-      permissionMode,
-      pendingToolCalls,
-      pendingApplyStates,
-      dispatch,
-      ideMessenger,
-      mainEditor,
-    ],
-  );
+  function selectPermissionMode(newMode: ChatPermissionMode) {
+    dispatch(setPermissionMode(newMode));
+    mainEditor?.commands.focus();
+  }
 
   const isAllowAll = permissionMode === "allowAll";
 
@@ -114,7 +76,8 @@ export function PermissionModeSelect() {
                 )}
               </div>
               <span className="text-description-muted text-2xs">
-                Run tool calls without asking in this chat
+                Auto-approve new tools and edits until you leave this chat.
+                Security checks still apply.
               </span>
             </div>
           </ListboxOption>

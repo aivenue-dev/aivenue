@@ -40,7 +40,20 @@ export const handleApplyStateUpdate = createAsyncThunk<
         void dispatch(exitEdit({}));
       }
     } else {
-      // chat or agent
+      if (applyState.toolCallId) {
+        const pending = selectApplyStateByToolCallId(
+          getState(),
+          applyState.toolCallId,
+        );
+        if (
+          !pending ||
+          pending.streamId !== applyState.streamId ||
+          pending.status === "closed" ||
+          (pending.status === "done" && applyState.status !== "closed")
+        ) {
+          return;
+        }
+      }
       dispatch(updateApplyState(applyState));
 
       if (!applyState.toolCallId && applyState.status === "done") {
@@ -56,10 +69,11 @@ export const handleApplyStateUpdate = createAsyncThunk<
 
         const toolName = toolCallState?.toolCall.function.name;
         const autoAcceptsDiff =
-          getState().session.permissionMode === "allowAll" ||
-          (toolName !== undefined &&
-            getState().ui?.toolSettings?.[toolName] ===
-              "allowedWithoutPermission");
+          toolCallState?.status === "calling" &&
+          (getState().session.permissionMode === "allowAll" ||
+            (toolName !== undefined &&
+              getState().ui?.toolSettings?.[toolName] ===
+                "allowedWithoutPermission"));
 
         if (applyState.status === "done") {
           if (autoAcceptsDiff) {

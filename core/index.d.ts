@@ -281,8 +281,6 @@ export interface Session {
   history: ChatHistoryItem[];
   /** Optional: per-session UI mode (chat/agent/plan/background) */
   mode?: MessageModes;
-  /** Optional: per-session tool permission mode */
-  permissionMode?: ChatPermissionMode;
   /** Optional: title of the selected chat model for this session */
   chatModelTitle?: string | null;
   /** Optional: cumulative usage and cost for all LLM API calls in this session */

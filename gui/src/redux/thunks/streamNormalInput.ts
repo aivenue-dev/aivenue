@@ -30,10 +30,7 @@ import { addSystemMessageToolsToSystemMessage } from "core/tools/systemMessageTo
 import { interceptSystemToolCalls } from "core/tools/systemMessageTools/interceptSystemToolCalls";
 import { SystemMessageToolCodeblocksFramework } from "core/tools/systemMessageTools/toolCodeblocks";
 
-import {
-  selectCurrentToolCalls,
-  selectPendingToolCalls,
-} from "../selectors/selectToolCalls";
+import { selectCurrentToolCalls } from "../selectors/selectToolCalls";
 import { playApprovalSound } from "../../util/notificationSound";
 import { selectWebSearchSettings } from "../../util/webSearch";
 import { getBaseSystemMessage } from "../util/getBaseSystemMessage";
@@ -334,60 +331,59 @@ export const streamNormalInput = createAsyncThunk<
       }
     }
 
-    // Tool call sequence:
-    // 1. Mark generating tool calls as generated
-    const state1 = getState();
-    if (streamAborter.signal.aborted || !state1.session.isStreaming) {
+    const current = getState();
+    if (streamAborter.signal.aborted || !current.session.isStreaming) {
       return;
     }
-    const originalToolCalls = selectCurrentToolCalls(state1);
+    const originalToolCalls = selectCurrentToolCalls(current);
     const generatingCalls = originalToolCalls.filter(
-      (tc) => tc.status === "generating",
+      (call) => call.status === "generating",
     );
-    for (const { toolCallId } of generatingCalls) {
-      dispatch(
-        setToolGenerated({
-          toolCallId,
-          tools: state1.config.config.tools,
-        }),
-      );
-    }
+    await preprocessToolCalls(dispatch, extra.ideMessenger, generatingCalls);
 
-    // 2. Pre-process args to catch invalid args before checking policies
-    const state2 = getState();
-    if (streamAborter.signal.aborted || !state2.session.isStreaming) {
+    const beforePolicy = getState();
+    if (streamAborter.signal.aborted || !beforePolicy.session.isStreaming) {
       return;
     }
-    const generatedCalls2 = selectPendingToolCalls(state2);
-    await preprocessToolCalls(dispatch, extra.ideMessenger, generatedCalls2);
-
-    // 3. Security check: evaluate updated policies based on args
-    const state3 = getState();
-    if (streamAborter.signal.aborted || !state3.session.isStreaming) {
-      return;
-    }
-    const generatedCalls3 = selectPendingToolCalls(state3);
-    const toolPolicies = state3.ui.toolSettings;
+    const candidates = selectCurrentToolCalls(beforePolicy).filter(
+      (call) => call.status === "generating",
+    );
+    const allowAll =
+      current.session.permissionMode === "allowAll" &&
+      beforePolicy.session.permissionMode === "allowAll";
     const policies = await evaluateToolPolicies(
       dispatch,
       extra.ideMessenger,
       activeTools,
-      generatedCalls3,
-      toolPolicies,
+      candidates,
+      beforePolicy.ui.toolSettings,
+      allowAll,
     );
-    // "Allow all" in this chat runs tools that would otherwise ask for approval
-    const effectivePolicies =
-      state3.session.permissionMode === "allowAll"
-        ? policies.map((result) =>
-            result.policy === "allowedWithPermission"
-              ? { ...result, policy: "allowedWithoutPermission" as const }
-              : result,
-          )
-        : policies;
-    const autoApprovedPolicies = effectivePolicies.filter(
+    const checked = getState();
+    if (streamAborter.signal.aborted || !checked.session.isStreaming) {
+      return;
+    }
+    if (allowAll && checked.session.permissionMode !== "allowAll") {
+      for (const result of policies) {
+        if (result.policy === "allowedWithoutPermission") {
+          result.policy = "allowedWithPermission";
+        }
+      }
+    }
+    for (const { policy, toolCallState } of policies) {
+      if (policy !== "disabled") {
+        dispatch(
+          setToolGenerated({
+            toolCallId: toolCallState.toolCallId,
+            tools: activeTools,
+          }),
+        );
+      }
+    }
+    const autoApprovedPolicies = policies.filter(
       ({ policy }) => policy === "allowedWithoutPermission",
     );
-    const needsApprovalPolicies = effectivePolicies.filter(
+    const needsApprovalPolicies = policies.filter(
       ({ policy }) => policy === "allowedWithPermission",
     );
 
@@ -400,8 +396,12 @@ export const streamNormalInput = createAsyncThunk<
 
       const builtInReadonlyAutoApproved = autoApprovedPolicies.filter(
         ({ toolCallState }) =>
-          toolCallState.tool?.group === BUILT_IN_GROUP_NAME &&
-          toolCallState.tool?.readonly,
+          activeTools.some(
+            (tool) =>
+              tool.function.name === toolCallState.toolCall.function.name &&
+              tool.group === BUILT_IN_GROUP_NAME &&
+              tool.readonly,
+          ),
       );
 
       if (builtInReadonlyAutoApproved.length > 0) {
@@ -428,23 +428,24 @@ export const streamNormalInput = createAsyncThunk<
     } else {
       // auto stream cases increase thunk depth by 1 for debugging
       const state4 = getState();
-      const generatedCalls4 = selectPendingToolCalls(state4);
       if (streamAborter.signal.aborted || !state4.session.isStreaming) {
         return;
       }
-      if (generatedCalls4.length > 0) {
+      if (autoApprovedPolicies.length > 0) {
         await Promise.all(
-          generatedCalls4.map(async ({ toolCallId }) => {
-            unwrapResult(
-              await dispatch(
-                callToolById({
-                  toolCallId,
-                  isAutoApproved: true,
-                  depth: depth + 1,
-                }),
-              ),
-            );
-          }),
+          autoApprovedPolicies.map(
+            async ({ toolCallState: { toolCallId } }) => {
+              unwrapResult(
+                await dispatch(
+                  callToolById({
+                    toolCallId,
+                    isAutoApproved: true,
+                    depth: depth + 1,
+                  }),
+                ),
+              );
+            },
+          ),
         );
       } else {
         for (const { toolCallId } of originalToolCalls) {
