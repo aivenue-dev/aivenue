@@ -12,6 +12,7 @@ import {
   BaseSessionMetadata,
   ChatHistoryItem,
   ChatMessage,
+  ChatPermissionMode,
   ContextItem,
   ContextItemWithId,
   FileSymbolMap,
@@ -222,6 +223,7 @@ type SessionState = {
   mainEditorContentTrigger?: JSONContent | undefined;
   symbols: FileSymbolMap;
   mode: MessageModes;
+  permissionMode?: ChatPermissionMode;
   isInEdit: boolean;
   codeBlockApplyStates: {
     states: ApplyState[];
@@ -247,6 +249,7 @@ export const INITIAL_SESSION_STATE: SessionState = {
   streamAborter: new AbortController(),
   symbols: {},
   mode: "agent",
+  permissionMode: "default",
   isInEdit: false,
   codeBlockApplyStates: {
     states: [],
@@ -722,10 +725,12 @@ export const sessionSlice = createSlice({
         if (payload.mode) {
           state.mode = payload.mode;
         }
+        state.permissionMode = payload.permissionMode ?? "default";
       } else {
         state.history = [];
         state.title = NEW_SESSION_TITLE;
         state.id = uuidv4();
+        state.permissionMode = "default";
       }
     },
     updateSessionTitle: (state, { payload }: PayloadAction<string>) => {
@@ -979,6 +984,9 @@ export const sessionSlice = createSlice({
     setMode: (state, action: PayloadAction<MessageModes>) => {
       state.mode = action.payload;
     },
+    setPermissionMode: (state, action: PayloadAction<ChatPermissionMode>) => {
+      state.permissionMode = action.payload;
+    },
     setIsInEdit: (state, action: PayloadAction<boolean>) => {
       state.isInEdit = action.payload;
     },
@@ -1109,6 +1117,7 @@ export const {
   updateToolCallOutput,
   setProcessedToolCallArgs,
   setMode,
+  setPermissionMode,
   setIsSessionMetadataLoading,
   setAllSessionMetadata,
   addSessionMetadata,

@@ -121,6 +121,9 @@ export class HistoryManager {
     if (session.mode) {
       orderedSession.mode = session.mode;
     }
+    if (session.permissionMode) {
+      orderedSession.permissionMode = session.permissionMode;
+    }
     if (session.chatModelTitle !== undefined) {
       orderedSession.chatModelTitle = session.chatModelTitle;
     }

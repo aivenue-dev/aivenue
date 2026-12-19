@@ -25,8 +25,15 @@ function getSuggestion(
     render: () => {
       let component: any;
       let popup: any;
+      let cleanupWidthTracking: (() => void) | undefined;
+      let applyWidth: (() => void) | undefined;
+      let latestClientRect: (() => any) | undefined;
+      let getReferenceClientRect: (() => DOMRect | null) | undefined;
 
       const onExit = () => {
+        cleanupWidthTracking?.();
+        cleanupWidthTracking = undefined;
+        applyWidth = undefined;
         popup?.[0]?.destroy();
         component?.destroy();
         onClose();
@@ -51,15 +58,116 @@ function getSuggestion(
             return;
           }
 
+          // The composer sits at the bottom of the window. Pick the side with
+          // room before tippy creates the popup.
+          const rect = props.clientRect();
+          const menuHeight = 330;
+          const spaceBelow = window.innerHeight - (rect?.bottom ?? 0);
+          const spaceAbove = rect?.top ?? 0;
+          const placement =
+            spaceBelow < menuHeight && spaceAbove > spaceBelow
+              ? "top-start"
+              : "bottom-start";
+
+          // Match the dropdown to the composer's width (not the caret rect).
+          // Prefer the composer that owns this editor, then fall back to the
+          // first composer in the page.
+          const composer =
+            (
+              props.editor?.view?.dom as HTMLElement | null | undefined
+            )?.closest?.("[data-aiv-composer]") ??
+            document.querySelector("[data-aiv-composer]");
+
+          // Inset the dropdown from both sides of the composer so it sits
+          // slightly narrower than the input box.
+          const horizontalInset = 8;
+          latestClientRect = props.clientRect;
+
+          getReferenceClientRect = () => {
+            const caretRect = latestClientRect?.();
+            const composerRect = composer?.getBoundingClientRect();
+            if (!composerRect || !caretRect) return caretRect;
+            const left = composerRect.left + horizontalInset;
+            const right =
+              composerRect.right - horizontalInset > left + 1
+                ? composerRect.right - horizontalInset
+                : composerRect.right;
+            return {
+              top: caretRect.top,
+              bottom: caretRect.bottom,
+              left,
+              right,
+              width: right - left,
+              height: caretRect.height ?? 0,
+              x: left,
+              y: caretRect.top,
+              toJSON: () => ({}),
+            } as DOMRect;
+          };
+
+          applyWidth = () => {
+            const instance = popup?.[0];
+            if (!instance) return;
+            const composerRect = composer?.getBoundingClientRect();
+            const viewportWidth = Math.max(0, window.innerWidth - 16);
+            const availableWidth =
+              (composerRect?.width ?? viewportWidth) - horizontalInset * 2;
+            const width = Math.max(
+              180,
+              Math.min(availableWidth, viewportWidth),
+            );
+            const popper = instance.popper as HTMLElement | undefined;
+            if (popper) {
+              popper.style.width = `${width}px`;
+              popper.style.maxWidth = `${width}px`;
+              const box = popper.querySelector(
+                ".tippy-box",
+              ) as HTMLElement | null;
+              if (box) {
+                box.style.maxWidth = "none";
+                box.style.width = "100%";
+              }
+              const content = popper.querySelector(
+                ".tippy-content",
+              ) as HTMLElement | null;
+              if (content) {
+                content.style.width = "100%";
+                content.style.boxSizing = "border-box";
+                content.style.padding = "0";
+              }
+            }
+            requestAnimationFrame(() => {
+              instance.popperInstance?.update();
+            });
+          };
+
           popup = tippy("body", {
-            getReferenceClientRect: props.clientRect,
+            getReferenceClientRect: () => getReferenceClientRect?.() as any,
             appendTo: () => container,
             content: component.element,
             showOnCreate: true,
             interactive: true,
             trigger: "manual",
-            placement: "bottom-start",
-            maxWidth: `${window.innerWidth - 24}px`,
+            placement,
+            maxWidth: "none",
+            onCreate: () => {
+              applyWidth?.();
+
+              cleanupWidthTracking?.();
+              const observer =
+                typeof ResizeObserver !== "undefined" && composer
+                  ? new ResizeObserver(() => applyWidth?.())
+                  : undefined;
+              if (observer && composer) {
+                observer.observe(composer);
+              }
+              const onWindowResize = () => applyWidth?.();
+              window.addEventListener("resize", onWindowResize);
+              cleanupWidthTracking = () => {
+                observer?.disconnect();
+                window.removeEventListener("resize", onWindowResize);
+              };
+            },
           });
 
           onOpen();
@@ -72,9 +180,11 @@ function getSuggestion(
             return;
           }
 
+          latestClientRect = props.clientRect;
           popup[0].setProps({
-            getReferenceClientRect: props.clientRect,
+            getReferenceClientRect: () => getReferenceClientRect?.() as any,
           });
+          applyWidth?.();
         },
 
         onKeyDown(props: any) {

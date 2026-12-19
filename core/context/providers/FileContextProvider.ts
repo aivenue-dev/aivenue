@@ -62,16 +62,32 @@ class FileContextProvider extends BaseContextProvider {
       workspaceDirs,
     );
     const files = results.flat().slice(-MAX_SUBMENU_ITEMS);
+
     const withUniquePaths = getShortestUniqueRelativeUriPaths(
       files,
       workspaceDirs,
     );
 
-    return withUniquePaths.map((file) => {
+    return withUniquePaths.map(({ uri, uniquePath }) => {
+      const { relativePathOrBasename } = getUriDescription(uri, workspaceDirs);
+      const relativePath = relativePathOrBasename.replace(/\\/g, "/");
+      const normalizedUniquePath = uniquePath.replace(/\\/g, "/");
+      const uniqueDirSlash = normalizedUniquePath.lastIndexOf("/");
+      const relativeDirSlash = relativePath.lastIndexOf("/");
+      // Keep the shortest unique parent directory so duplicate basenames stay
+      // distinguishable, but never repeat the basename (shown as the title).
+      const description =
+        (uniqueDirSlash === -1
+          ? ""
+          : normalizedUniquePath.slice(0, uniqueDirSlash)) ||
+        (relativeDirSlash === -1
+          ? ""
+          : relativePath.slice(0, relativeDirSlash));
       return {
-        id: file.uri,
-        title: getUriPathBasename(file.uri),
-        description: file.uniquePath,
+        id: uri,
+        title: getUriPathBasename(uri),
+        description,
+        metadata: { relativePath },
       };
     });
   }

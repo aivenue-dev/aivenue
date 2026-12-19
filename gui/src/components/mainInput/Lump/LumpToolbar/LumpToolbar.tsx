@@ -1,5 +1,5 @@
 import { BuiltInToolNames } from "core/tools/builtIn";
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useMemo } from "react";
 import { IdeMessengerContext } from "../../../../context/IdeMessenger";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import {
@@ -12,6 +12,7 @@ import { callToolById } from "../../../../redux/thunks/callToolById";
 import { cancelStream } from "../../../../redux/thunks/cancelStream";
 import { isJetBrains } from "../../../../util";
 import { useMainEditor } from "../../TipTapEditor";
+import { hasValidEditorContent } from "../../TipTapEditor/utils/editorConfig";
 import { BlockSettingsTopToolbar } from "./BlockSettingsTopToolbar";
 import { EditOutcomeToolbar } from "./EditOutcomeToolbar";
 import { EditToolbar } from "./EditToolbar";
@@ -22,9 +23,39 @@ import { StreamingToolbar } from "./StreamingToolbar";
 import { TtsActiveToolbar } from "./TtsActiveToolbar";
 
 // Keyboard shortcut detection utilities
-const isExecuteToolCallShortcut = (event: KeyboardEvent) => {
+const isMetaEnter = (event: KeyboardEvent) => {
   const metaKey = event.metaKey || event.ctrlKey;
   return metaKey && event.key === "Enter";
+};
+
+const isMetaShiftEnter = (event: KeyboardEvent) => {
+  const metaKey = event.metaKey || event.ctrlKey;
+  return metaKey && event.shiftKey && event.key === "Enter";
+};
+
+const isPlainEnter = (event: KeyboardEvent) => {
+  return (
+    event.key === "Enter" &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.altKey &&
+    !event.shiftKey
+  );
+};
+
+const isEscape = (event: KeyboardEvent) => {
+  return (
+    event.key === "Escape" &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.altKey &&
+    !event.shiftKey
+  );
+};
+
+const isMetaShiftBackspace = (event: KeyboardEvent) => {
+  const metaKey = event.metaKey || event.ctrlKey;
+  return metaKey && event.shiftKey && event.key === "Backspace";
 };
 
 const isCancelToolCallShortcut = (
@@ -60,8 +91,9 @@ export function LumpToolbar() {
   const applyStates = useAppSelector(
     (state) => state.session.codeBlockApplyStates.states,
   );
-  const pendingApplyStates = applyStates.filter(
-    (state) => state.status === "done",
+  const pendingApplyStates = useMemo(
+    () => applyStates.filter((state) => state.status === "done"),
+    [applyStates],
   );
   const isApplying = applyStates.some((state) => state.status === "streaming");
   const editor = useMainEditor();
@@ -118,19 +150,126 @@ export function LumpToolbar() {
     }
   };
 
+  const isMainInputEmpty = () => {
+    const mainEditor = editor.mainEditor;
+    if (!mainEditor) {
+      return true;
+    }
+    return !hasValidEditorContent(mainEditor.getJSON());
+  };
+
+  const isDropdownOpen = () => {
+    return !!document.querySelector("#tippy-js-div [data-state='visible']");
+  };
+
+  const isOtherEditableTarget = (event: KeyboardEvent) => {
+    const target = event.target as HTMLElement | null;
+    if (!target) {
+      return false;
+    }
+    if (target.closest("input, textarea")) {
+      return true;
+    }
+    const editable = target.closest("[contenteditable='true']");
+    if (editable) {
+      const mainDom = editor.mainEditor?.view.dom;
+      if (!mainDom || !mainDom.contains(editable)) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  const acceptPendingDiffs = () => {
+    for (const { filepath = "", streamId } of pendingApplyStates) {
+      ideMessenger.post("acceptDiff", { filepath, streamId });
+    }
+  };
+
+  const rejectPendingDiffs = () => {
+    for (const applyState of pendingApplyStates) {
+      if (applyState.toolCallId && applyState.status === "done") {
+        dispatch(
+          cancelToolCall({
+            toolCallId: applyState.toolCallId,
+          }),
+        );
+      }
+    }
+    for (const { filepath = "", streamId } of pendingApplyStates) {
+      ideMessenger.post("rejectDiff", { filepath, streamId });
+    }
+  };
+
   useEffect(() => {
-    if (!firstPendingToolCall && !hasRunningTerminalCommand) {
+    const hasPendingApproval =
+      !!firstPendingToolCall || pendingApplyStates.length > 0;
+    if (!hasPendingApproval && !hasRunningTerminalCommand) {
       return;
     }
 
+    // Enter and Escape work when the chat input is empty
+    const handlePlainKeyShortcuts = (event: KeyboardEvent) => {
+      if (isDropdownOpen() || isOtherEditableTarget(event)) {
+        return;
+      }
+      if (!isMainInputEmpty()) {
+        return;
+      }
+
+      if (isPlainEnter(event)) {
+        if (firstPendingToolCall) {
+          event.preventDefault();
+          event.stopPropagation();
+          void dispatch(
+            callToolById({ toolCallId: firstPendingToolCall.toolCallId }),
+          );
+        } else if (pendingApplyStates.length > 0) {
+          event.preventDefault();
+          event.stopPropagation();
+          acceptPendingDiffs();
+        }
+      } else if (isEscape(event)) {
+        if (firstPendingToolCall) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (pendingToolCalls.length === 1) {
+            editor.mainEditor?.commands.focus();
+          }
+          void dispatch(
+            cancelToolCall({
+              toolCallId: firstPendingToolCall.toolCallId,
+            }),
+          );
+        } else if (pendingApplyStates.length > 0) {
+          event.preventDefault();
+          event.stopPropagation();
+          rejectPendingDiffs();
+        }
+      }
+    };
+
     const handleToolCallKeyboardShortcuts = (event: KeyboardEvent) => {
-      if (isExecuteToolCallShortcut(event) && firstPendingToolCall) {
+      if (isMetaShiftEnter(event) && pendingApplyStates.length > 0) {
         event.preventDefault();
         event.stopPropagation();
-
-        void dispatch(
-          callToolById({ toolCallId: firstPendingToolCall.toolCallId }),
-        );
+        acceptPendingDiffs();
+      } else if (isMetaShiftBackspace(event) && pendingApplyStates.length > 0) {
+        event.preventDefault();
+        event.stopPropagation();
+        rejectPendingDiffs();
+      } else if (isMetaEnter(event)) {
+        if (firstPendingToolCall) {
+          event.preventDefault();
+          event.stopPropagation();
+          void dispatch(
+            callToolById({ toolCallId: firstPendingToolCall.toolCallId }),
+          );
+        } else if (pendingApplyStates.length > 0 && isMainInputEmpty()) {
+          event.preventDefault();
+          event.stopPropagation();
+          acceptPendingDiffs();
+        }
       } else if (isCancelToolCallShortcut(event, jetbrains)) {
         event.preventDefault();
         event.stopPropagation();
@@ -148,20 +287,28 @@ export function LumpToolbar() {
               toolCallId: firstPendingToolCall.toolCallId,
             }),
           );
+        } else if (pendingApplyStates.length > 0 && isMainInputEmpty()) {
+          rejectPendingDiffs();
         }
       }
     };
 
+    document.addEventListener("keydown", handlePlainKeyShortcuts, true);
     document.addEventListener("keydown", handleToolCallKeyboardShortcuts);
     return () => {
+      document.removeEventListener("keydown", handlePlainKeyShortcuts, true);
       document.removeEventListener("keydown", handleToolCallKeyboardShortcuts);
     };
   }, [
     firstPendingToolCall,
     pendingToolCalls,
+    pendingApplyStates,
     editor,
     hasRunningTerminalCommand,
     runningTerminalCalls,
+    ideMessenger,
+    dispatch,
+    jetbrains,
   ]);
 
   if (isApplying) {

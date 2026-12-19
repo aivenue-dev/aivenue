@@ -55,6 +55,7 @@ export function UserSettingsSection() {
     config.ui?.continueAfterToolRejection ?? false;
   const codeWrap = config.ui?.codeWrap ?? false;
   const showChatScrollbar = config.ui?.showChatScrollbar ?? false;
+  const notificationSound = config.ui?.notificationSound ?? true;
   const readResponseTTS = config.experimental?.readResponseTTS ?? false;
   const displayRawMarkdown = config.ui?.displayRawMarkdown ?? false;
   const disableSessionTitles = config.disableSessionTitles ?? false;
@@ -123,6 +124,17 @@ export function UserSettingsSection() {
                   value={showChatScrollbar}
                   onChange={(value) =>
                     handleUpdate({ showChatScrollbar: value })
+                  }
+                />
+                <UserSetting
+                  type="toggle"
+                  title={t("Notification Sound")}
+                  description={t(
+                    "Plays a sound when a tool call or file edit needs your approval.",
+                  )}
+                  value={notificationSound}
+                  onChange={(value) =>
+                    handleUpdate({ notificationSound: value })
                   }
                 />
                 <UserSetting

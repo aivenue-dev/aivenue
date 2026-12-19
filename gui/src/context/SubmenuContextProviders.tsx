@@ -6,7 +6,7 @@ import {
 import { deduplicateArray, splitCamelCaseAndNonAlphaNumeric } from "core/util";
 import {
   getShortestUniqueRelativeUriPaths,
-  getUriPathBasename,
+  getUriDescription,
 } from "core/util/uri";
 import MiniSearch, { SearchResult } from "minisearch";
 import {
@@ -136,6 +136,88 @@ function matchesCamelCaseOrAbbreviation(
   return false;
 }
 
+function normalizePath(value: string): string {
+  return value.replace(/\\/g, "/").toLowerCase();
+}
+
+function getItemFilePath(item: ContextSubmenuItemWithProvider): string {
+  const relativePath = (item.metadata as { relativePath?: string } | undefined)
+    ?.relativePath;
+  if (typeof relativePath === "string" && relativePath.trim()) {
+    return normalizePath(relativePath);
+  }
+  const fallback = `${item.description ?? ""}/${item.title}`;
+  return normalizePath(fallback.replace(/^\/+/, ""));
+}
+
+function splitCamelCase(value: string): string[] {
+  return value
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+    .split(/[^a-zA-Z0-9]+/)
+    .filter(Boolean)
+    .map((token) => token.toLowerCase());
+}
+
+function segmentMatchesTerm(segment: string, term: string): boolean {
+  const normalizedSegment = normalizePath(segment);
+  const normalizedTerm = normalizePath(term);
+
+  if (normalizedSegment === normalizedTerm) return true;
+  if (normalizedSegment.startsWith(normalizedTerm)) return true;
+
+  return splitCamelCase(segment).some(
+    (token) => token === normalizedTerm || token.startsWith(normalizedTerm),
+  );
+}
+
+/**
+ * Path-aware file search:
+ * - Query with a path separator: segments must match in order and contiguously.
+ *   With a trailing separator every segment must match exactly.
+ * - Plain query: every word token must match a path segment or one of its
+ *   camelCase/split tokens.
+ */
+export function isFilePathMatch(filePath: string, query: string): boolean {
+  const trimmed = query.trim();
+  const parts = filePath.split("/").filter(Boolean);
+
+  if (/[\\/]/.test(trimmed)) {
+    const trailingSlash = /[\\/]$/.test(trimmed);
+    const segments = trimmed
+      .split(/[\\/]+/)
+      .map((s) => normalizePath(s))
+      .filter((segment) => segment && segment !== ".");
+
+    if (segments.length === 0) return true;
+
+    const lastIndex = segments.length - 1;
+    for (let start = 0; start <= parts.length - segments.length; start++) {
+      let matched = true;
+      for (let i = 0; i < segments.length; i++) {
+        const seg = segments[i];
+        const exactOnly = trailingSlash || i !== lastIndex;
+        const ok = exactOnly
+          ? normalizePath(parts[start + i]) === seg
+          : segmentMatchesTerm(parts[start + i], seg);
+        if (!ok) {
+          matched = false;
+          break;
+        }
+      }
+      if (matched) return true;
+    }
+    return false;
+  }
+
+  const words = splitCamelCase(trimmed);
+  if (words.length === 0) return true;
+
+  return words.every((word) =>
+    parts.some((part) => segmentMatchesTerm(part, word)),
+  );
+}
+
 export const SubmenuContextProvidersProvider = ({
   children,
 }: {
@@ -152,6 +234,9 @@ export const SubmenuContextProvidersProvider = ({
     [id: string]: MiniSearch<ContextSubmenuItemWithProvider>;
   }>({});
   const [fallbackResults, setFallbackResults] = useState<{
+    [id: string]: ContextSubmenuItemWithProvider[];
+  }>({});
+  const allSubmenuItemsRef = useRef<{
     [id: string]: ContextSubmenuItemWithProvider[];
   }>({});
 
@@ -187,12 +272,30 @@ export const SubmenuContextProvidersProvider = ({
         openFiles,
         workspaceDirs,
       );
-      const openFileItems = withUniquePaths.map((file) => ({
-        id: file.uri,
-        title: getUriPathBasename(file.uri),
-        description: file.uniquePath,
-        providerTitle: "file",
-      }));
+      const openFileItems = withUniquePaths.map(({ uri, uniquePath }) => {
+        const { relativePathOrBasename, baseName } = getUriDescription(
+          uri,
+          workspaceDirs,
+        );
+        const relativePath = relativePathOrBasename.replace(/\\/g, "/");
+        const normalizedUniquePath = uniquePath.replace(/\\/g, "/");
+        const uniqueDirSlash = normalizedUniquePath.lastIndexOf("/");
+        const relativeDirSlash = relativePath.lastIndexOf("/");
+        const directoryPath =
+          (uniqueDirSlash === -1
+            ? ""
+            : normalizedUniquePath.slice(0, uniqueDirSlash)) ||
+          (relativeDirSlash === -1
+            ? ""
+            : relativePath.slice(0, relativeDirSlash));
+        return {
+          id: uri,
+          title: baseName,
+          description: directoryPath,
+          metadata: { relativePath },
+          providerTitle: "file",
+        };
+      });
 
       if (hasOpenFilesChanged(openFileItems, lastOpenFilesRef.current)) {
         setFallbackResults((prev) => ({
@@ -320,24 +423,60 @@ export const SubmenuContextProvidersProvider = ({
       limit: number = MAX_LENGTH,
     ): ContextSubmenuItemWithProvider[] => {
       try {
-        // 1. Search using minisearch
+        const trimmedQuery = query.trim();
+        const isPathQuery = /[\\/]/.test(trimmedQuery);
+        const isFileLikeQuery = /\.[a-z0-9]+$/i.test(trimmedQuery);
+
+        // File search is path-aware so folder names and relative paths match
+        // correctly instead of relying on MiniSearch tokenization.
+        const getFileSearchResults = (): (SearchResult &
+          ContextSubmenuItemWithProvider)[] => {
+          const fileItems = allSubmenuItemsRef.current["file"];
+          const source = fileItems ?? fallbackResults["file"] ?? [];
+          return source
+            .filter((item) => {
+              const filePath = getItemFilePath(item);
+              return isFilePathMatch(filePath, trimmedQuery);
+            })
+            .map(
+              (item) =>
+                ({
+                  ...item,
+                  providerTitle: "file",
+                  score: calculateMatchQuality(
+                    item as SearchResult & ContextSubmenuItemWithProvider,
+                    trimmedQuery,
+                  ),
+                }) as SearchResult & ContextSubmenuItemWithProvider,
+            );
+        };
+
+        // 1. Search using minisearch (non-file providers) + path-aware file search
         let searchResults: (SearchResult & ContextSubmenuItemWithProvider)[] =
           [];
 
-        if (providerTitle === undefined) {
-          // Include results from all providers
-          searchResults = Object.keys(minisearches).flatMap((providerTitle) =>
-            minisearches[providerTitle]
-              .search(query, MINISEARCH_OPTIONS)
-              .map((result) => {
-                return {
-                  ...result,
-                  providerTitle,
-                  title: result.title,
-                  description: result.description,
-                };
-              }),
-          );
+        if (providerTitle === "file") {
+          searchResults = getFileSearchResults();
+        } else if (providerTitle === undefined) {
+          // Path-like and file-like queries only target files
+          if (isPathQuery || isFileLikeQuery) {
+            searchResults = getFileSearchResults();
+          } else {
+            // Include results from all non-file providers
+            const otherResults = Object.keys(minisearches)
+              .filter((title) => title !== "file")
+              .flatMap((title) =>
+                minisearches[title]
+                  .search(query, MINISEARCH_OPTIONS)
+                  .map((result) => ({
+                    ...result,
+                    providerTitle: title,
+                    title: result.title,
+                    description: result.description,
+                  })),
+              ) as (SearchResult & ContextSubmenuItemWithProvider)[];
+            searchResults = [...otherResults, ...getFileSearchResults()];
+          }
         } else {
           // Only include results from the specified provider
           if (minisearches[providerTitle]) {
@@ -405,6 +544,20 @@ export const SubmenuContextProvidersProvider = ({
 
         // 3. Add fallback results if no search results
         if (searchResults.length === 0) {
+          // Never show unrelated files when a file query has no match
+          if (providerTitle === "file") {
+            return providersLoading.has("file")
+              ? [
+                  {
+                    id: "loading",
+                    title: "Loading...",
+                    description: "Please wait while items are being loaded",
+                    providerTitle: "file",
+                  },
+                ]
+              : [];
+          }
+
           const fallbackItems = (
             providerTitle ? (fallbackResults[providerTitle] ?? []) : []
           )
@@ -539,6 +692,12 @@ export const SubmenuContextProvidersProvider = ({
               const deduplicatedItems = deduplicateArray(
                 submenuItems.map((item) => ({ ...item, providerTitle })),
                 (a, b) => a.id === b.id,
+              );
+              allSubmenuItemsRef.current[providerTitle] = deduplicatedItems.map(
+                (item) => ({
+                  ...item,
+                  renderInlineAs,
+                }),
               );
               minisearch.addAll(deduplicatedItems);
 

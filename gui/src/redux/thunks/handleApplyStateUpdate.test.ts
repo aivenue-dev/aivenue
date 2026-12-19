@@ -13,6 +13,7 @@ import {
   updateToolCallOutput,
 } from "../slices/sessionSlice";
 import { findToolCallById } from "../util";
+import { playApprovalSound } from "../../util/notificationSound";
 import { exitEdit } from "./edit";
 import {
   applyForEditTool,
@@ -41,6 +42,10 @@ vi.mock("../slices/sessionSlice", () => ({
 
 vi.mock("../util", () => ({
   findToolCallById: vi.fn(),
+}));
+
+vi.mock("../../util/notificationSound", () => ({
+  playApprovalSound: vi.fn(),
 }));
 
 vi.mock("./edit", () => ({
@@ -148,6 +153,64 @@ describe("handleApplyStateUpdate", () => {
       expect(mockDispatch).toHaveBeenCalledWith(
         expect.objectContaining({ type: "session/updateApplyState" }),
       );
+    });
+  });
+
+  describe("notification sound setting", () => {
+    const toolCallState: ToolCallState = {
+      toolCallId: "test-tool-call",
+      status: "calling",
+      ...UNUSED_TOOL_CALL_PARAMS,
+    };
+    const applyState: ApplyState = {
+      streamId: "chat-stream",
+      toolCallId: "test-tool-call",
+      status: "done",
+      filepath: "test.txt",
+      numDiffs: 1,
+    };
+
+    beforeEach(() => {
+      vi.mocked(findToolCallById).mockReturnValue(toolCallState);
+    });
+
+    it("defaults to enabled when the setting is not set", async () => {
+      mockGetState.mockReturnValue({
+        session: { history: [] },
+        config: { config: {} },
+        ui: { toolSettings: {} },
+      });
+
+      const thunk = handleApplyStateUpdate(applyState);
+      await thunk(mockDispatch, mockGetState, mockExtra);
+
+      expect(playApprovalSound).toHaveBeenCalledWith(true);
+    });
+
+    it("passes disabled when the setting is off", async () => {
+      mockGetState.mockReturnValue({
+        session: { history: [] },
+        config: { config: { ui: { notificationSound: false } } },
+        ui: { toolSettings: {} },
+      });
+
+      const thunk = handleApplyStateUpdate(applyState);
+      await thunk(mockDispatch, mockGetState, mockExtra);
+
+      expect(playApprovalSound).toHaveBeenCalledWith(false);
+    });
+
+    it("passes enabled when the setting is on", async () => {
+      mockGetState.mockReturnValue({
+        session: { history: [] },
+        config: { config: { ui: { notificationSound: true } } },
+        ui: { toolSettings: {} },
+      });
+
+      const thunk = handleApplyStateUpdate(applyState);
+      await thunk(mockDispatch, mockGetState, mockExtra);
+
+      expect(playApprovalSound).toHaveBeenCalledWith(true);
     });
   });
 
