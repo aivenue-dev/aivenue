@@ -5,7 +5,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { ChatPermissionMode } from "core";
 import { useAppDispatch, useAppSelector } from "../redux/hooks";
-import { setPermissionMode } from "../redux/slices/sessionSlice";
+import { changePermissionMode } from "../redux/thunks/changePermissionMode";
 import { useMainEditor } from "./mainInput/TipTapEditor";
 import { Listbox, ListboxButton, ListboxOption, ListboxOptions } from "./ui";
 
@@ -17,7 +17,7 @@ export function PermissionModeSelect() {
   const { mainEditor } = useMainEditor();
 
   function selectPermissionMode(newMode: ChatPermissionMode) {
-    dispatch(setPermissionMode(newMode));
+    void dispatch(changePermissionMode(newMode));
     mainEditor?.commands.focus();
   }
 
@@ -76,7 +76,7 @@ export function PermissionModeSelect() {
                 )}
               </div>
               <span className="text-description-muted text-2xs">
-                Auto-approve new tools and edits until you leave this chat.
+                Auto-approve pending and new tools and edits in this chat.
                 Security checks still apply.
               </span>
             </div>
